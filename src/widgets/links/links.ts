@@ -1,3 +1,5 @@
+import type { Localized } from '../../i18n';
+
 /** A link as the widget shows it. */
 export interface Link {
   name: string;
@@ -23,17 +25,48 @@ export function parseUrl(input: string): URL | null {
   }
 }
 
+/** Why an entry can't become a link, for the hint below the address field; null if it's fine. */
+export function checkAddress(url: string, name: string): Localized | null {
+  if (!url.trim()) {
+    // An address typed into the name field still works (see toLinks).
+    return name.trim() && !parseUrl(name) ? { de: 'Adresse fehlt', en: 'Address missing' } : null;
+  }
+  if (parseUrl(url)) return null;
+  return { de: 'Keine gültige Adresse, z. B. github.com', en: 'Not a valid address, e.g. github.com' };
+}
+
 /** Name to show: the given name, otherwise the host without `www.`. */
 export function linkName(name: string, url: URL): string {
   return name.trim() || url.hostname.replace(/^www\./, '');
 }
 
-/** Entries from the settings that have a valid address, in order. */
+type Entry = { name?: string; url?: string };
+
+/**
+ * Moves an address typed into the name field into the address field. Returns
+ * the same array if nothing needed to move, so callers can skip saving.
+ */
+export function fixEntries<E extends Entry>(entries: E[]): E[] {
+  let changed = false;
+  const fixed = entries.map((entry) => {
+    if (entry.url?.trim() || !parseUrl(entry.name ?? '')) return entry;
+    changed = true;
+    return { ...entry, url: entry.name?.trim() ?? '', name: '' };
+  });
+  return changed ? fixed : entries;
+}
+
+/**
+ * Entries from the settings that have a valid address, in order. If the address
+ * is empty but the name is an address (typed into the wrong field), that is used.
+ */
 export function toLinks(entries: ReadonlyArray<{ name?: string; url?: string }>): Link[] {
   const links: Link[] = [];
   for (const entry of entries) {
-    const url = parseUrl(entry.url ?? '');
-    if (url) links.push({ name: linkName(entry.name ?? '', url), url });
+    const name = entry.name ?? '';
+    const typed = entry.url?.trim() ?? '';
+    const url = typed ? parseUrl(typed) : parseUrl(name);
+    if (url) links.push({ name: linkName(typed ? name : '', url), url });
   }
   return links;
 }

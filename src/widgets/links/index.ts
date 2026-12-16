@@ -1,6 +1,6 @@
 import { Link as LinkIcon } from 'lucide';
 import { defineWidget } from '../../core/types';
-import { iconCandidates, toLinks, type Link } from './links';
+import { checkAddress, fixEntries, iconCandidates, toLinks, type Link } from './links';
 
 /** Narrowest a tile may get (px), including the gap. Links that don't fit in the row are hidden. */
 const TILE_WIDTH = 72;
@@ -53,29 +53,44 @@ export default defineWidget({
       label: { de: 'Links', en: 'Links' },
       addLabel: { de: 'Link hinzufügen', en: 'Add Link' },
       maxItems: 12,
+      // Address first: it is what makes a link, and what people type first.
       fields: [
-        { key: 'name', label: { de: 'Name', en: 'Name' }, placeholder: { de: 'Name', en: 'Name' }, maxLength: 40 },
         {
           key: 'url',
           kind: 'url',
           label: { de: 'Adresse', en: 'Address' },
-          placeholder: { de: 'z. B. github.com', en: 'e.g. github.com' },
+          placeholder: { de: 'Adresse, z. B. github.com', en: 'Address, e.g. github.com' },
           maxLength: 2000,
+          check: (value, item) => checkAddress(value, item.name ?? ''),
+        },
+        {
+          key: 'name',
+          label: { de: 'Name', en: 'Name' },
+          placeholder: { de: 'Name (optional)', en: 'Name (optional)' },
+          maxLength: 40,
         },
       ],
     },
     { key: 'newTab', type: 'toggle', label: { de: 'In neuem Tab öffnen', en: 'Open in a new tab' } },
   ],
 
-  mount(el, { config, lang }) {
-    const links = toLinks(config.links);
+  mount(el, { config, setConfig, lang }) {
+    // Addresses typed into the name field (as the first version invited) move to the address field.
+    const entries = fixEntries(config.links);
+    if (entries !== config.links) setConfig({ links: entries });
+    const links = toLinks(entries);
     el.className = 'flex size-full items-center justify-center px-[3cqw]';
 
     if (!links.length) {
+      // Entries that exist but have no usable address must not look like "no links".
+      const unusable = entries.length > 0;
       const empty = document.createElement('p');
       empty.className = 'px-4 text-center text-[15px] text-label-2 text-balance';
-      empty.textContent =
-        lang === 'de'
+      empty.textContent = unusable
+        ? lang === 'de'
+          ? 'Die Links haben keine gültige Adresse. Beim Anpassen über ⚙︎ prüfen.'
+          : 'The links have no valid address. Check them with ⚙︎ while customizing.'
+        : lang === 'de'
           ? 'Noch keine Links. Beim Anpassen über ⚙︎ hinzufügen.'
           : 'No links yet. Add some with ⚙︎ while customizing.';
       el.append(empty);

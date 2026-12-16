@@ -83,7 +83,7 @@ A widget only describes what can be set; the core builds the sheet with the cont
 | `'text'` | Text field | `placeholder`, `maxLength` (optional) |
 | `'list'` | List of entries with add and remove, like a list in iOS Settings | `fields: [{ key, label, placeholder?, kind?, maxLength? }]`, `addLabel`, `maxItems` (default 20) |
 
-A `'list'` stores an array of objects with one string per field; entries with every field empty are dropped. `kind: 'url'` gives a field a URL keyboard and turns off autocorrect. The Quick Links widget (`src/widgets/links/`) is an example.
+A `'list'` stores an array of objects with one string per field; entries with every field empty are dropped. `kind: 'url'` gives a field a URL keyboard and turns off autocorrect. The first field is the entry's main line. A field can have `check(value, item)`, which returns a short message shown below the field when the entry can't be used, or null. The Quick Links widget (`src/widgets/links/`) is an example.
 
 Every entry can have a `hint`: a short note below the label. `label`, `hint`, `placeholder`, the options' `label` and a list's `addLabel` and field labels are texts in every language. When someone changes a setting, the widget is redrawn right away with the new `config`; `mount` needs nothing special for that.
 
