@@ -23,7 +23,7 @@ Widgets bisher:
 
 ## Entwickeln
 
-Voraussetzung: Node.js 20 oder neuer.
+Voraussetzung: Node.js 20.19 oder neuer.
 
 ```bash
 npm install
@@ -42,6 +42,11 @@ npm run build
 
 Der Build landet in `dist/` und besteht nur aus statischen Dateien.
 
+## Prüfen und veröffentlichen
+
+- Jeder Pull Request und jeder Push auf `main` durchläuft auf GitHub Tests, Typprüfung und Build ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+- Netlify baut jeden Stand von `main` und veröffentlicht ihn; zu Pull Requests gibt es eine Deploy-Vorschau.
+
 ## Neues Widget hinzufügen
 
 Ein Widget ist ein Ordner unter `src/widgets/`. Der Kern findet ihn automatisch, am Kern-Code muss nichts geändert werden. Die Schritt-für-Schritt-Anleitung steht in [docs/neues-widget.md](docs/neues-widget.md).
@@ -58,7 +63,6 @@ src/
 
 ## Geplant
 
-- Veröffentlichung über GitHub Pages
 - Browser-Erweiterung, die den neuen Tab ersetzt
 
 Die alte Version von 2022 liegt im Tag [`v0-legacy`](https://github.com/TimoEck/EZStart/tree/v0-legacy).
