@@ -5,14 +5,23 @@ import { greetingFor } from './greeting';
 /** Begrüßung nach Tageszeit mit eigenem Namen. Der Name lässt sich direkt anklicken und ändern. */
 export default defineWidget({
   id: 'greeting',
-  name: 'Begrüßung',
-  description: 'Gruß nach Tageszeit, mit deinem Namen',
+  name: { de: 'Begrüßung', en: 'Greeting' },
+  description: { de: 'Gruß nach Tageszeit, mit deinem Namen', en: 'Greeting by time of day, with your name' },
   icon: HandHeart,
   sizes: ['lg', 'md'],
   defaults: { name: '' },
-  settings: [{ key: 'name', type: 'text', label: 'Name', placeholder: 'Dein Name', maxLength: 40 }],
+  settings: [
+    {
+      key: 'name',
+      type: 'text',
+      label: { de: 'Name', en: 'Name' },
+      placeholder: { de: 'Dein Name', en: 'Your name' },
+      maxLength: 40,
+    },
+  ],
 
-  mount(el, { config, setConfig }) {
+  mount(el, { config, setConfig, lang }) {
+    const de = lang === 'de';
     el.className = 'flex size-full items-center justify-center px-[5cqw]';
 
     const line = document.createElement('p');
@@ -26,8 +35,8 @@ export default defineWidget({
     name.textContent = config.name;
     name.dataset.placeholder = 'Name';
     name.setAttribute('role', 'textbox');
-    name.setAttribute('aria-label', 'Dein Name');
-    name.title = 'Klicken, um den Namen zu ändern';
+    name.setAttribute('aria-label', de ? 'Dein Name' : 'Your name');
+    name.title = de ? 'Klicken, um den Namen zu ändern' : 'Click to change your name';
     name.className =
       'rounded-control px-[0.1em] outline-none focus-visible:bg-fill ' +
       'empty:before:text-label-2 empty:before:content-[attr(data-placeholder)]';
@@ -48,7 +57,7 @@ export default defineWidget({
     el.append(line);
 
     function update() {
-      greeting.textContent = `${greetingFor(new Date().getHours())}, `;
+      greeting.textContent = `${greetingFor(new Date().getHours(), lang)}, `;
     }
 
     update();

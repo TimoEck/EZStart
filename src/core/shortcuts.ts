@@ -1,3 +1,4 @@
+import { t } from '../i18n/messages';
 import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 
 export type ShortcutAction = 'search' | 'edit' | 'help';
@@ -20,32 +21,35 @@ export function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-const GROUPS: Array<{ title: string; rows: Array<[keys: string[], label: string]> }> = [
-  {
-    title: 'Überall',
-    rows: [
-      [['/'], 'Suchfeld auswählen'],
-      [['E'], 'Anpassen ein- und ausschalten'],
-      [['?'], 'Diese Übersicht'],
-      [['Esc'], 'Schließen'],
-    ],
-  },
-  {
-    title: 'Beim Anpassen, wenn ein Widget ausgewählt ist',
-    rows: [
-      [['Tab'], 'Nächstes Widget'],
-      [['←', '↑', '→', '↓'], 'Widget verschieben'],
-      [['Entf'], 'Widget entfernen'],
-    ],
-  },
-];
+function groups(): Array<{ title: string; rows: Array<[keys: string[], label: string]> }> {
+  const m = t();
+  return [
+    {
+      title: m.shortcutsEverywhere,
+      rows: [
+        [['/'], m.shortcutSearch],
+        [['E'], m.shortcutEdit],
+        [['?'], m.shortcutHelp],
+        [['Esc'], m.shortcutClose],
+      ],
+    },
+    {
+      title: m.shortcutsEditing,
+      rows: [
+        [['Tab'], m.shortcutNext],
+        [['←', '↑', '→', '↓'], m.shortcutMove],
+        [[m.keyDelete], m.shortcutRemove],
+      ],
+    },
+  ];
+}
 
 const KEY_CLASS =
   'inline-grid min-w-7 place-items-center rounded-[6px] bg-fill px-1.5 font-sans text-[15px] font-medium leading-7 text-label';
 
 /** Zeigt alle Tastaturkürzel in einem Blatt. */
 export function openShortcuts(onClose?: () => void) {
-  const content = GROUPS.flatMap(({ title, rows }) => {
+  const content = groups().flatMap(({ title, rows }) => {
     const heading = document.createElement('h3');
     heading.className = 'mb-1.5 mt-4 px-4 text-[13px] text-label-2 first:mt-0';
     heading.textContent = title;
@@ -73,5 +77,5 @@ export function openShortcuts(onClose?: () => void) {
     }
     return [heading, list];
   });
-  openSheet('Tastaturkürzel', content, onClose);
+  openSheet(t().shortcuts, content, onClose);
 }

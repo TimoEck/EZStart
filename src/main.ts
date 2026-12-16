@@ -1,4 +1,4 @@
-import { Download, Upload } from 'lucide';
+import { ChevronsUpDown, Download, Upload } from 'lucide';
 import './style.css';
 import type { Drag } from './core/drag';
 import { createGrid } from './core/grid';
@@ -13,6 +13,11 @@ import { sheetOpen } from './core/sheet';
 import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
 import { loadLayout, parseLayout, saveLayout, serializeLayout } from './core/storage';
 import type { Size } from './core/types';
+import { initLang, LANG_NAMES, LANGS, loadLangChoice, saveLangChoice, text, type LangChoice } from './i18n';
+import { t, type Messages } from './i18n/messages';
+
+// Sprache zuerst festlegen, alles danach zeichnet in ihr.
+initLang();
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 
@@ -24,6 +29,13 @@ const toggleBtn = $<HTMLButtonElement>('#panel-toggle');
 const toastEl = $('#toast');
 const toastText = $('#toast-text');
 const undoBtn = $<HTMLButtonElement>('#toast-undo');
+
+// Feste Texte der Seite (data-i18n="schlüssel") in der Sprache füllen.
+document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+  const value = t()[el.dataset.i18n as keyof Messages];
+  if (typeof value === 'string') el.textContent = value;
+});
+toggleBtn.title = t().keyHintE;
 
 let layout: Layout = loadLayout(new Set(widgets.keys()));
 
@@ -55,8 +67,8 @@ function commitWithUndo(next: Layout, message: string) {
 }
 
 function remove(uid: string) {
-  const name = widgets.get(layout.find((p) => p.uid === uid)?.type ?? '')?.name ?? 'Widget';
-  commitWithUndo(removeWidget(layout, uid), `${name} entfernt`);
+  const widget = widgets.get(layout.find((p) => p.uid === uid)?.type ?? '');
+  commitWithUndo(removeWidget(layout, uid), t().removed(widget ? text(widget.name) : 'Widget'));
 }
 
 function hideToast() {
@@ -81,7 +93,7 @@ const grid = createGrid(gridEl, {
     const widget = widgets.get(placement?.type ?? '');
     if (!placement || !widget?.settings) return;
     openSettings({
-      title: widget.name,
+      title: text(widget.name),
       settings: widget.settings,
       config: { ...widget.defaults, ...placement.config },
       // Neu zeichnen, damit das Widget die Änderung sofort zeigt.
@@ -98,7 +110,7 @@ const grid = createGrid(gridEl, {
 
 createPanel($('#widget-list'), (type, size) => {
   const spot = findFreeSpot(layout, size);
-  statusEl.textContent = spot ? '' : 'Für diese Größe ist kein Feld mehr frei.';
+  statusEl.textContent = spot ? '' : t().noFreeCell;
   if (spot) add(type, size, spot.col, spot.row);
 });
 
@@ -125,18 +137,31 @@ fileInput.addEventListener('change', async () => {
   if (!file) return;
   const imported = parseLayout(await file.text(), new Set(widgets.keys()));
   if (!imported) {
-    statusEl.textContent = 'Diese Datei ist kein EZStart-Layout.';
+    statusEl.textContent = t().invalidFile;
     return;
   }
   statusEl.textContent = '';
-  commitWithUndo(imported, 'Layout importiert');
+  commitWithUndo(imported, t().imported);
+});
+
+// Sprache von Hand wählen. Die Seite lädt danach neu, damit alles in der neuen Sprache erscheint.
+const languageSelect = $<HTMLSelectElement>('#language');
+const choice = loadLangChoice();
+for (const value of ['auto', ...LANGS] as LangChoice[]) {
+  const label = value === 'auto' ? t().languageAuto : LANG_NAMES[value];
+  languageSelect.add(new Option(label, value, false, value === choice));
+}
+$('#language-picker').append(icon(ChevronsUpDown, 'pointer-events-none absolute right-0 size-4 text-label-2'));
+languageSelect.addEventListener('change', () => {
+  saveLangChoice(languageSelect.value as LangChoice);
+  location.reload();
 });
 
 function setEditing(editing: boolean) {
   document.body.classList.toggle('is-editing', editing);
   panelEl.inert = !editing;
   toggleBtn.setAttribute('aria-expanded', String(editing));
-  toggleBtn.textContent = editing ? 'Fertig' : 'Anpassen';
+  toggleBtn.textContent = editing ? t().done : t().customize;
   statusEl.textContent = '';
   grid.setEditing(editing);
 }

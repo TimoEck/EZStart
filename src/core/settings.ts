@@ -1,5 +1,6 @@
 import { ChevronsUpDown } from 'lucide';
 import { icon } from './icon';
+import { text as tr } from '../i18n';
 import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 import type { Setting } from './types';
 
@@ -52,11 +53,11 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
 
     const text = document.createElement('span');
     text.className = 'grid text-[17px]';
-    text.textContent = setting.label;
+    text.textContent = tr(setting.label);
     if (setting.hint) {
       const hint = document.createElement('span');
       hint.className = 'text-[13px] text-label-2';
-      hint.textContent = setting.hint;
+      hint.textContent = tr(setting.hint);
       text.append(hint);
     }
 
@@ -82,7 +83,7 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
       const select = document.createElement('select');
       select.className = `${FIELD_CLASS} cursor-pointer appearance-none`;
       for (const option of setting.options) {
-        select.add(new Option(option.label, option.value, false, option.value === config[setting.key]));
+        select.add(new Option(tr(option.label), option.value, false, option.value === config[setting.key]));
       }
       select.addEventListener('change', () => save(select.value));
       select.classList.add('pr-6');
@@ -94,7 +95,7 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
       input.type = 'text';
       input.className = FIELD_CLASS;
       input.value = String(config[setting.key] ?? '');
-      input.placeholder = setting.placeholder ?? '';
+      input.placeholder = setting.placeholder ? tr(setting.placeholder) : '';
       if (setting.maxLength) input.maxLength = setting.maxLength;
       input.enterKeyHint = 'done';
       input.addEventListener('input', () => save(input.value));

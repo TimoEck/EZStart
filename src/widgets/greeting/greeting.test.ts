@@ -12,4 +12,11 @@ describe('greetingFor', () => {
     expect(greetingFor(0)).toBe('Gute Nacht');
     expect(greetingFor(4)).toBe('Gute Nacht');
   });
+
+  it('grüßt auf Englisch', () => {
+    expect(greetingFor(8, 'en')).toBe('Good morning');
+    expect(greetingFor(14, 'en')).toBe('Good afternoon');
+    expect(greetingFor(20, 'en')).toBe('Good evening');
+    expect(greetingFor(2, 'en')).toBe('Good night');
+  });
 });
