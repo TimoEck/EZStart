@@ -1,11 +1,37 @@
-import { ChevronsUpDown } from 'lucide';
+import { ChevronsUpDown, Minus, Plus } from 'lucide';
 import { icon } from './icon';
 import { text as tr } from '../i18n';
+import { t } from '../i18n/messages';
 import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
-import type { Setting } from './types';
+import type { ListField, ListItem, Setting } from './types';
 
 /** A setting not tied to a specific widget. */
 export type AnySetting = Setting<Record<string, unknown>>;
+
+type ListSetting = Extract<AnySetting, { type: 'list' }>;
+
+const MAX_TEXT = 200;
+const MAX_ITEMS = 20;
+
+function cleanText(value: string, maxLength = MAX_TEXT): string {
+  return value.trim().slice(0, maxLength).trim();
+}
+
+/** Keeps entries that are objects with at least one filled field; every field becomes a trimmed string. */
+function normalizeList(setting: ListSetting, value: unknown): ListItem[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items: ListItem[] = [];
+  for (const entry of value) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const item: ListItem = {};
+    for (const field of setting.fields) {
+      const raw = (entry as Record<string, unknown>)[field.key];
+      item[field.key] = typeof raw === 'string' ? cleanText(raw, field.maxLength) : '';
+    }
+    if (Object.values(item).some(Boolean)) items.push(item);
+  }
+  return items.slice(0, setting.maxItems ?? MAX_ITEMS);
+}
 
 /**
  * Turns a value from the settings sheet into a valid config value.
@@ -18,7 +44,9 @@ export function normalizeSetting(setting: AnySetting, value: unknown): unknown {
     case 'select':
       return setting.options.some((option) => option.value === value) ? value : undefined;
     case 'text':
-      return typeof value === 'string' ? value.trim().slice(0, setting.maxLength ?? 200).trim() : undefined;
+      return typeof value === 'string' ? cleanText(value, setting.maxLength) : undefined;
+    case 'list':
+      return normalizeList(setting, value);
   }
 }
 
@@ -40,31 +68,140 @@ const KNOB_CLASS =
   'motion-safe:transition-transform peer-checked:translate-x-5';
 const FIELD_CLASS =
   'min-w-0 max-w-[60vw] bg-transparent text-right text-[17px] text-label-2 placeholder:text-label-2/60 focus-visible:outline-none focus-visible:text-label';
+const LIST_FIELD_CLASS =
+  'w-full min-w-0 bg-transparent text-[17px] placeholder:text-label-2/60 focus-visible:outline-none';
+const SECTION_TITLE_CLASS = 'mb-1.5 px-4 text-[13px] text-label-2';
+
+function labelText(setting: AnySetting): HTMLElement {
+  const text = document.createElement('span');
+  text.className = 'grid text-[17px]';
+  text.textContent = tr(setting.label);
+  if (setting.hint) {
+    const hint = document.createElement('span');
+    hint.className = 'text-[13px] text-label-2';
+    hint.textContent = tr(setting.hint);
+    text.append(hint);
+  }
+  return text;
+}
+
+function listInput(field: ListField, value: string): HTMLInputElement {
+  const input = document.createElement('input');
+  input.type = field.kind === 'url' ? 'url' : 'text';
+  input.value = value;
+  input.placeholder = field.placeholder ? tr(field.placeholder) : '';
+  input.setAttribute('aria-label', tr(field.label));
+  if (field.maxLength) input.maxLength = field.maxLength;
+  if (field.kind === 'url') {
+    input.inputMode = 'url';
+    input.autocapitalize = 'off';
+    input.spellcheck = false;
+    input.className = `${LIST_FIELD_CLASS} text-[15px] text-label-2`;
+  } else {
+    input.className = `${LIST_FIELD_CLASS} text-label`;
+  }
+  return input;
+}
+
+/**
+ * A list setting as in iOS: a titled group with one row per entry, a red minus
+ * to remove it and a last row to add one. Changes are saved as you type.
+ */
+function listSection(setting: ListSetting, initial: unknown, save: (value: unknown) => void): HTMLElement[] {
+  const items: ListItem[] = (normalizeList(setting, initial) ?? []).map((item) => ({ ...item }));
+  const max = setting.maxItems ?? MAX_ITEMS;
+
+  const title = document.createElement('h3');
+  title.className = SECTION_TITLE_CLASS;
+  title.textContent = tr(setting.label);
+
+  const group = document.createElement('ul');
+  group.className = GROUP_CLASS;
+  group.setAttribute('aria-label', tr(setting.label));
+
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = `${ROW_CLASS} w-full justify-start text-[17px] text-accent-fill disabled:text-label-2 dark:text-accent`;
+  add.append(icon(Plus, 'size-5', 2.25), document.createTextNode(tr(setting.addLabel)));
+  add.addEventListener('click', () => {
+    items.push(Object.fromEntries(setting.fields.map((f) => [f.key, ''])));
+    render();
+    group.children[items.length - 1]?.querySelector('input')?.focus();
+  });
+
+  function render() {
+    group.replaceChildren();
+    items.forEach((item, index) => {
+      const row = document.createElement('li');
+      row.className = 'flex items-center gap-3 py-2 pl-3 pr-4';
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className =
+        'relative grid size-[22px] shrink-0 place-items-center rounded-full bg-accent-fill text-white ' +
+        "before:absolute before:-inset-2.5 before:content-['']";
+      remove.append(icon(Minus, 'size-3.5', 3));
+      remove.setAttribute('aria-label', t().removeItem(index + 1));
+      remove.addEventListener('click', () => {
+        items.splice(index, 1);
+        render();
+        save(items);
+        (group.querySelector<HTMLElement>(`li:nth-child(${Math.min(index + 1, items.length)}) button`) ?? add).focus();
+      });
+
+      const fields = document.createElement('div');
+      fields.className = 'grid min-w-0 flex-1 gap-0.5';
+      for (const field of setting.fields) {
+        const input = listInput(field, item[field.key] ?? '');
+        input.addEventListener('input', () => {
+          item[field.key] = input.value;
+          save(items);
+        });
+        fields.append(input);
+      }
+
+      row.append(remove, fields);
+      group.append(row);
+    });
+
+    const last = document.createElement('li');
+    last.append(add);
+    group.append(last);
+    add.disabled = items.length >= max;
+  }
+
+  render();
+  return [title, group];
+}
 
 /** Opens a widget's settings sheet as a modal dialog. */
 export function openSettings({ title, settings, config, onChange, onClose }: SheetOptions) {
-  const list = document.createElement('div');
-  list.className = GROUP_CLASS;
+  const content: HTMLElement[] = [];
+  let group: HTMLElement | undefined;
   let dialog: HTMLDialogElement | undefined;
 
   for (const setting of settings) {
-    const row = document.createElement('label');
-    row.className = ROW_CLASS;
-
-    const text = document.createElement('span');
-    text.className = 'grid text-[17px]';
-    text.textContent = tr(setting.label);
-    if (setting.hint) {
-      const hint = document.createElement('span');
-      hint.className = 'text-[13px] text-label-2';
-      hint.textContent = tr(setting.hint);
-      text.append(hint);
-    }
-
     const save = (value: unknown) => {
       const normalized = normalizeSetting(setting, value);
       if (normalized !== undefined) onChange({ [setting.key]: normalized });
     };
+
+    // A list gets its own titled group; the other settings share one.
+    if (setting.type === 'list') {
+      const [title, list] = listSection(setting, config[setting.key], save);
+      if (content.length) title.classList.add('mt-6');
+      content.push(title, list);
+      group = undefined;
+      continue;
+    }
+    if (!group) {
+      group = document.createElement('div');
+      group.className = GROUP_CLASS + (content.length ? ' mt-6' : '');
+      content.push(group);
+    }
+
+    const row = document.createElement('label');
+    row.className = ROW_CLASS;
 
     let control: HTMLElement;
     if (setting.type === 'toggle') {
@@ -105,9 +242,9 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
       control = input;
     }
 
-    row.append(text, control);
-    list.append(row);
+    row.append(labelText(setting), control);
+    group.append(row);
   }
 
-  dialog = openSheet(title, [list], onClose);
+  dialog = openSheet(title, content, onClose);
 }

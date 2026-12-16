@@ -21,7 +21,7 @@ describe('translations', () => {
   it('the core has every text in every language', () => {
     for (const lang of LANGS) {
       for (const [key, value] of Object.entries(MESSAGES[lang])) {
-        const sample = typeof value === 'function' ? value('X', 'SM', 1, 1) : value;
+        const sample = typeof value === 'function' ? (value as (...args: unknown[]) => string)('X', 'SM', 1, 1) : value;
         expect(sample, `${lang}.${key}`).not.toBe('');
       }
     }
@@ -40,6 +40,13 @@ describe('translations', () => {
         filled(setting.hint, `${widget.id}.${setting.key}.hint`);
         if (setting.type === 'text') filled(setting.placeholder, `${widget.id}.${setting.key}.placeholder`);
         if (setting.type === 'select') setting.options.forEach((o) => filled(o.label, `${widget.id}.${setting.key}.${o.value}`));
+        if (setting.type === 'list') {
+          filled(setting.addLabel, `${widget.id}.${setting.key}.addLabel`);
+          for (const field of setting.fields) {
+            filled(field.label, `${widget.id}.${setting.key}.${field.key}.label`);
+            filled(field.placeholder, `${widget.id}.${setting.key}.${field.key}.placeholder`);
+          }
+        }
       }
     }
   });
