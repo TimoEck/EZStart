@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>EZStart</title>
+  </head>
+  <body>
+    <main
+      class="grid min-h-dvh place-items-center p-4 sm:p-6 motion-safe:transition-[padding,height] motion-safe:duration-350 motion-safe:ease-sheet min-[900px]:editing:pr-[364px] max-[899px]:editing:h-[55dvh] max-[899px]:editing:min-h-0"
+    >
+      <div
+        id="grid"
+        class="[grid-area:1/1] grid h-[min(720px,calc(100dvh-2rem))] w-full max-w-[1100px] grid-cols-3 grid-rows-3 gap-3 sm:h-[min(720px,calc(100dvh-3rem))] sm:gap-5 max-[899px]:editing:h-full"
+      ></div>
+      <p id="empty" class="[grid-area:1/1] max-w-xs text-center text-label-2 editing:hidden" hidden>
+        Noch keine Widgets. Über „Anpassen“ fügst du welche hinzu.
+      </p>
+    </main>
+
+    <div
+      id="toast"
+      role="status"
+      class="fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+3.75rem)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-label py-1.5 pl-4 pr-1.5 text-[15px] text-cell shadow-lg"
+      hidden
+    >
+      <span id="toast-text"></span>
+      <button id="toast-undo" type="button" class="h-8 rounded-full px-3 font-semibold hover:bg-cell/15">Widerrufen</button>
+    </div>
+
+    <button
+      id="panel-toggle"
+      type="button"
+      aria-controls="panel"
+      aria-expanded="false"
+      class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-30 h-11 rounded-full bg-accent-fill px-5 text-[15px] font-semibold text-on-accent shadow-lg hover:brightness-110 motion-safe:transition active:scale-[0.97]"
+    >
+      Anpassen
+    </button>
+
+    <aside
+      id="panel"
+      aria-labelledby="panel-title"
+      class="fixed z-20 flex flex-col gap-3 overflow-y-auto bg-bg p-5 pb-24 motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-sheet max-[899px]:inset-x-0 max-[899px]:bottom-0 max-[899px]:h-[45dvh] max-[899px]:translate-y-full max-[899px]:rounded-t-widget max-[899px]:shadow-[0_-1px_0_var(--color-separator)] max-[899px]:editing:translate-y-0 min-[900px]:inset-y-0 min-[900px]:right-0 min-[900px]:w-[340px] min-[900px]:translate-x-full min-[900px]:border-l min-[900px]:border-separator min-[900px]:editing:translate-x-0"
+    >
+      <h2 id="panel-title" class="text-[17px] font-semibold">Widgets</h2>
+      <p class="text-[15px] text-label-2">Größe wählen, dann auf ein freies Feld ziehen oder mit + hinzufügen.</p>
+      <ul id="widget-list" class="grid gap-2"></ul>
+      <p id="panel-status" class="text-[15px] text-label-2 empty:hidden" aria-live="polite"></p>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

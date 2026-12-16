@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/*
+ * Design-Tokens. Alles Aussehen kommt aus diesen Werten, über Tailwind-Klassen
+ * wie bg-cell, text-label, text-label-2, bg-accent-fill, rounded-widget.
+ * Tailwinds Standardfarben sind abgeschaltet, damit nur diese Farben vorkommen.
+ *
+ * Farben nach Apples semantischen Namen (label, separator, grouped background).
+ * Kontraste (WCAG) stehen dahinter: hell / dunkel.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-bg: #f2f2f7; /* Seitenhintergrund (systemGroupedBackground) */
+  --color-cell: #ffffff; /* Widgets, Karten, Panel */
+  --color-label: #000000; /* Text: 21:1 / 17:1 auf cell */
+  --color-label-2: rgb(60 60 67 / 0.73); /* Nebentext: 4,9:1 / 6,0:1 auf cell */
+  --color-separator: rgb(60 60 67 / 0.29);
+  --color-fill: rgb(120 120 128 / 0.12); /* Flächen für Steuerelemente */
+  --color-accent: #f74545; /* EZStart-Rot: Fokusring, Ablage-Markierung (kein Text) */
+  --color-accent-fill: #d12f2f; /* Hauptbutton, weiße Schrift: 5,1:1 / 4,8:1 */
+  --color-on-accent: #ffffff;
+  --color-transparent: transparent;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-widget: 22px;
+
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-appear: appear 0.35s var(--ease-sheet);
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* Dunkelmodus folgt der Systemeinstellung. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-cell: #1c1c1e;
+    --color-label: #ffffff;
+    --color-label-2: rgb(235 235 245 / 0.6);
+    --color-separator: rgb(84 84 88 / 0.6);
+    --color-fill: rgb(120 120 128 / 0.24);
+    --color-accent: #ff5a5a;
+    --color-accent-fill: #d63434;
+  }
+}
+
+/* Mehr Kontrast, wenn im System eingestellt. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-label-2: var(--color-label);
+    --color-separator: var(--color-label);
+  }
+}
+
+/* Zustände der Seite, als Varianten nutzbar: editing:block, dragging:opacity-60 */
+@custom-variant editing (&:where(.is-editing, .is-editing *));
+@custom-variant dragging (&:where(.is-dragging *));
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-[17px] text-label antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

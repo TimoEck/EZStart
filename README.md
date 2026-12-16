@@ -1,35 +1,64 @@
+<p align="center">
+  <img src="public/favicon.svg" alt="EZStart" width="96" height="96">
+</p>
+
 # EZStart
-<p align="center">
-  <img src="/EZStart/src/assets/Logo.png" alt="EZStart logo" title="EZStart" style="width: auto; height: 128px;"></br>
-  <h3 align="center">Start your day with a lightway custom starting screen</h3>
-</p>
-<hr>
-<h3 align="left">Features:</h3>
-<p align="left">
-  <ul>
-    <li>Choose between time-format (12-hour/24-hour)</li>
-    <li>Random or static Background Color</li>
-    <li>More coming soon...</li>
-  </ul>
-</p>
-<hr>
-<h3 align="left">Working on:</h3>
-<p align="left">
-  <ul>
-    <li>Edit responsivity</li>
-    <li>Add Dark/Light Mode</li>
-  </ul>
-</p>
-<h3 align="left">Build with:</h3>
-<p align="left">
-  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> 
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40" />
-  </a>
-  <a href="https://getbootstrap.com" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/bootstrap/bootstrap-plain-wordmark.svg" alt="bootstrap" width="40" height="40"/>
-  </a>
-</p>
-<hr>
-<p align="center">
-  <small>Alpha Version</small>
-</p>
+
+Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
+
+- Über **„Anpassen“** Widgets aus dem Panel auf ein freies Feld ziehen (oder mit **+** auf den ersten freien Platz setzen)
+- Drei Größen: **SM** = 1 Zelle, **MD** = 2 Zellen nebeneinander, **LG** = ganze Zeile
+- Im Bearbeiten-Modus Widgets verschieben und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
+- Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
+- Das Layout bleibt im Browser gespeichert (`localStorage`)
+- Kein Tracking, nichts wird aus dem Netz geladen
+
+Widgets bisher: **Uhr** (Klick auf die Uhrzeit schaltet zwischen 24 und 12 Stunden um).
+
+## Entwickeln
+
+Voraussetzung: Node.js 20 oder neuer.
+
+```bash
+npm install
+npm run dev
+```
+
+Weitere Befehle:
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+Der Build landet in `dist/` und besteht nur aus statischen Dateien.
+
+## Neues Widget hinzufügen
+
+Ein Widget ist ein Ordner unter `src/widgets/`. Der Kern findet ihn automatisch, am Kern-Code muss nichts geändert werden. Die Schritt-für-Schritt-Anleitung steht in [docs/neues-widget.md](docs/neues-widget.md).
+
+## Aufbau
+
+```text
+src/
+  core/        Raster, Panel, Drag-and-drop, Speichern, Widget-Erkennung
+  style.css    Design-Tokens (Farben, Radien) für Tailwind
+  widgets/     ein Ordner je Widget
+  main.ts      verbindet alles
+```
+
+## Geplant
+
+- Suche und Begrüßung als Widgets (aus der alten Version)
+- Größe im Raster ändern, Layout exportieren und importieren
+- Veröffentlichung über GitHub Pages
+- Browser-Erweiterung, die den neuen Tab ersetzt
+
+Die alte Version von 2022 liegt im Tag [`v0-legacy`](https://github.com/TimoEck/EZStart/tree/v0-legacy).
+
+## Lizenz
+
+MIT. Symbole: [Lucide](https://lucide.dev) (ISC-Lizenz).
