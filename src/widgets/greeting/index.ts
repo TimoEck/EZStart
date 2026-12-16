@@ -10,6 +10,7 @@ export default defineWidget({
   icon: HandHeart,
   sizes: ['lg', 'md'],
   defaults: { name: '' },
+  settings: [{ key: 'name', type: 'text', label: 'Name', placeholder: 'Dein Name', maxLength: 40 }],
 
   mount(el, { config, setConfig }) {
     el.className = 'flex size-full items-center justify-center px-[5cqw]';

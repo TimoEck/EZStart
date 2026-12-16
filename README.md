@@ -9,7 +9,7 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 - Über **„Anpassen“** Widgets aus dem Panel auf ein freies Feld ziehen (oder mit **+** auf den ersten freien Platz setzen)
 - Drei Größen: **SM** = 1 Zelle, **MD** = 2 Zellen nebeneinander, **LG** = ganze Zeile
 - Landet ein Widget auf einem belegten Feld, rücken die anderen Widgets der Zeile zur Seite, wenn genug Platz ist
-- Im Bearbeiten-Modus Widgets verschieben, ihre Größe ändern und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
+- Im Bearbeiten-Modus Widgets verschieben, ihre Größe ändern, über **⚙︎** einstellen und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
 - Layout als Datei exportieren und auf einem anderen Gerät oder Browser importieren
 - Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
@@ -17,9 +17,9 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 
 Widgets bisher:
 
-- **Uhr:** Uhrzeit und ab MD das Datum; Klick auf die Uhrzeit wechselt zwischen 24 und 12 Stunden
-- **Begrüßung:** „Guten Morgen“, „Guten Tag“, „Guten Abend“ oder „Gute Nacht“ mit deinem Namen; Name anklicken zum Ändern
-- **Suche:** mit Google, DuckDuckGo oder Bing, Ergebnisse im selben Tab; das Suchfeld hat beim Öffnen gleich den Fokus
+- **Uhr:** Uhrzeit und ab MD das Datum; einstellbar: 12-Stunden-Format, Sekunden
+- **Begrüßung:** „Guten Morgen“, „Guten Tag“, „Guten Abend“ oder „Gute Nacht“ mit deinem Namen; Name anklicken oder über ⚙︎ ändern
+- **Suche:** mit Google, DuckDuckGo oder Bing; das Suchfeld hat beim Öffnen gleich den Fokus; einstellbar: Suchmaschine, Ergebnisse in neuem Tab
 
 ## Entwickeln
 

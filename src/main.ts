@@ -8,6 +8,7 @@ import {
 } from './core/layout';
 import { createPanel } from './core/panel';
 import { widgets } from './core/registry';
+import { openSettings } from './core/settings';
 import { loadLayout, parseLayout, saveLayout, serializeLayout } from './core/storage';
 import type { Size } from './core/types';
 
@@ -73,6 +74,19 @@ const grid = createGrid(gridEl, {
   },
   onRemove: remove,
   onResize: (uid, size) => commit(resizeWidget(layout, uid, size)),
+  onSettings(uid) {
+    const placement = layout.find((p) => p.uid === uid);
+    const widget = widgets.get(placement?.type ?? '');
+    if (!placement || !widget?.settings) return;
+    openSettings({
+      title: widget.name,
+      settings: widget.settings,
+      config: { ...widget.defaults, ...placement.config },
+      // Neu zeichnen, damit das Widget die Änderung sofort zeigt.
+      onChange: (patch) => commit(updateConfig(layout, uid, patch)),
+      onClose: () => grid.focusSettings(uid),
+    });
+  },
   onConfig(uid, patch) {
     // Nur speichern; das Widget aktualisiert seine Anzeige selbst.
     layout = updateConfig(layout, uid, patch);
@@ -127,7 +141,8 @@ function setEditing(editing: boolean) {
 
 toggleBtn.addEventListener('click', () => setEditing(!document.body.classList.contains('is-editing')));
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') setEditing(false);
+  // Ein offenes Einstellungs-Blatt schließt Escape selbst; der Bearbeiten-Modus bleibt.
+  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setEditing(false);
 });
 
 grid.render(layout);

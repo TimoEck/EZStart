@@ -27,11 +27,15 @@ export default defineWidget({
   description: 'Ein kurzer Text', // optional
   icon: NotebookPen,              // Symbol im Panel (Lucide)
   sizes: ['sm', 'md'],            // erlaubte Größen, die erste ist vorausgewählt
-  defaults: { text: '' },         // Voreinstellungen
+  defaults: { text: '', mono: false }, // Voreinstellungen
+  settings: [                     // optional: Einstellungen hinter ⚙︎
+    { key: 'mono', type: 'toggle', label: 'Schreibmaschinenschrift' },
+  ],
 
   mount(el, { size, config, setConfig }) {
     const area = document.createElement('textarea');
     area.className = 'size-full resize-none bg-transparent p-4 text-label placeholder:text-label-2';
+    if (config.mono) area.classList.add('font-mono');
     area.value = config.text;
     area.placeholder = 'Notiz …';
     area.addEventListener('input', () => setConfig({ text: area.value }));
@@ -47,6 +51,7 @@ export default defineWidget({
 | `icon` | Symbol im Panel aus [Lucide](https://lucide.dev/icons): auf der Seite suchen, den Namen in PascalCase aus `'lucide'` importieren (`notebook-pen` → `NotebookPen`). |
 | `sizes` | Welche Größen das Widget kann: `'sm'` (1 Zelle), `'md'` (2 nebeneinander), `'lg'` (ganze Zeile). |
 | `defaults` | Voreinstellungen. Im Widget kommen sie als `config` an, ergänzt um das Gespeicherte. |
+| `settings` | Optional. Einstellungen, die im Bearbeiten-Modus über ⚙︎ erreichbar sind (siehe unten). |
 | `mount` | Zeichnet das Widget. |
 
 ## 3. `mount` schreiben
@@ -64,6 +69,18 @@ Braucht das Widget Timer oder Listener außerhalb von `el`, gibt `mount` eine Au
 const timer = setInterval(update, 1000);
 return () => clearInterval(timer);
 ```
+
+## Einstellungen
+
+Was man an einem Widget einstellen kann, beschreibt es nur; das Blatt mit den Bedienelementen baut der Kern. So sehen alle Einstellungen gleich aus. Jeder Eintrag ändert ein Feld in `config` (`key`):
+
+| `type` | Bedienelement | Zusätzliche Felder |
+| --- | --- | --- |
+| `'toggle'` | Schalter (an/aus) | – |
+| `'select'` | Auswahl | `options: [{ value, label }]` |
+| `'text'` | Textfeld | `placeholder`, `maxLength` (optional) |
+
+Alle Einträge können `hint` haben: einen kurzen Hinweis unter der Beschriftung. Ändert jemand eine Einstellung, wird das Widget mit der neuen `config` sofort neu gezeichnet; `mount` muss dafür nichts Besonderes tun.
 
 ## 4. Gestalten
 
