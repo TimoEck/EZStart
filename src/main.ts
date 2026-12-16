@@ -148,3 +148,10 @@ document.addEventListener('keydown', (e) => {
 grid.render(layout);
 emptyEl.hidden = layout.length > 0;
 setEditing(false);
+
+// Offline und sofortiges Laden (nur im Build, damit die Entwicklung nicht aus dem Speicher kommt).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch((error) => {
+    console.warn('EZStart: Offline-Modus nicht verfügbar.', error);
+  });
+}

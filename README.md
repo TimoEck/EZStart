@@ -11,6 +11,7 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 - Landet ein Widget auf einem belegten Feld, rücken die anderen Widgets der Zeile zur Seite, wenn genug Platz ist
 - Im Bearbeiten-Modus Widgets verschieben, ihre Größe ändern, über **⚙︎** einstellen und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
 - Layout als Datei exportieren und auf einem anderen Gerät oder Browser importieren
+- Lädt sofort und funktioniert offline; lässt sich als App installieren (PWA)
 - Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
 - Kein Tracking, nichts wird aus dem Netz geladen
