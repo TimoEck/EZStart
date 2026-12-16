@@ -1,6 +1,6 @@
 import { Link as LinkIcon } from 'lucide';
 import { defineWidget } from '../../core/types';
-import { iconCandidates, toLinks, type Link } from './links';
+import { checkAddress, fixEntries, iconCandidates, toLinks, type Link } from './links';
 
 /** Narrowest a tile may get (px), including the gap. Links that don't fit in the row are hidden. */
 const TILE_WIDTH = 72;
@@ -13,8 +13,10 @@ function tileIcon(link: Link): HTMLElement {
   const box = document.createElement('span');
   box.className =
     'relative grid size-[clamp(36px,38cqh,64px)] place-items-center overflow-hidden rounded-[22%] bg-fill ' +
-    'text-[clamp(16px,16cqh,28px)] font-semibold text-label-2';
-  box.textContent = link.name.charAt(0).toUpperCase();
+    'text-[clamp(16px,16cqh,28px)] font-semibold text-label-2 ' +
+    // Hover marks just the icon, in its own shape, instead of the whole column.
+    'group-hover:ring-[5px] group-hover:ring-fill motion-safe:transition-shadow';
+  box.textContent = link.label.charAt(0).toUpperCase();
 
   const candidates = iconCandidates(link.url);
   const img = document.createElement('img');
@@ -53,29 +55,44 @@ export default defineWidget({
       label: { de: 'Links', en: 'Links' },
       addLabel: { de: 'Link hinzufügen', en: 'Add Link' },
       maxItems: 12,
+      // Address first: it is what makes a link, and what people type first.
       fields: [
-        { key: 'name', label: { de: 'Name', en: 'Name' }, placeholder: { de: 'Name', en: 'Name' }, maxLength: 40 },
         {
           key: 'url',
           kind: 'url',
           label: { de: 'Adresse', en: 'Address' },
-          placeholder: { de: 'z. B. github.com', en: 'e.g. github.com' },
+          placeholder: { de: 'Adresse, z. B. github.com', en: 'Address, e.g. github.com' },
           maxLength: 2000,
+          check: (value, item) => checkAddress(value, item.name ?? ''),
+        },
+        {
+          key: 'name',
+          label: { de: 'Name', en: 'Name' },
+          placeholder: { de: 'Name (optional)', en: 'Name (optional)' },
+          maxLength: 40,
         },
       ],
     },
     { key: 'newTab', type: 'toggle', label: { de: 'In neuem Tab öffnen', en: 'Open in a new tab' } },
   ],
 
-  mount(el, { config, lang }) {
-    const links = toLinks(config.links);
+  mount(el, { config, setConfig, lang }) {
+    // Addresses typed into the name field (as the first version invited) move to the address field.
+    const entries = fixEntries(config.links);
+    if (entries !== config.links) setConfig({ links: entries });
+    const links = toLinks(entries);
     el.className = 'flex size-full items-center justify-center px-[3cqw]';
 
     if (!links.length) {
+      // Entries that exist but have no usable address must not look like "no links".
+      const unusable = entries.length > 0;
       const empty = document.createElement('p');
       empty.className = 'px-4 text-center text-[15px] text-label-2 text-balance';
-      empty.textContent =
-        lang === 'de'
+      empty.textContent = unusable
+        ? lang === 'de'
+          ? 'Die Links haben keine gültige Adresse. Beim Anpassen über ⚙︎ prüfen.'
+          : 'The links have no valid address. Check them with ⚙︎ while customizing.'
+        : lang === 'de'
           ? 'Noch keine Links. Beim Anpassen über ⚙︎ hinzufügen.'
           : 'No links yet. Add some with ⚙︎ while customizing.';
       el.append(empty);
@@ -87,19 +104,25 @@ export default defineWidget({
     for (const link of links) {
       const a = document.createElement('a');
       a.href = link.url.href;
-      a.className =
-        'grid justify-items-center gap-1.5 rounded-card px-1 py-2 hover:bg-fill motion-safe:transition-colors';
+      a.className = 'group grid max-w-full justify-items-center gap-1.5 rounded-control p-1';
       if (config.newTab) {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
       }
-      const name = document.createElement('span');
-      name.className = 'max-w-full truncate text-[13px] text-label';
-      name.textContent = link.name;
-      a.append(tileIcon(link), name);
+      a.append(tileIcon(link));
+      if (link.name) {
+        const name = document.createElement('span');
+        name.className = 'max-w-full truncate text-[13px] text-label';
+        name.textContent = link.name;
+        a.append(name);
+      } else {
+        // Icon only: the host still names the link for screen readers and on hover.
+        a.setAttribute('aria-label', link.label);
+        a.title = link.label;
+      }
 
       const item = document.createElement('li');
-      item.className = 'min-w-0';
+      item.className = 'grid min-w-0 justify-items-center';
       item.append(a);
       list.append(item);
     }

@@ -12,6 +12,7 @@ type ListSetting = Extract<AnySetting, { type: 'list' }>;
 
 const MAX_TEXT = 200;
 const MAX_ITEMS = 20;
+let hintCounter = 0;
 
 function cleanText(value: string, maxLength = MAX_TEXT): string {
   return value.trim().slice(0, maxLength).trim();
@@ -69,7 +70,7 @@ const KNOB_CLASS =
 const FIELD_CLASS =
   'min-w-0 max-w-[60vw] bg-transparent text-right text-[17px] text-label-2 placeholder:text-label-2/60 focus-visible:outline-none focus-visible:text-label';
 const LIST_FIELD_CLASS =
-  'w-full min-w-0 bg-transparent text-[17px] placeholder:text-label-2/60 focus-visible:outline-none';
+  'w-full min-w-0 bg-transparent placeholder:text-label-2/60 focus-visible:outline-none';
 const SECTION_TITLE_CLASS = 'mb-1.5 px-4 text-[13px] text-label-2';
 
 function labelText(setting: AnySetting): HTMLElement {
@@ -85,7 +86,7 @@ function labelText(setting: AnySetting): HTMLElement {
   return text;
 }
 
-function listInput(field: ListField, value: string): HTMLInputElement {
+function listInput(field: ListField, value: string, primary: boolean): HTMLInputElement {
   const input = document.createElement('input');
   input.type = field.kind === 'url' ? 'url' : 'text';
   input.value = value;
@@ -96,10 +97,9 @@ function listInput(field: ListField, value: string): HTMLInputElement {
     input.inputMode = 'url';
     input.autocapitalize = 'off';
     input.spellcheck = false;
-    input.className = `${LIST_FIELD_CLASS} text-[15px] text-label-2`;
-  } else {
-    input.className = `${LIST_FIELD_CLASS} text-label`;
   }
+  // The first field is the entry's main line; the others are smaller below it.
+  input.className = primary ? `${LIST_FIELD_CLASS} text-[17px] text-label` : `${LIST_FIELD_CLASS} text-[15px] text-label-2`;
   return input;
 }
 
@@ -151,14 +151,42 @@ function listSection(setting: ListSetting, initial: unknown, save: (value: unkno
 
       const fields = document.createElement('div');
       fields.className = 'grid min-w-0 flex-1 gap-0.5';
-      for (const field of setting.fields) {
-        const input = listInput(field, item[field.key] ?? '');
+      const checks: Array<(show: boolean) => void> = [];
+      for (const [fieldIndex, field] of setting.fields.entries()) {
+        const input = listInput(field, item[field.key] ?? '', fieldIndex === 0);
+        fields.append(input);
+
+        // A field's check shows below it once you leave the entry, and clears as soon as it passes.
+        let check = (_show: boolean) => {};
+        if (field.check) {
+          const hint = document.createElement('span');
+          hint.id = `list-hint-${++hintCounter}`;
+          hint.className = 'text-[13px] text-accent-fill dark:text-accent';
+          hint.hidden = true;
+          input.setAttribute('aria-describedby', hint.id);
+          fields.append(hint);
+          check = (show) => {
+            const message = field.check!(input.value.trim(), item);
+            if (!message) hint.hidden = true;
+            else if (show) {
+              hint.textContent = tr(message);
+              hint.hidden = false;
+            }
+            input.setAttribute('aria-invalid', String(!!message && !hint.hidden));
+          };
+        }
+        checks.push(check);
         input.addEventListener('input', () => {
           item[field.key] = input.value;
           save(items);
+          checks.forEach((c) => c(false));
         });
-        fields.append(input);
       }
+      // Check when focus leaves the entry, and right away for entries that were saved before.
+      fields.addEventListener('focusout', (e) => {
+        if (!fields.contains(e.relatedTarget as Node | null)) checks.forEach((c) => c(true));
+      });
+      if (Object.values(item).some((value) => value.trim())) checks.forEach((c) => c(true));
 
       row.append(remove, fields);
       group.append(row);

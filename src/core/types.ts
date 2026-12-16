@@ -23,6 +23,9 @@ export interface WidgetContext<C> {
   setConfig(patch: Partial<C>): void;
 }
 
+/** An entry in a list setting: one string per field. */
+export type ListItem = Record<string, string>;
+
 /** One field of an entry in a list setting, e.g. a link's name or address. */
 export interface ListField {
   key: string;
@@ -31,10 +34,13 @@ export interface ListField {
   /** 'url' gives the field a URL keyboard and turns off autocorrect. */
   kind?: 'text' | 'url';
   maxLength?: number;
+  /**
+   * Optional check. Returns a short message shown below the field when the entry
+   * can't be used as it is, e.g. `{ en: 'Address missing', de: 'Adresse fehlt' }`.
+   */
+  check?(value: string, item: ListItem): Localized | null;
 }
 
-/** An entry in a list setting: one string per field. */
-export type ListItem = Record<string, string>;
 
 /**
  * A setting the core shows in the widget's settings sheet.
