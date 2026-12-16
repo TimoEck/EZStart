@@ -22,4 +22,31 @@ describe('normalizeSetting', () => {
     expect(normalizeSetting({ key: 'a', label: L, type: 'text' }, '  Timo  ')).toBe('Timo');
     expect(normalizeSetting(setting, 42)).toBeUndefined();
   });
+
+  it('cleans lists and drops empty entries', () => {
+    const setting: AnySetting = {
+      key: 'a',
+      label: L,
+      type: 'list',
+      addLabel: L,
+      maxItems: 2,
+      fields: [
+        { key: 'name', label: L, maxLength: 4 },
+        { key: 'url', label: L, kind: 'url' },
+      ],
+    };
+    expect(normalizeSetting(setting, 'nope')).toBeUndefined();
+    expect(
+      normalizeSetting(setting, [
+        { name: '  Mail box ', url: ' mail.example.com ' },
+        { name: '', url: '   ' },
+        null,
+        { name: 42, url: 'b.example' },
+        { name: 'C', url: 'c.example' },
+      ]),
+    ).toEqual([
+      { name: 'Mail', url: 'mail.example.com' },
+      { name: '', url: 'b.example' },
+    ]);
+  });
 });

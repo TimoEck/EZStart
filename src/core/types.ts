@@ -23,6 +23,19 @@ export interface WidgetContext<C> {
   setConfig(patch: Partial<C>): void;
 }
 
+/** One field of an entry in a list setting, e.g. a link's name or address. */
+export interface ListField {
+  key: string;
+  label: Localized;
+  placeholder?: Localized;
+  /** 'url' gives the field a URL keyboard and turns off autocorrect. */
+  kind?: 'text' | 'url';
+  maxLength?: number;
+}
+
+/** An entry in a list setting: one string per field. */
+export type ListItem = Record<string, string>;
+
 /**
  * A setting the core shows in the widget's settings sheet.
  * `key` is the field in `config` that the setting changes.
@@ -37,6 +50,7 @@ export type Setting<C> = {
   | { type: 'toggle' }
   | { type: 'select'; options: Array<{ value: string; label: Localized }> }
   | { type: 'text'; placeholder?: Localized; maxLength?: number }
+  | { type: 'list'; fields: ListField[]; addLabel: Localized; maxItems?: number }
 );
 
 /** The contract every widget fulfills. */
@@ -47,7 +61,7 @@ export interface WidgetDefinition<C extends object = object> {
   name: Localized;
   /** Short description in the widget panel, in every language. */
   description?: Localized;
-  /** Symbol im Panel, aus Lucide (https://lucide.dev), z. B. `Clock` aus 'lucide'. */
+  /** Panel icon from Lucide (https://lucide.dev), e.g. `Clock` from 'lucide'. */
   icon: IconNode;
   /** Allowed sizes. The first one is preselected in the panel. */
   sizes: Size[];

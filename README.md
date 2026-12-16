@@ -18,11 +18,12 @@ A simple browser start page with widgets on a 3×3 grid.
 - English and German: follows the browser, or pick one in the panel under “Language”
 - Light and dark mode from the system setting, designed after Apple's Human Interface Guidelines with Tailwind CSS
 - The layout is stored in the browser (`localStorage`)
-- No tracking, nothing is loaded from the network
+- No tracking. Nothing is loaded from other servers, except the icons of the sites in your Quick Links
 
 Widgets so far:
 
 - **Clock:** time, plus the date from MD up; settings: 12-hour time, seconds
+- **Quick Links:** your own links as app-style tiles with the site's icon (or its first letter if there is none); as many as fit side by side; settings: links, open in a new tab
 - **Greeting:** “Good morning”, “Good afternoon”, “Good evening” or “Good night” with your name; click the name or use ⚙︎ to change it
 - **Search:** with Google, DuckDuckGo or Bing; the search field has focus when the page opens; settings: search engine, open results in a new tab
 
