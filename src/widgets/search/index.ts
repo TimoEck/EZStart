@@ -6,8 +6,8 @@ import { ENGINES, isEngine, searchUrl } from './engines';
 /** Suche mit wählbarer Suchmaschine. Öffnet die Ergebnisse im selben Tab. */
 export default defineWidget({
   id: 'search',
-  name: 'Suche',
-  description: 'Mit Google, DuckDuckGo oder Bing suchen',
+  name: { de: 'Suche', en: 'Search' },
+  description: { de: 'Mit Google, DuckDuckGo oder Bing suchen', en: 'Search with Google, DuckDuckGo or Bing' },
   icon: Search,
   sizes: ['lg', 'md'],
   defaults: { engine: 'google' as string, newTab: false },
@@ -15,13 +15,14 @@ export default defineWidget({
     {
       key: 'engine',
       type: 'select',
-      label: 'Suchmaschine',
-      options: Object.entries(ENGINES).map(([value, { name }]) => ({ value, label: name })),
+      label: { de: 'Suchmaschine', en: 'Search engine' },
+      options: Object.entries(ENGINES).map(([value, { name }]) => ({ value, label: { de: name, en: name } })),
     },
-    { key: 'newTab', type: 'toggle', label: 'Ergebnisse in neuem Tab' },
+    { key: 'newTab', type: 'toggle', label: { de: 'Ergebnisse in neuem Tab', en: 'Open results in a new tab' } },
   ],
 
-  mount(el, { config, setConfig }) {
+  mount(el, { config, setConfig, lang }) {
+    const de = lang === 'de';
     let engine = isEngine(config.engine) ? config.engine : 'google';
 
     const form = document.createElement('form');
@@ -47,7 +48,7 @@ export default defineWidget({
     const picker = document.createElement('label');
     picker.className = 'relative flex shrink-0 items-center';
     const select = document.createElement('select');
-    select.setAttribute('aria-label', 'Suchmaschine');
+    select.setAttribute('aria-label', de ? 'Suchmaschine' : 'Search engine');
     select.className =
       'h-9 appearance-none rounded-full bg-cell pl-3 pr-8 text-[15px] font-medium text-label shadow-sm';
     for (const [id, { name }] of Object.entries(ENGINES)) {
@@ -56,9 +57,9 @@ export default defineWidget({
     picker.append(select, icon(ChevronsUpDown, 'pointer-events-none absolute right-2.5 size-4 text-label-2'));
 
     // Die Suchmaschine steht schon im Auswahlfeld, der Platzhalter bleibt deshalb kurz.
-    input.placeholder = 'Suchen';
+    input.placeholder = de ? 'Suchen' : 'Search';
     function updateLabel() {
-      input.setAttribute('aria-label', `Mit ${ENGINES[engine].name} suchen`);
+      input.setAttribute('aria-label', de ? `Mit ${ENGINES[engine].name} suchen` : `Search with ${ENGINES[engine].name}`);
     }
 
     select.addEventListener('change', () => {

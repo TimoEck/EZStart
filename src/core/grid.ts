@@ -3,6 +3,8 @@ import { currentDrag, endDrag, startDrag, type Drag } from './drag';
 import { cellsOf, COLS, makeRoom, resizeWidget, ROWS, type Layout } from './layout';
 import { icon } from './icon';
 import { widgets } from './registry';
+import { lang, locale, text } from '../i18n';
+import { t } from '../i18n/messages';
 import { SIZE_LABEL, SIZE_WIDTH, type Size } from './types';
 
 export interface GridHandlers {
@@ -116,6 +118,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     for (const placement of layout) {
       const widget = widgets.get(placement.type);
       if (!widget) continue;
+      const name = text(widget.name);
 
       const article = document.createElement('article');
       article.className = WIDGET_CLASS + (placement.uid === fresh ? ' motion-safe:animate-appear' : '');
@@ -124,7 +127,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       article.style.gridRow = `${placement.row + 1}`;
       article.setAttribute(
         'aria-label',
-        `${widget.name}, ${SIZE_LABEL[placement.size]}, Zeile ${placement.row + 1}, Spalte ${placement.col + 1}`,
+        t().widgetLabel(name, SIZE_LABEL[placement.size], placement.row + 1, placement.col + 1),
       );
       article.draggable = isEditing();
       article.tabIndex = isEditing() ? 0 : -1;
@@ -168,7 +171,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       remove.type = 'button';
       remove.className = REMOVE_CLASS;
       remove.append(icon(X, 'size-4', 2.5));
-      remove.setAttribute('aria-label', `${widget.name} entfernen`);
+      remove.setAttribute('aria-label', t().remove(name));
       remove.addEventListener('click', () => handlers.onRemove(placement.uid));
 
       article.append(content, remove);
@@ -179,7 +182,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         settings.className = SETTINGS_CLASS;
         settings.dataset.settings = '';
         settings.append(icon(Settings, 'size-4'));
-        settings.setAttribute('aria-label', `Einstellungen für ${widget.name}`);
+        settings.setAttribute('aria-label', t().settingsFor(name));
         settings.addEventListener('click', () => handlers.onSettings(placement.uid));
         article.append(settings);
       }
@@ -189,7 +192,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         const sizes = document.createElement('div');
         sizes.className = SIZES_CLASS;
         sizes.setAttribute('role', 'radiogroup');
-        sizes.setAttribute('aria-label', `Größe von ${widget.name}`);
+        sizes.setAttribute('aria-label', t().sizeOf(name));
         for (const option of widget.sizes) {
           const segment = document.createElement('button');
           segment.type = 'button';
@@ -199,7 +202,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
           segment.setAttribute('aria-checked', String(option === placement.size));
           const fits = option === placement.size || resizeWidget(layout, placement.uid, option) !== layout;
           segment.disabled = !fits;
-          if (!fits) segment.title = 'In dieser Zeile ist dafür kein Platz';
+          if (!fits) segment.title = t().noRoomInRow;
           segment.addEventListener('click', () => {
             handlers.onResize(placement.uid, option);
             focus(placement.uid);
@@ -213,6 +216,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       try {
         const cleanup = widget.mount(body, {
           size: placement.size,
+          lang: lang(),
+          locale: locale(),
           config: { ...widget.defaults, ...placement.config },
           setConfig: (patch) => handlers.onConfig(placement.uid, patch as Record<string, unknown>),
         });
@@ -220,7 +225,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       } catch (error) {
         console.error(`EZStart: Widget "${widget.id}" konnte nicht gezeichnet werden.`, error);
         body.className = 'grid size-full place-items-center p-4 text-center text-[15px] text-label-2';
-        body.textContent = 'Widget konnte nicht geladen werden.';
+        body.textContent = t().widgetFailed;
       }
     }
 

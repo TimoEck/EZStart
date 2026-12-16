@@ -13,6 +13,7 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 - Layout als Datei exportieren und auf einem anderen Gerät oder Browser importieren
 - Lädt sofort und funktioniert offline; lässt sich als App installieren (PWA)
 - Tastaturkürzel: **/** Suche, **E** Anpassen, **?** Übersicht aller Kürzel
+- Deutsch und Englisch: richtet sich nach dem Browser, im Panel unter „Sprache“ auch fest wählbar
 - Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
 - Kein Tracking, nichts wird aus dem Netz geladen
@@ -58,6 +59,7 @@ Ein Widget ist ein Ordner unter `src/widgets/`. Der Kern findet ihn automatisch,
 ```text
 src/
   core/        Raster, Panel, Drag-and-drop, Speichern, Widget-Erkennung
+  i18n/        Sprachen und Texte des Kerns (Deutsch, Englisch)
   style.css    Design-Tokens (Farben, Radien) für Tailwind
   widgets/     ein Ordner je Widget
   main.ts      verbindet alles

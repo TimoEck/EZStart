@@ -4,17 +4,17 @@ import { defineWidget } from '../../core/types';
 /** Beispiel-Widget: Uhrzeit und (ab MD) Datum. Format und Sekunden über die Einstellungen. */
 export default defineWidget({
   id: 'clock',
-  name: 'Uhr',
-  description: 'Uhrzeit und Datum',
+  name: { de: 'Uhr', en: 'Clock' },
+  description: { de: 'Uhrzeit und Datum', en: 'Time and date' },
   icon: Clock,
   sizes: ['sm', 'md', 'lg'],
   defaults: { hour12: false, seconds: false },
   settings: [
-    { key: 'hour12', type: 'toggle', label: '12-Stunden-Format' },
-    { key: 'seconds', type: 'toggle', label: 'Sekunden anzeigen' },
+    { key: 'hour12', type: 'toggle', label: { de: '12-Stunden-Format', en: '12-hour time' } },
+    { key: 'seconds', type: 'toggle', label: { de: 'Sekunden anzeigen', en: 'Show seconds' } },
   ],
 
-  mount(el, { size, config }) {
+  mount(el, { size, config, locale }) {
     const { hour12, seconds } = config;
 
     el.className = 'flex size-full flex-col items-center justify-center gap-[4cqh]';
@@ -33,7 +33,7 @@ export default defineWidget({
 
     function update() {
       const now = new Date();
-      const parts = new Intl.DateTimeFormat('de-DE', {
+      const parts = new Intl.DateTimeFormat(locale, {
         hour: hour12 ? 'numeric' : '2-digit',
         minute: '2-digit',
         second: seconds ? '2-digit' : undefined,
@@ -48,7 +48,7 @@ export default defineWidget({
           .map((p) => p.value).join(''),
         period,
       );
-      date.textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+      date.textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
     }
 
     update();

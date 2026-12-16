@@ -1,3 +1,5 @@
+import { t } from '../i18n/messages';
+
 // Gemeinsames Blatt für Einstellungen und Übersichten: modaler Dialog,
 // auf dem Desktop in der Mitte, auf dem Handy von unten.
 const SHEET_CLASS =
@@ -30,7 +32,7 @@ export function openSheet(title: string, content: HTMLElement[], onClose?: () =>
   const done = document.createElement('button');
   done.type = 'button';
   done.className = 'h-11 rounded-full px-4 text-[17px] font-semibold text-accent-fill dark:text-accent';
-  done.textContent = 'Fertig';
+  done.textContent = t().done;
   done.addEventListener('click', () => dialog.close());
   header.append(heading, done);
 

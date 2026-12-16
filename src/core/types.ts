@@ -1,4 +1,5 @@
 import type { IconNode } from 'lucide';
+import type { Lang, Localized } from '../i18n';
 
 /** Widget-Größen: SM = 1 Zelle, MD = 2 Zellen nebeneinander, LG = ganze Zeile. */
 export type Size = 'sm' | 'md' | 'lg';
@@ -12,6 +13,10 @@ export const SIZE_LABEL: Record<Size, string> = { sm: 'SM', md: 'MD', lg: 'LG' }
 export interface WidgetContext<C> {
   /** Größe, in der das Widget gerade steht. */
   size: Size;
+  /** Sprache der Oberfläche, z. B. für eigene Texte des Widgets. */
+  lang: Lang;
+  /** Locale für Datum und Uhrzeit (`Intl`, `toLocaleDateString`), z. B. 'de-DE' oder 'en-GB'. */
+  locale: string;
   /** Gespeicherte Einstellungen dieses Widgets (mit den Voreinstellungen ergänzt). */
   config: C;
   /** Einstellungen ändern und dauerhaft speichern. Zeichnet nicht neu. */
@@ -24,24 +29,24 @@ export interface WidgetContext<C> {
  */
 export type Setting<C> = {
   key: Extract<keyof C, string>;
-  /** Beschriftung der Zeile, z. B. „12-Stunden-Format“. */
-  label: string;
+  /** Beschriftung der Zeile, z. B. `{ de: '12-Stunden-Format', en: '12-hour time' }`. */
+  label: Localized;
   /** Optionaler kurzer Hinweis unter der Beschriftung. */
-  hint?: string;
+  hint?: Localized;
 } & (
   | { type: 'toggle' }
-  | { type: 'select'; options: Array<{ value: string; label: string }> }
-  | { type: 'text'; placeholder?: string; maxLength?: number }
+  | { type: 'select'; options: Array<{ value: string; label: Localized }> }
+  | { type: 'text'; placeholder?: Localized; maxLength?: number }
 );
 
 /** Der Vertrag, den jedes Widget erfüllt. */
 export interface WidgetDefinition<C extends object = object> {
   /** Eindeutige, feste Kennung, z. B. 'clock'. Wird im gespeicherten Layout verwendet. */
   id: string;
-  /** Name im Widget-Panel. */
-  name: string;
-  /** Kurze Beschreibung im Widget-Panel. */
-  description?: string;
+  /** Name im Widget-Panel, in jeder Sprache. */
+  name: Localized;
+  /** Kurze Beschreibung im Widget-Panel, in jeder Sprache. */
+  description?: Localized;
   /** Symbol im Panel, aus Lucide (https://lucide.dev), z. B. `Clock` aus 'lucide'. */
   icon: IconNode;
   /** Erlaubte Größen. Die erste ist die Vorauswahl im Panel. */

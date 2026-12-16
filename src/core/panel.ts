@@ -1,6 +1,8 @@
 import { Plus } from 'lucide';
 import { endDrag, startDrag } from './drag';
 import { icon } from './icon';
+import { text as tr } from '../i18n';
+import { t } from '../i18n/messages';
 import { widgets } from './registry';
 import { SIZE_LABEL, type Size } from './types';
 
@@ -25,12 +27,12 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
     text.className = 'grid min-w-0';
     const name = document.createElement('strong');
     name.className = 'text-[17px] font-semibold leading-snug';
-    name.textContent = widget.name;
+    name.textContent = tr(widget.name);
     text.append(name);
     if (widget.description) {
       const description = document.createElement('span');
       description.className = 'text-[13px] text-label-2';
-      description.textContent = widget.description;
+      description.textContent = tr(widget.description);
       text.append(description);
     }
 
@@ -40,14 +42,14 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
       'relative grid size-8 place-items-center rounded-full bg-fill text-label hover:bg-accent-fill hover:text-on-accent ' +
       "before:absolute before:-inset-1.5 before:content-['']";
     add.append(icon(Plus, 'size-4', 2.5));
-    add.setAttribute('aria-label', `${widget.name} hinzufügen`);
+    add.setAttribute('aria-label', t().add(tr(widget.name)));
     add.addEventListener('click', () => onAdd(widget.id, size));
 
     // Segmented Control für die Größe.
     const sizes = document.createElement('div');
     sizes.className = 'col-start-2 col-end-4 inline-flex w-max rounded-[9px] bg-fill p-0.5';
     sizes.setAttribute('role', 'radiogroup');
-    sizes.setAttribute('aria-label', `Größe für ${widget.name}`);
+    sizes.setAttribute('aria-label', t().sizeOf(tr(widget.name)));
     for (const option of widget.sizes) {
       const segment = document.createElement('button');
       segment.type = 'button';

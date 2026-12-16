@@ -23,21 +23,21 @@ import { defineWidget } from '../../core/types';
 
 export default defineWidget({
   id: 'notiz',                    // eindeutig und fest: steht im gespeicherten Layout
-  name: 'Notiz',                  // Name im Panel
-  description: 'Ein kurzer Text', // optional
+  name: { de: 'Notiz', en: 'Note' },                 // Name im Panel, in jeder Sprache
+  description: { de: 'Ein kurzer Text', en: 'A short text' }, // optional
   icon: NotebookPen,              // Symbol im Panel (Lucide)
   sizes: ['sm', 'md'],            // erlaubte Größen, die erste ist vorausgewählt
   defaults: { text: '', mono: false }, // Voreinstellungen
   settings: [                     // optional: Einstellungen hinter ⚙︎
-    { key: 'mono', type: 'toggle', label: 'Schreibmaschinenschrift' },
+    { key: 'mono', type: 'toggle', label: { de: 'Schreibmaschinenschrift', en: 'Monospaced' } },
   ],
 
-  mount(el, { size, config, setConfig }) {
+  mount(el, { config, setConfig, lang }) {
     const area = document.createElement('textarea');
     area.className = 'size-full resize-none bg-transparent p-4 text-label placeholder:text-label-2';
     if (config.mono) area.classList.add('font-mono');
     area.value = config.text;
-    area.placeholder = 'Notiz …';
+    area.placeholder = lang === 'de' ? 'Notiz …' : 'Note …';
     area.addEventListener('input', () => setConfig({ text: area.value }));
     el.append(area);
   },
@@ -47,7 +47,7 @@ export default defineWidget({
 | Feld | Bedeutung |
 | --- | --- |
 | `id` | Eindeutige Kennung. Nach dem Veröffentlichen nicht mehr ändern, sonst verschwinden gespeicherte Widgets. |
-| `name`, `description` | So erscheint das Widget im Panel. |
+| `name`, `description` | So erscheint das Widget im Panel. Texte gibt es in jeder Sprache (siehe „Sprachen“). |
 | `icon` | Symbol im Panel aus [Lucide](https://lucide.dev/icons): auf der Seite suchen, den Namen in PascalCase aus `'lucide'` importieren (`notebook-pen` → `NotebookPen`). |
 | `sizes` | Welche Größen das Widget kann: `'sm'` (1 Zelle), `'md'` (2 nebeneinander), `'lg'` (ganze Zeile). |
 | `defaults` | Voreinstellungen. Im Widget kommen sie als `config` an, ergänzt um das Gespeicherte. |
@@ -61,6 +61,8 @@ export default defineWidget({
 - `el`: ein leeres Element, das die ganze Fläche des Widgets füllt. Das Widget zeichnet nur hier hinein.
 - `ctx.size`: die aktuelle Größe (`'sm'`, `'md'` oder `'lg'`), um z. B. bei SM weniger anzuzeigen.
 - `ctx.config`: die Einstellungen.
+- `ctx.lang`: die Sprache der Oberfläche (`'de'` oder `'en'`) für eigene Texte des Widgets.
+- `ctx.locale`: die Locale für Datum und Uhrzeit, z. B. `now.toLocaleDateString(ctx.locale)`.
 - `ctx.setConfig(patch)`: ändert Einstellungen und speichert sie sofort. Das Widget wird dabei **nicht** neu gezeichnet; es aktualisiert seine Anzeige selbst.
 
 Braucht das Widget Timer oder Listener außerhalb von `el`, gibt `mount` eine Aufräumfunktion zurück. Sie läuft, bevor das Widget entfernt oder neu gezeichnet wird:
@@ -80,7 +82,15 @@ Was man an einem Widget einstellen kann, beschreibt es nur; das Blatt mit den Be
 | `'select'` | Auswahl | `options: [{ value, label }]` |
 | `'text'` | Textfeld | `placeholder`, `maxLength` (optional) |
 
-Alle Einträge können `hint` haben: einen kurzen Hinweis unter der Beschriftung. Ändert jemand eine Einstellung, wird das Widget mit der neuen `config` sofort neu gezeichnet; `mount` muss dafür nichts Besonderes tun.
+Alle Einträge können `hint` haben: einen kurzen Hinweis unter der Beschriftung. `label`, `hint`, `placeholder` und die `label` der Optionen sind Texte in jeder Sprache. Ändert jemand eine Einstellung, wird das Widget mit der neuen `config` sofort neu gezeichnet; `mount` muss dafür nichts Besonderes tun.
+
+## Sprachen
+
+EZStart gibt es auf Deutsch und Englisch. Jedes Widget bringt seine Texte selbst mit: Alles, was im Panel oder in den Einstellungen steht, ist ein Objekt mit einem Text je Sprache, z. B. `{ de: 'Uhr', en: 'Clock' }`. TypeScript meldet, wenn eine Sprache fehlt, und ein Test prüft, dass kein Text leer ist.
+
+Texte, die das Widget selbst zeichnet, wählt es über `ctx.lang`. Für Datum und Uhrzeit nimmt es `ctx.locale` statt einer festen Locale wie `'de-DE'`.
+
+Eine neue Sprache kommt in `src/i18n/index.ts` (`LANGS`, `LANG_NAMES`) dazu; die Texte des Kerns stehen in `src/i18n/messages.ts`.
 
 ## 4. Gestalten
 

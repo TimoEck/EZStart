@@ -18,8 +18,7 @@
         id="grid"
         class="[grid-area:1/1] grid h-[min(720px,calc(100dvh-2rem))] w-full max-w-[1100px] grid-cols-3 grid-rows-3 gap-3 sm:h-[min(720px,calc(100dvh-3rem))] sm:gap-5 max-[899px]:h-[calc(100dvh-6rem)] max-[899px]:editing:h-full"
       ></div>
-      <p id="empty" class="[grid-area:1/1] max-w-xs text-center text-label-2 editing:hidden" hidden>
-        Noch keine Widgets. Über „Anpassen“ fügst du welche hinzu.
+      <p id="empty" data-i18n="empty" class="[grid-area:1/1] max-w-xs text-center text-label-2 editing:hidden" hidden>
       </p>
     </main>
 
@@ -30,7 +29,7 @@
       hidden
     >
       <span id="toast-text"></span>
-      <button id="toast-undo" type="button" class="h-8 rounded-full px-3 font-semibold hover:bg-cell/15">Widerrufen</button>
+      <button id="toast-undo" type="button" class="h-8 rounded-full px-3 font-semibold hover:bg-cell/15" data-i18n="undo"></button>
     </div>
 
     <button
@@ -39,10 +38,8 @@
       aria-controls="panel"
       aria-expanded="false"
       aria-keyshortcuts="E"
-      title="Taste E"
       class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-30 h-11 rounded-full bg-accent-fill px-5 text-[15px] font-semibold text-on-accent shadow-lg hover:brightness-110 motion-safe:transition active:scale-[0.97]"
     >
-      Anpassen
     </button>
 
     <aside
@@ -50,24 +47,30 @@
       aria-labelledby="panel-title"
       class="fixed z-20 flex flex-col gap-3 overflow-y-auto bg-bg p-5 pb-24 motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-sheet max-[899px]:inset-x-0 max-[899px]:bottom-0 max-[899px]:h-[45dvh] max-[899px]:translate-y-full max-[899px]:rounded-t-widget max-[899px]:shadow-[0_-1px_0_var(--color-separator)] max-[899px]:editing:translate-y-0 min-[900px]:inset-y-0 min-[900px]:right-0 min-[900px]:w-[340px] min-[900px]:translate-x-full min-[900px]:border-l min-[900px]:border-separator min-[900px]:editing:translate-x-0"
     >
-      <h2 id="panel-title" class="text-[17px] font-semibold">Widgets</h2>
-      <p class="text-[15px] text-label-2">Größe wählen, dann auf ein freies Feld ziehen oder mit + hinzufügen.</p>
+      <h2 id="panel-title" class="text-[17px] font-semibold" data-i18n="panelTitle"></h2>
+      <p class="text-[15px] text-label-2" data-i18n="panelHint"></p>
       <ul id="widget-list" class="grid gap-2"></ul>
       <p id="panel-status" class="text-[15px] text-label-2 empty:hidden" aria-live="polite"></p>
 
       <section aria-labelledby="layout-title" class="mt-auto grid gap-2 pt-4">
-        <h3 id="layout-title" class="px-1 text-[13px] text-label-2">Layout als Datei sichern oder auf einem anderen Gerät laden</h3>
+        <h3 id="layout-title" class="px-1 text-[13px] text-label-2" data-i18n="layoutHint"></h3>
         <div class="flex gap-2">
           <button id="layout-export" type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
-            Exportieren
+            <span data-i18n="export"></span>
           </button>
           <button id="layout-import" type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
-            Importieren
+            <span data-i18n="import"></span>
           </button>
         </div>
         <input id="layout-file" type="file" accept=".json,application/json" class="hidden" />
+        <label class="mt-2 flex h-11 items-center justify-between gap-3 rounded-control bg-cell px-3 text-[15px]">
+          <span data-i18n="language"></span>
+          <span id="language-picker" class="relative flex items-center">
+            <select id="language" class="appearance-none bg-transparent pr-6 text-right text-label-2"></select>
+          </span>
+        </label>
         <button id="shortcuts-open" type="button" aria-keyshortcuts="Shift+?" class="mt-2 h-11 rounded-control text-[15px] text-label-2 hover:text-label pointer-coarse:hidden">
-          Tastaturkürzel <kbd class="ms-1 rounded-[6px] bg-fill px-1.5 py-0.5 font-sans text-[13px] font-medium">?</kbd>
+          <span data-i18n="shortcuts"></span> <kbd class="ms-1 rounded-[6px] bg-fill px-1.5 py-0.5 font-sans text-[13px] font-medium">?</kbd>
         </button>
       </section>
     </aside>
