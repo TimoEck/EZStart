@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>EZStart</title>
+  </head>
+  <body>
+    <main>
+      <div id="grid" class="grid"></div>
+    </main>
+
+    <button id="panel-toggle" class="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">
+      + Widgets
+    </button>
+
+    <aside id="panel" class="panel" aria-label="Widgets">
+      <header class="panel-header">
+        <h2>Widgets</h2>
+        <button id="panel-close" class="panel-close" type="button" aria-label="Schließen">×</button>
+      </header>
+      <p class="panel-hint">Größe wählen, dann auf eine Zelle ziehen oder anklicken.</p>
+      <ul id="widget-list" class="widget-list"></ul>
+      <p id="panel-status" class="panel-status" aria-live="polite"></p>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
