@@ -20,6 +20,7 @@
   --color-accent: #f74545; /* EZStart-Rot: Fokusring, Ablage-Markierung (kein Text) */
   --color-accent-fill: #d12f2f; /* Hauptbutton, weiße Schrift: 5,1:1 / 4,8:1 */
   --color-on-accent: #ffffff;
+  --color-positive: #248a3d; /* Schalter an: 4,4:1 / 8,4:1 auf cell (Bedienelemente brauchen 3:1) */
   --color-transparent: transparent;
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -50,6 +51,7 @@
     --color-fill: rgb(120 120 128 / 0.24);
     --color-accent: #ff5a5a;
     --color-accent-fill: #d63434;
+    --color-positive: #30d158;
   }
 }
 

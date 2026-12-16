@@ -18,6 +18,22 @@ export interface WidgetContext<C> {
   setConfig(patch: Partial<C>): void;
 }
 
+/**
+ * Eine Einstellung, die der Kern im Einstellungs-Blatt des Widgets anzeigt.
+ * `key` ist das Feld in `config`, das die Einstellung ändert.
+ */
+export type Setting<C> = {
+  key: Extract<keyof C, string>;
+  /** Beschriftung der Zeile, z. B. „12-Stunden-Format“. */
+  label: string;
+  /** Optionaler kurzer Hinweis unter der Beschriftung. */
+  hint?: string;
+} & (
+  | { type: 'toggle' }
+  | { type: 'select'; options: Array<{ value: string; label: string }> }
+  | { type: 'text'; placeholder?: string; maxLength?: number }
+);
+
 /** Der Vertrag, den jedes Widget erfüllt. */
 export interface WidgetDefinition<C extends object = object> {
   /** Eindeutige, feste Kennung, z. B. 'clock'. Wird im gespeicherten Layout verwendet. */
@@ -32,6 +48,8 @@ export interface WidgetDefinition<C extends object = object> {
   sizes: Size[];
   /** Voreinstellungen für config. */
   defaults: C;
+  /** Einstellungen, die im Bearbeiten-Modus über ⚙︎ erreichbar sind. Ohne Angabe kein ⚙︎. */
+  settings?: Setting<C>[];
   /**
    * Zeichnet das Widget in `el`. Optional eine Aufräumfunktion zurückgeben
    * (Timer stoppen, Listener entfernen); sie läuft, bevor das Widget entfernt

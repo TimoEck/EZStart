@@ -1,30 +1,29 @@
 import { Clock } from 'lucide';
 import { defineWidget } from '../../core/types';
 
-/** Beispiel-Widget: Uhrzeit und (ab MD) Datum. Klick schaltet zwischen 24 und 12 Stunden um. */
+/** Beispiel-Widget: Uhrzeit und (ab MD) Datum. Format und Sekunden über die Einstellungen. */
 export default defineWidget({
   id: 'clock',
   name: 'Uhr',
   description: 'Uhrzeit und Datum',
   icon: Clock,
   sizes: ['sm', 'md', 'lg'],
-  defaults: { hour12: false },
+  defaults: { hour12: false, seconds: false },
+  settings: [
+    { key: 'hour12', type: 'toggle', label: '12-Stunden-Format' },
+    { key: 'seconds', type: 'toggle', label: 'Sekunden anzeigen' },
+  ],
 
-  mount(el, { size, config, setConfig }) {
-    let hour12 = config.hour12;
+  mount(el, { size, config }) {
+    const { hour12, seconds } = config;
 
     el.className = 'flex size-full flex-col items-center justify-center gap-[4cqh]';
 
-    const time = document.createElement('button');
-    time.type = 'button';
+    const time = document.createElement('p');
+    // Mit Sekunden ist die Zeit länger, die Schrift passt sich der Breite an.
     time.className =
-      'whitespace-nowrap rounded-control text-[min(42cqh,28cqw)] font-light leading-none tracking-tight tabular-nums';
-    time.title = 'Zwischen 24 und 12 Stunden wechseln';
-    time.addEventListener('click', () => {
-      hour12 = !hour12;
-      setConfig({ hour12 });
-      update();
-    });
+      'whitespace-nowrap font-light leading-none tracking-tight tabular-nums ' +
+      (seconds ? 'text-[min(42cqh,17cqw)]' : 'text-[min(42cqh,28cqw)]');
 
     const date = document.createElement('p');
     date.className = 'text-[clamp(0.8125rem,min(9cqh,6cqw),1.375rem)] text-label-2';
@@ -37,6 +36,7 @@ export default defineWidget({
       const parts = new Intl.DateTimeFormat('de-DE', {
         hour: hour12 ? 'numeric' : '2-digit',
         minute: '2-digit',
+        second: seconds ? '2-digit' : undefined,
         hour12,
       }).formatToParts(now);
       // AM/PM klein daneben, damit die Uhrzeit auch in SM in eine Zeile passt.
@@ -44,7 +44,7 @@ export default defineWidget({
       period.className = 'ms-[0.12em] text-[0.35em] font-medium tracking-normal text-label-2';
       period.textContent = parts.find((p) => p.type === 'dayPeriod')?.value ?? '';
       time.replaceChildren(
-        parts.filter((p) => p.type === 'hour' || p.type === 'minute' || p.type === 'literal' && p.value === ':')
+        parts.filter((p) => p.type === 'hour' || p.type === 'minute' || p.type === 'second' || p.type === 'literal' && p.value === ':')
           .map((p) => p.value).join(''),
         period,
       );

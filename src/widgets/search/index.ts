@@ -10,7 +10,16 @@ export default defineWidget({
   description: 'Mit Google, DuckDuckGo oder Bing suchen',
   icon: Search,
   sizes: ['lg', 'md'],
-  defaults: { engine: 'google' as string },
+  defaults: { engine: 'google' as string, newTab: false },
+  settings: [
+    {
+      key: 'engine',
+      type: 'select',
+      label: 'Suchmaschine',
+      options: Object.entries(ENGINES).map(([value, { name }]) => ({ value, label: name })),
+    },
+    { key: 'newTab', type: 'toggle', label: 'Ergebnisse in neuem Tab' },
+  ],
 
   mount(el, { config, setConfig }) {
     let engine = isEngine(config.engine) ? config.engine : 'google';
@@ -62,7 +71,9 @@ export default defineWidget({
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const url = searchUrl(engine, input.value);
-      if (url) location.assign(url);
+      if (!url) return;
+      if (config.newTab) window.open(url, '_blank', 'noopener');
+      else location.assign(url);
     });
 
     bar.append(icon(Search, 'size-5 shrink-0 text-label-2'), input, picker);

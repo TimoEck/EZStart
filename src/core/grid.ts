@@ -1,4 +1,4 @@
-import { X } from 'lucide';
+import { Settings, X } from 'lucide';
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
 import { cellsOf, COLS, makeRoom, resizeWidget, ROWS, type Layout } from './layout';
 import { icon } from './icon';
@@ -9,6 +9,7 @@ export interface GridHandlers {
   onDrop(drag: Drag, col: number, row: number): void;
   onRemove(uid: string): void;
   onResize(uid: string, size: Size): void;
+  onSettings(uid: string): void;
   onConfig(uid: string, patch: Record<string, unknown>): void;
 }
 
@@ -23,6 +24,10 @@ const WIDGET_CLASS =
 
 const REMOVE_CLASS =
   'absolute left-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-label text-cell editing:grid ' +
+  "before:absolute before:-inset-2 before:content-['']";
+
+const SETTINGS_CLASS =
+  'absolute right-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-bg text-label ring-1 ring-separator editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
 
 // Segmented Control für die Größe, unten mittig, nur im Bearbeiten-Modus.
@@ -168,6 +173,17 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
 
       article.append(content, remove);
 
+      if (widget.settings?.length) {
+        const settings = document.createElement('button');
+        settings.type = 'button';
+        settings.className = SETTINGS_CLASS;
+        settings.dataset.settings = '';
+        settings.append(icon(Settings, 'size-4'));
+        settings.setAttribute('aria-label', `Einstellungen für ${widget.name}`);
+        settings.addEventListener('click', () => handlers.onSettings(placement.uid));
+        article.append(settings);
+      }
+
       // Größe ändern: nur Größen, die das Widget kann; was in der Zeile nicht passt, ist gesperrt.
       if (widget.sizes.length > 1) {
         const sizes = document.createElement('div');
@@ -245,5 +261,10 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     });
   }
 
-  return { render, setEditing };
+  /** Fokus zurück auf das ⚙︎ eines Widgets, z. B. nach dem Schließen der Einstellungen. */
+  function focusSettings(uid: string) {
+    root.querySelector<HTMLElement>(`article[data-uid="${uid}"] [data-settings]`)?.focus();
+  }
+
+  return { render, setEditing, focusSettings };
 }
