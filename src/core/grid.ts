@@ -1,13 +1,36 @@
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
 import { canPlace, cellsOf, COLS, ROWS, type Layout } from './layout';
 import { widgets } from './registry';
-import { SIZE_WIDTH } from './types';
+import { SIZE_LABEL, SIZE_WIDTH } from './types';
 
 export interface GridHandlers {
   onDrop(drag: Drag, col: number, row: number): void;
   onRemove(uid: string): void;
   onConfig(uid: string, patch: Record<string, unknown>): void;
 }
+
+const CELL_CLASS =
+  'rounded-widget border-2 border-dashed border-transparent motion-safe:transition-colors editing:border-separator ' +
+  'data-[drop=ok]:border-solid data-[drop=ok]:border-accent data-[drop=ok]:bg-accent/10';
+
+const WIDGET_CLASS =
+  'relative z-10 min-w-0 overflow-hidden rounded-widget bg-cell [container-type:size] ' +
+  'shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.05)] dark:shadow-none ' +
+  'editing:cursor-grab editing:ring-1 editing:ring-separator dragging:pointer-events-none dragging:opacity-50';
+
+const REMOVE_CLASS =
+  'absolute left-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-label text-cell editing:grid ' +
+  "before:absolute before:-inset-2 before:content-['']";
+
+const XMARK =
+  '<svg viewBox="0 0 12 12" class="size-3" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+const KEY_MOVES: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 /** Das 3×3-Raster: zeichnet die Widgets und nimmt gezogene Widgets an. */
 export function createGrid(root: HTMLElement, handlers: GridHandlers) {
@@ -18,7 +41,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
       const cell = document.createElement('div');
-      cell.className = 'cell';
+      cell.className = CELL_CLASS;
       cell.style.gridArea = `${row + 1} / ${col + 1}`;
       cell.addEventListener('dragover', (e) => highlight(e, col, row));
       cell.addEventListener('drop', (e) => {
@@ -38,53 +61,75 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   // Auch abgebrochenes Ziehen (aus Panel oder Raster) hinterlässt keine Markierung.
   document.addEventListener('dragend', clearHighlight);
 
+  /** Nur ein passender Platz wird markiert; sonst zeigt der Browser „nicht erlaubt“. */
   function highlight(event: DragEvent, col: number, row: number) {
     const drag = currentDrag();
     if (!drag) return;
     const spot = { col, row, size: drag.size };
-    const ok = canPlace(layout, spot, drag.kind === 'move' ? drag.uid : undefined);
     clearHighlight();
-    for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)?.classList.add(ok ? 'cell--ok' : 'cell--bad');
-    if (ok) {
-      event.preventDefault(); // erlaubt das Ablegen
-      if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
-    }
+    if (!canPlace(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
+    for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
+    event.preventDefault(); // erlaubt das Ablegen
+    if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
   }
 
   function clearHighlight() {
-    cells.forEach((cell) => cell.classList.remove('cell--ok', 'cell--bad'));
+    cells.forEach((cell) => delete cell.dataset.drop);
   }
 
-  function render(next: Layout) {
+  function isEditing() {
+    return document.body.classList.contains('is-editing');
+  }
+
+  /** Zeichnet alle Widgets neu. `fresh` bekommt eine kurze Einblend-Animation. */
+  function render(next: Layout, fresh?: string) {
     layout = next;
     cleanups.forEach((cleanup) => cleanup());
     cleanups = [];
-    root.querySelectorAll('.widget').forEach((el) => el.remove());
+    root.querySelectorAll('article').forEach((el) => el.remove());
 
     for (const placement of layout) {
       const widget = widgets.get(placement.type);
       if (!widget) continue;
 
       const article = document.createElement('article');
-      article.className = 'widget';
-      article.dataset.size = placement.size;
-      article.dataset.type = placement.type;
+      article.className = WIDGET_CLASS + (placement.uid === fresh ? ' motion-safe:animate-appear' : '');
+      article.dataset.uid = placement.uid;
       article.style.gridColumn = `${placement.col + 1} / span ${SIZE_WIDTH[placement.size]}`;
       article.style.gridRow = `${placement.row + 1}`;
-      article.setAttribute('aria-label', widget.name);
-      article.draggable = document.body.classList.contains('is-editing');
+      article.setAttribute(
+        'aria-label',
+        `${widget.name}, ${SIZE_LABEL[placement.size]}, Zeile ${placement.row + 1}, Spalte ${placement.col + 1}`,
+      );
+      article.draggable = isEditing();
+      article.tabIndex = isEditing() ? 0 : -1;
       article.addEventListener('dragstart', (e) =>
         startDrag(e, { kind: 'move', uid: placement.uid, size: placement.size }),
       );
       article.addEventListener('dragend', endDrag);
 
+      // Tastatur statt Ziehen: Pfeiltasten verschieben, Entf/Rücktaste entfernt.
+      article.addEventListener('keydown', (e) => {
+        if (!isEditing() || e.target !== article) return;
+        const move = KEY_MOVES[e.key];
+        if (move) {
+          e.preventDefault();
+          const drag: Drag = { kind: 'move', uid: placement.uid, size: placement.size };
+          handlers.onDrop(drag, placement.col + move[0], placement.row + move[1]);
+          focus(placement.uid);
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          handlers.onRemove(placement.uid);
+        }
+      });
+
       const body = document.createElement('div');
-      body.className = 'widget-body';
+      body.className = 'size-full';
 
       const remove = document.createElement('button');
-      remove.className = 'widget-remove';
       remove.type = 'button';
-      remove.textContent = '×';
+      remove.className = REMOVE_CLASS;
+      remove.innerHTML = XMARK;
       remove.setAttribute('aria-label', `${widget.name} entfernen`);
       remove.addEventListener('click', () => handlers.onRemove(placement.uid));
 
@@ -100,13 +145,21 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         if (typeof cleanup === 'function') cleanups.push(cleanup);
       } catch (error) {
         console.error(`EZStart: Widget "${widget.id}" konnte nicht gezeichnet werden.`, error);
+        body.className = 'grid size-full place-items-center p-4 text-center text-[15px] text-label-2';
         body.textContent = 'Widget konnte nicht geladen werden.';
       }
     }
   }
 
+  function focus(uid: string) {
+    root.querySelector<HTMLElement>(`article[data-uid="${uid}"]`)?.focus();
+  }
+
   function setEditing(editing: boolean) {
-    root.querySelectorAll<HTMLElement>('.widget').forEach((el) => (el.draggable = editing));
+    root.querySelectorAll<HTMLElement>('article').forEach((el) => {
+      el.draggable = editing;
+      el.tabIndex = editing ? 0 : -1;
+    });
   }
 
   return { render, setEditing };

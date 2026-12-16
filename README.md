@@ -6,9 +6,10 @@
 
 Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 
-- Widgets über **„+ Widgets“** aus dem Panel auf eine Zelle ziehen (oder anklicken, dann landet es auf dem ersten freien Platz)
+- Über **„Anpassen“** Widgets aus dem Panel auf ein freies Feld ziehen (oder mit **+** auf den ersten freien Platz setzen)
 - Drei Größen: **SM** = 1 Zelle, **MD** = 2 Zellen nebeneinander, **LG** = ganze Zeile
-- Im Bearbeiten-Modus Widgets verschieben und mit **×** entfernen
+- Im Bearbeiten-Modus Widgets verschieben und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
+- Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
 - Keine Abhängigkeiten zur Laufzeit, kein Tracking, nichts aus dem Netz
 
@@ -44,6 +45,7 @@ Ein Widget ist ein Ordner unter `src/widgets/`. Der Kern findet ihn automatisch,
 ```text
 src/
   core/        Raster, Panel, Drag-and-drop, Speichern, Widget-Erkennung
+  style.css    Design-Tokens (Farben, Radien) für Tailwind
   widgets/     ein Ordner je Widget
   main.ts      verbindet alles
 ```

@@ -1,265 +1,81 @@
-:root {
-  --bg: #f5f4f0;
-  --surface: #ffffff;
-  --text: #1d1d1f;
-  --muted: #6e6e73;
-  --line: rgba(0, 0, 0, 0.08);
-  --accent: #f74545;
-  --ok: #2f9e6b;
-  --bad: #d93b3b;
-  --radius: 24px;
-  --gap: clamp(12px, 2vw, 24px);
-  --sheet: 45dvh;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-}
+@import 'tailwindcss';
 
-* {
-  box-sizing: border-box;
-}
+/*
+ * Design-Tokens. Alles Aussehen kommt aus diesen Werten, über Tailwind-Klassen
+ * wie bg-cell, text-label, text-label-2, bg-accent-fill, rounded-widget.
+ * Tailwinds Standardfarben sind abgeschaltet, damit nur diese Farben vorkommen.
+ *
+ * Farben nach Apples semantischen Namen (label, separator, grouped background).
+ * Kontraste (WCAG) stehen dahinter: hell / dunkel.
+ */
+@theme {
+  --color-*: initial;
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-}
+  --color-bg: #f2f2f7; /* Seitenhintergrund (systemGroupedBackground) */
+  --color-cell: #ffffff; /* Widgets, Karten, Panel */
+  --color-label: #000000; /* Text: 21:1 / 17:1 auf cell */
+  --color-label-2: rgb(60 60 67 / 0.73); /* Nebentext: 4,9:1 / 6,0:1 auf cell */
+  --color-separator: rgb(60 60 67 / 0.29);
+  --color-fill: rgb(120 120 128 / 0.12); /* Flächen für Steuerelemente */
+  --color-accent: #f74545; /* EZStart-Rot: Fokusring, Ablage-Markierung (kein Text) */
+  --color-accent-fill: #d12f2f; /* Hauptbutton, weiße Schrift: 5,1:1 / 4,8:1 */
+  --color-on-accent: #ffffff;
+  --color-transparent: transparent;
 
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-main {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: var(--gap);
-  transition: padding-right 0.25s ease;
-}
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-widget: 22px;
 
-/* Raster */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-appear: appear 0.35s var(--ease-sheet);
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: var(--gap);
-  width: min(1100px, 100%);
-  height: min(720px, calc(100dvh - 2 * var(--gap)));
-}
-
-.cell {
-  border-radius: var(--radius);
-  border: 2px dashed transparent;
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.is-editing .cell {
-  border-color: var(--line);
-}
-
-.cell--ok {
-  border-color: var(--ok) !important;
-  background: color-mix(in srgb, var(--ok) 10%, transparent);
-}
-
-.cell--bad {
-  border-color: var(--bad) !important;
-  background: color-mix(in srgb, var(--bad) 8%, transparent);
-}
-
-/* Widget-Rahmen */
-
-.widget {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  container-type: size;
-  overflow: hidden;
-}
-
-.widget-body {
-  width: 100%;
-  height: 100%;
-}
-
-.is-editing .widget {
-  cursor: grab;
-  outline: 2px solid var(--line);
-}
-
-.is-dragging .widget {
-  pointer-events: none;
-  opacity: 0.6;
-}
-
-.widget-remove {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--surface);
-  line-height: 1;
-  display: none;
-}
-
-.is-editing .widget-remove {
-  display: block;
-}
-
-/* Panel */
-
-.panel-toggle {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 3;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.panel {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  width: min(340px, 90vw);
-  padding: 20px 20px 80px;
-  overflow-y: auto;
-  background: var(--surface);
-  border-left: 1px solid var(--line);
-  transform: translateX(100%);
-  transition: transform 0.25s ease;
-}
-
-.is-editing .panel {
-  transform: none;
-}
-
-@media (min-width: 900px) {
-  .is-editing main {
-    padding-right: calc(min(340px, 90vw) + var(--gap));
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
   }
 }
 
-/* Schmale Bildschirme: Panel als Blatt von unten, das Raster rückt darüber. */
-@media (max-width: 899px) {
-  .panel {
-    top: auto;
-    left: 0;
-    width: 100%;
-    height: var(--sheet);
-    padding-bottom: 72px;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 20px 20px 0 0;
-    transform: translateY(100%);
-  }
-
-  .is-editing main {
-    min-height: 0;
-    height: calc(100dvh - var(--sheet));
-  }
-
-  .is-editing .grid {
-    height: 100%;
+/* Dunkelmodus folgt der Systemeinstellung. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-cell: #1c1c1e;
+    --color-label: #ffffff;
+    --color-label-2: rgb(235 235 245 / 0.6);
+    --color-separator: rgb(84 84 88 / 0.6);
+    --color-fill: rgb(120 120 128 / 0.24);
+    --color-accent: #ff5a5a;
+    --color-accent-fill: #d63434;
   }
 }
 
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* Mehr Kontrast, wenn im System eingestellt. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-label-2: var(--color-label);
+    --color-separator: var(--color-label);
+  }
 }
 
-.panel-header h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
+/* Zustände der Seite, als Varianten nutzbar: editing:block, dragging:opacity-60 */
+@custom-variant editing (&:where(.is-editing, .is-editing *));
+@custom-variant dragging (&:where(.is-dragging *));
 
-.panel-close {
-  border: 0;
-  background: none;
-  font-size: 1.5rem;
-  line-height: 1;
-}
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
 
-.panel-hint,
-.panel-status {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
+  body {
+    @apply bg-bg font-sans text-[17px] text-label antialiased;
+  }
 
-.panel-status:empty {
-  display: none;
-}
-
-.widget-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 12px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  cursor: grab;
-}
-
-.card:hover,
-.card:focus-visible {
-  border-color: var(--text);
-  outline: none;
-}
-
-.card-icon {
-  grid-row: span 2;
-  font-size: 1.6rem;
-}
-
-.card-text {
-  display: grid;
-}
-
-.card-text small {
-  color: var(--muted);
-}
-
-.sizes {
-  display: flex;
-  gap: 6px;
-}
-
-.chip {
-  padding: 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: none;
-  font-size: 0.75rem;
-}
-
-.chip[aria-pressed='true'] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--surface);
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

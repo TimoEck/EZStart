@@ -9,7 +9,6 @@ Als Vorlage dient die Uhr: [`src/widgets/clock/index.ts`](../src/widgets/clock/i
 ```text
 src/widgets/notiz/
   index.ts
-  style.css   (optional)
 ```
 
 Der Ordnername ist frei wählbar, üblich ist der Name des Widgets.
@@ -19,7 +18,6 @@ Der Ordnername ist frei wählbar, üblich ist der Name des Widgets.
 `index.ts` exportiert als `default` eine Definition, die mit `defineWidget` geprüft wird:
 
 ```ts
-import './style.css';
 import { defineWidget } from '../../core/types';
 
 export default defineWidget({
@@ -32,7 +30,7 @@ export default defineWidget({
 
   mount(el, { size, config, setConfig }) {
     const area = document.createElement('textarea');
-    area.className = 'notiz';
+    area.className = 'size-full resize-none bg-transparent p-4 text-label placeholder:text-label-2';
     area.value = config.text;
     area.placeholder = 'Notiz …';
     area.addEventListener('input', () => setConfig({ text: area.value }));
@@ -67,11 +65,24 @@ return () => clearInterval(timer);
 
 ## 4. Gestalten
 
-Eigenes CSS gehört in den Widget-Ordner und wird in `index.ts` importiert. Klassen mit dem Widget-Namen beginnen lassen (`.notiz`, `.notiz-titel`), damit sich nichts überschneidet.
+Gestaltet wird mit **Tailwind-Klassen**, direkt im Code des Widgets (`el.className = '…'`). Tailwind findet die Klassen in `src/widgets/` von selbst; eine eigene CSS-Datei braucht ein Widget nicht.
 
-Jedes Widget ist ein Container (`container-type: size`). Schriftgrößen lassen sich deshalb an die Widget-Fläche koppeln, z. B. `font-size: min(40cqh, 25cqw)`. So passt das Widget in jede Größe.
+Es gibt nur die Farben aus dem Design-System (`src/style.css`), Tailwinds Standardfarben sind abgeschaltet. Dadurch sieht jedes Widget gleich aus und funktioniert automatisch im Dunkelmodus:
 
-Für Farben die Variablen aus `src/style.css` nutzen: `--text`, `--muted`, `--surface`, `--line`, `--accent`.
+| Klasse | Wofür |
+| --- | --- |
+| `text-label` | Haupttext |
+| `text-label-2` | Nebentext, Beschriftungen |
+| `bg-fill` | Flächen für Bedienelemente |
+| `border-separator` | Trennlinien |
+| `bg-accent-fill text-on-accent` | ein Hauptbutton (sparsam) |
+| `rounded-control`, `rounded-card` | Ecken von Bedienelementen und Karten |
+
+Text nicht kleiner als 13 px (`text-[13px]`) und keine dünnen Schriftschnitte für kleinen Text.
+
+Jedes Widget ist ein Container (`container-type: size`). Schriftgrößen lassen sich deshalb an die Widget-Fläche koppeln, z. B. `text-[min(40cqh,25cqw)]`. So passt das Widget in jede Größe.
+
+Animationen nur mit `motion-safe:`, damit die Systemeinstellung „Bewegung reduzieren“ greift.
 
 ## 5. Ausprobieren
 
@@ -79,7 +90,7 @@ Für Farben die Variablen aus `src/style.css` nutzen: `--text`, `--muted`, `--su
 npm run dev
 ```
 
-Das Widget erscheint im Panel unter „+ Widgets“. Größe wählen und auf eine Zelle ziehen.
+Das Widget erscheint im Panel unter „Anpassen“. Größe wählen und auf ein freies Feld ziehen.
 
 ```bash
 npm run build
