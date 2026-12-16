@@ -4,12 +4,12 @@ import { text as tr } from '../i18n';
 import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 import type { Setting } from './types';
 
-/** Eine Einstellung ohne Bezug auf ein bestimmtes Widget. */
+/** A setting not tied to a specific widget. */
 export type AnySetting = Setting<Record<string, unknown>>;
 
 /**
- * Wandelt einen Wert aus dem Einstellungs-Blatt in einen gültigen Config-Wert.
- * Gibt `undefined` zurück, wenn der Wert nicht passt; dann wird nichts gespeichert.
+ * Turns a value from the settings sheet into a valid config value.
+ * Returns `undefined` if the value doesn't fit; then nothing is saved.
  */
 export function normalizeSetting(setting: AnySetting, value: unknown): unknown {
   switch (setting.type) {
@@ -26,12 +26,12 @@ interface SheetOptions {
   title: string;
   settings: AnySetting[];
   config: Record<string, unknown>;
-  /** Jede Änderung wird sofort übernommen. */
+  /** Every change is applied immediately. */
   onChange(patch: Record<string, unknown>): void;
   onClose(): void;
 }
 
-// Schalter wie in iOS: das Kästchen ist die Spur, ein Geschwister-Element der Knopf.
+// Switch as in iOS: the checkbox is the track, a sibling element is the knob.
 const SWITCH_CLASS =
   'peer block h-[31px] w-[51px] cursor-pointer appearance-none rounded-full bg-fill ' +
   'motion-safe:transition-colors checked:bg-positive';
@@ -41,7 +41,7 @@ const KNOB_CLASS =
 const FIELD_CLASS =
   'min-w-0 max-w-[60vw] bg-transparent text-right text-[17px] text-label-2 placeholder:text-label-2/60 focus-visible:outline-none focus-visible:text-label';
 
-/** Öffnet das Einstellungs-Blatt eines Widgets als modalen Dialog. */
+/** Opens a widget's settings sheet as a modal dialog. */
 export function openSettings({ title, settings, config, onChange, onClose }: SheetOptions) {
   const list = document.createElement('div');
   list.className = GROUP_CLASS;

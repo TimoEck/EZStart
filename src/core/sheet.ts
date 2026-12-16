@@ -1,21 +1,21 @@
 import { t } from '../i18n/messages';
 
-// Gemeinsames Blatt für Einstellungen und Übersichten: modaler Dialog,
-// auf dem Desktop in der Mitte, auf dem Handy von unten.
+// Shared sheet for settings and overviews: a modal dialog,
+// centered on desktop, from the bottom on phones.
 const SHEET_CLASS =
   'm-auto w-[min(420px,calc(100vw-2rem))] rounded-widget bg-bg p-5 text-label shadow-2xl backdrop:bg-black/30 ' +
   'motion-safe:open:animate-appear max-[899px]:mb-0 max-[899px]:w-full max-[899px]:max-w-none ' +
   'max-[899px]:rounded-b-none max-[899px]:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-[899px]:shadow-[0_-1px_0_var(--color-separator)]';
 
-/** Gruppe von Zeilen wie in den iOS-Einstellungen. */
+/** A group of rows as in iOS Settings. */
 export const GROUP_CLASS = 'divide-y divide-separator overflow-hidden rounded-card bg-cell';
 export const ROW_CLASS = 'flex min-h-11 items-center justify-between gap-4 px-4 py-2';
 
 let counter = 0;
 
 /**
- * Öffnet ein Blatt mit Titel, „Fertig“ und dem übergebenen Inhalt. Escape, „Fertig“
- * oder ein Klick daneben schließen es; danach wird es entfernt und `onClose` läuft.
+ * Opens a sheet with a title, “Done” and the given content. Escape, “Done” or a
+ * click outside closes it; then it is removed and `onClose` runs.
  */
 export function openSheet(title: string, content: HTMLElement[], onClose?: () => void): HTMLDialogElement {
   const id = `sheet-title-${++counter}`;
@@ -50,7 +50,7 @@ export function openSheet(title: string, content: HTMLElement[], onClose?: () =>
   return dialog;
 }
 
-/** Ist gerade ein Blatt offen? */
+/** Is a sheet open right now? */
 export function sheetOpen(): boolean {
   return document.querySelector('dialog[open]') !== null;
 }

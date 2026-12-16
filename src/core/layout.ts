@@ -3,7 +3,7 @@ import { SIZE_WIDTH, type Size } from './types';
 export const COLS = 3;
 export const ROWS = 3;
 
-/** Ein Widget im Raster. `col`/`row` ist die linke Zelle (0-basiert). */
+/** A widget on the grid. `col`/`row` is its leftmost cell (0-based). */
 export interface Placement {
   uid: string;
   type: string;
@@ -21,12 +21,12 @@ export interface Spot {
   size: Size;
 }
 
-/** Alle Zellen, die ein Widget an dieser Stelle belegt. */
+/** All cells a widget takes up at this spot. */
 export function cellsOf({ col, row, size }: Spot): Array<[number, number]> {
   return Array.from({ length: SIZE_WIDTH[size] }, (_, i) => [col + i, row] as [number, number]);
 }
 
-/** Passt ein Widget an diese Stelle? `ignoreUid` lässt das Widget aus, das gerade verschoben wird. */
+/** Does a widget fit here? `ignoreUid` skips the widget that is being moved. */
 export function canPlace(layout: Layout, spot: Spot, ignoreUid?: string): boolean {
   const wanted = cellsOf(spot);
   const inside = wanted.every(([c, r]) => c >= 0 && c < COLS && r >= 0 && r < ROWS);
@@ -38,10 +38,10 @@ export function canPlace(layout: Layout, spot: Spot, ignoreUid?: string): boolea
 }
 
 /**
- * Macht in der Zeile von `spot` Platz: Andere Widgets dieser Zeile rutschen so
- * wenig wie möglich zur Seite. Gibt die neuen Spalten der verschobenen Widgets
- * zurück, oder null, wenn die Zeile nicht genug Platz hat.
- * `ignoreUid` ist das Widget, das gerade selbst bewegt wird.
+ * Makes room in the row of `spot`: other widgets in that row move aside as
+ * little as possible. Returns the new columns of the moved widgets, or null
+ * if the row doesn't have enough room.
+ * `ignoreUid` is the widget that is itself being moved.
  */
 export function makeRoom(layout: Layout, spot: Spot, ignoreUid?: string): Map<string, number> | null {
   const width = SIZE_WIDTH[spot.size];
@@ -51,7 +51,7 @@ export function makeRoom(layout: Layout, spot: Spot, ignoreUid?: string): Map<st
   const occupied = new Set(cellsOf(spot).map(([c]) => c));
   let best: { cols: number[]; cost: number } | null = null;
 
-  // Höchstens zwei andere Widgets in einer Zeile: alle Anordnungen durchprobieren.
+  // At most two other widgets in a row: try every arrangement.
   function search(i: number, used: Set<number>, cols: number[], cost: number) {
     if (best && cost >= best.cost) return;
     if (i === others.length) {
@@ -74,12 +74,12 @@ export function makeRoom(layout: Layout, spot: Spot, ignoreUid?: string): Map<st
   return new Map(others.map((p, i) => [p.uid, found.cols[i]]));
 }
 
-/** Übernimmt die Spalten aus `makeRoom` ins Layout. */
+/** Applies the columns from `makeRoom` to the layout. */
 function applyRoom(layout: Layout, room: Map<string, number>): Layout {
   return layout.map((p) => (room.has(p.uid) ? { ...p, col: room.get(p.uid)! } : p));
 }
 
-/** Erste freie Stelle (Zeile für Zeile, von links) für diese Größe, sonst null. */
+/** First free spot (row by row, from the left) for this size, otherwise null. */
 export function findFreeSpot(layout: Layout, size: Size): Spot | null {
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
@@ -89,14 +89,14 @@ export function findFreeSpot(layout: Layout, size: Size): Spot | null {
   return null;
 }
 
-/** Fügt ein Widget hinzu; andere Widgets der Zeile rücken dafür zur Seite. */
+/** Adds a widget; other widgets in the row move aside for it. */
 export function addWidget(layout: Layout, placement: Placement): Layout {
   const room = makeRoom(layout, placement);
   if (!room) return layout;
   return [...applyRoom(layout, room), placement];
 }
 
-/** Verschiebt ein Widget; andere Widgets der Zielzeile rücken dafür zur Seite. */
+/** Moves a widget; other widgets in the target row move aside for it. */
 export function moveWidget(layout: Layout, uid: string, col: number, row: number): Layout {
   const item = layout.find((p) => p.uid === uid);
   if (!item || (item.col === col && item.row === row)) return layout;
@@ -106,10 +106,9 @@ export function moveWidget(layout: Layout, uid: string, col: number, row: number
 }
 
 /**
- * Ändert die Größe eines Widgets in seiner Zeile. Es bleibt möglichst an seiner
- * Stelle; andere Widgets der Zeile rücken zur Seite, und nur wenn es rechts
- * nicht passt, rückt es selbst nach links. Passt es gar nicht, bleibt das
- * Layout unverändert.
+ * Resizes a widget within its row. It stays in place if possible; other
+ * widgets in the row move aside, and only if it doesn't fit to the right does
+ * it move left itself. If it doesn't fit at all, the layout stays unchanged.
  */
 export function resizeWidget(layout: Layout, uid: string, size: Size): Layout {
   const item = layout.find((p) => p.uid === uid);

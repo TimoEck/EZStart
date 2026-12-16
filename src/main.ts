@@ -16,7 +16,7 @@ import type { Size } from './core/types';
 import { initLang, LANG_NAMES, LANGS, loadLangChoice, saveLangChoice, text, type LangChoice } from './i18n';
 import { t, type Messages } from './i18n/messages';
 
-// Sprache zuerst festlegen, alles danach zeichnet in ihr.
+// Set the language first; everything after draws in it.
 initLang();
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -30,7 +30,7 @@ const toastEl = $('#toast');
 const toastText = $('#toast-text');
 const undoBtn = $<HTMLButtonElement>('#toast-undo');
 
-// Feste Texte der Seite (data-i18n="schlüssel") in der Sprache füllen.
+// Fill the page's static texts (data-i18n="key") in the language.
 document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
   const value = t()[el.dataset.i18n as keyof Messages];
   if (typeof value === 'string') el.textContent = value;
@@ -39,7 +39,7 @@ toggleBtn.title = t().keyHintE;
 
 let layout: Layout = loadLayout(new Set(widgets.keys()));
 
-/** Neues Layout übernehmen: speichern und neu zeichnen. */
+/** Takes a new layout: saves and redraws. */
 function commit(next: Layout, fresh?: string) {
   if (next === layout) return;
   layout = next;
@@ -53,7 +53,7 @@ function add(type: string, size: Size, col: number, row: number) {
   commit(addWidget(layout, { uid, type, size, col, row, config: {} }), uid);
 }
 
-// Entfernen und Importieren lassen sich ein paar Sekunden lang widerrufen.
+// Removing and importing can be undone for a few seconds.
 let undoLayout: Layout | null = null;
 let toastTimer = 0;
 
@@ -96,13 +96,13 @@ const grid = createGrid(gridEl, {
       title: text(widget.name),
       settings: widget.settings,
       config: { ...widget.defaults, ...placement.config },
-      // Neu zeichnen, damit das Widget die Änderung sofort zeigt.
+      // Redraw so the widget shows the change right away.
       onChange: (patch) => commit(updateConfig(layout, uid, patch)),
       onClose: () => grid.focusSettings(uid),
     });
   },
   onConfig(uid, patch) {
-    // Nur speichern; das Widget aktualisiert seine Anzeige selbst.
+    // Only save; the widget updates its display itself.
     layout = updateConfig(layout, uid, patch);
     saveLayout(layout);
   },
@@ -114,7 +114,7 @@ createPanel($('#widget-list'), (type, size) => {
   if (spot) add(type, size, spot.col, spot.row);
 });
 
-// Layout als Datei exportieren und importieren.
+// Export and import the layout as a file.
 const exportBtn = $<HTMLButtonElement>('#layout-export');
 const importBtn = $<HTMLButtonElement>('#layout-import');
 const fileInput = $<HTMLInputElement>('#layout-file');
@@ -144,7 +144,7 @@ fileInput.addEventListener('change', async () => {
   commitWithUndo(imported, t().imported);
 });
 
-// Sprache von Hand wählen. Die Seite lädt danach neu, damit alles in der neuen Sprache erscheint.
+// Pick the language by hand. The page then reloads so everything appears in the new language.
 const languageSelect = $<HTMLSelectElement>('#language');
 const choice = loadLangChoice();
 for (const value of ['auto', ...LANGS] as LangChoice[]) {
@@ -175,7 +175,7 @@ function showShortcuts() {
 $('#shortcuts-open').addEventListener('click', showShortcuts);
 
 document.addEventListener('keydown', (e) => {
-  // Ein offenes Blatt behandelt seine Tasten selbst (Escape schließt nur das Blatt).
+  // An open sheet handles its own keys (Escape closes only the sheet).
   if (sheetOpen() || e.defaultPrevented) return;
   if (e.key === 'Escape') {
     setEditing(false);
@@ -186,7 +186,7 @@ document.addEventListener('keydown', (e) => {
     case 'search': {
       const search = gridEl.querySelector<HTMLInputElement>('input[type="search"]');
       if (!search) return;
-      e.preventDefault(); // sonst landet der Schrägstrich im Suchfeld
+      e.preventDefault(); // otherwise the slash ends up in the search field
       if (editing) setEditing(false);
       search.focus();
       break;
@@ -206,9 +206,9 @@ grid.render(layout);
 emptyEl.hidden = layout.length > 0;
 setEditing(false);
 
-// Offline und sofortiges Laden (nur im Build, damit die Entwicklung nicht aus dem Speicher kommt).
+// Offline and instant loading (only in the build, so development isn't served from the cache).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch((error) => {
-    console.warn('EZStart: Offline-Modus nicht verfügbar.', error);
+    console.warn('EZStart: offline mode not available.', error);
   });
 }

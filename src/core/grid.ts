@@ -32,7 +32,7 @@ const SETTINGS_CLASS =
   'absolute right-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-bg text-label ring-1 ring-separator editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
 
-// Segmented Control für die Größe, unten mittig, nur im Bearbeiten-Modus.
+// Segmented control for the size, bottom center, only while customizing.
 const SIZES_CLASS =
   'absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-[9px] bg-bg p-0.5 ring-1 ring-separator editing:flex';
 const SEGMENT_CLASS =
@@ -46,7 +46,7 @@ const KEY_MOVES: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-/** Das 3×3-Raster: zeichnet die Widgets und nimmt gezogene Widgets an. */
+/** The 3×3 grid: draws the widgets and accepts dropped ones. */
 export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   let layout: Layout = [];
   let cleanups: Array<() => void> = [];
@@ -64,7 +64,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         const drag = currentDrag();
         clearHighlight();
         if (!drag) return;
-        // Das abgelegte Widget erscheint direkt am Ziel, nur die anderen gleiten.
+        // The dropped widget appears right at its target; only the others slide.
         if (drag.kind === 'move') dropped = drag.uid;
         handlers.onDrop(drag, col, row);
         dropped = undefined;
@@ -77,19 +77,19 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   root.addEventListener('dragleave', (e) => {
     if (!root.contains(e.relatedTarget as Node | null)) clearHighlight();
   });
-  // Auch abgebrochenes Ziehen (aus Panel oder Raster) hinterlässt keine Markierung.
+  // A cancelled drag (from the panel or the grid) leaves no highlight behind either.
   document.addEventListener('dragend', clearHighlight);
 
-  /** Nur ein passender Platz wird markiert; sonst zeigt der Browser „nicht erlaubt“. */
+  /** Only a fitting spot is highlighted; otherwise the browser shows “not allowed”. */
   function highlight(event: DragEvent, col: number, row: number) {
     const drag = currentDrag();
     if (!drag) return;
     const spot = { col, row, size: drag.size };
     clearHighlight();
-    // Passt es, wenn die anderen Widgets der Zeile zur Seite rücken?
+    // Does it fit if the other widgets in the row move aside?
     if (!makeRoom(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
     for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
-    event.preventDefault(); // erlaubt das Ablegen
+    event.preventDefault(); // allows the drop
     if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
   }
 
@@ -102,8 +102,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   }
 
   /**
-   * Zeichnet alle Widgets neu. `fresh` bekommt eine kurze Einblend-Animation;
-   * Widgets, die ihren Platz ändern, gleiten von der alten an die neue Stelle.
+   * Redraws all widgets. `fresh` gets a short appear animation; widgets that
+   * change place slide from their old position to the new one.
    */
   function render(next: Layout, fresh?: string) {
     layout = next;
@@ -136,14 +136,14 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       );
       article.addEventListener('dragend', endDrag);
 
-      // Tastatur statt Ziehen: Pfeiltasten verschieben, Entf/Rücktaste entfernt.
+      // Keyboard instead of dragging: arrow keys move, Delete/Backspace removes.
       article.addEventListener('keydown', (e) => {
         if (!isEditing() || e.target !== article) return;
         const move = KEY_MOVES[e.key];
         if (move) {
           e.preventDefault();
           const drag: Drag = { kind: 'move', uid: placement.uid, size: placement.size };
-          // Seitwärts notfalls weiter springen, um an einem breiten Nachbarn vorbeizukommen.
+          // Sideways, jump further if needed to get past a wide neighbor.
           for (let step = 1; step < (move[0] ? COLS : 2); step++) {
             const col = placement.col + move[0] * step;
             const row = placement.row + move[1] * step;
@@ -159,8 +159,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         }
       });
 
-      // Im Bearbeiten-Modus tritt der Inhalt zurück und reagiert nicht auf Klicks,
-      // damit Verschieben, Größe und Entfernen im Vordergrund stehen.
+      // While customizing, the content steps back and ignores clicks,
+      // so moving, resizing and removing come first.
       const content = document.createElement('div');
       content.className = 'size-full motion-safe:transition-opacity editing:pointer-events-none editing:opacity-40';
       const body = document.createElement('div');
@@ -187,7 +187,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         article.append(settings);
       }
 
-      // Größe ändern: nur Größen, die das Widget kann; was in der Zeile nicht passt, ist gesperrt.
+      // Resize: only sizes the widget supports; what doesn't fit in the row is disabled.
       if (widget.sizes.length > 1) {
         const sizes = document.createElement('div');
         sizes.className = SIZES_CLASS;
@@ -223,7 +223,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         });
         if (typeof cleanup === 'function') cleanups.push(cleanup);
       } catch (error) {
-        console.error(`EZStart: Widget "${widget.id}" konnte nicht gezeichnet werden.`, error);
+        console.error(`EZStart: Widget "${widget.id}" could not be drawn.`, error);
         body.className = 'grid size-full place-items-center p-4 text-center text-[15px] text-label-2';
         body.textContent = t().widgetFailed;
       }
@@ -232,7 +232,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     slide(before, fresh);
   }
 
-  /** Lässt verschobene oder in der Größe geänderte Widgets von ihrer alten Stelle her gleiten. */
+  /** Slides moved or resized widgets in from their old position. */
   function slide(before: Map<string, DOMRect>, fresh?: string) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     root.querySelectorAll<HTMLElement>('article').forEach((el) => {
@@ -266,7 +266,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     });
   }
 
-  /** Fokus zurück auf das ⚙︎ eines Widgets, z. B. nach dem Schließen der Einstellungen. */
+  /** Moves focus back to a widget's ⚙︎, e.g. after closing its settings. */
   function focusSettings(uid: string) {
     root.querySelector<HTMLElement>(`article[data-uid="${uid}"] [data-settings]`)?.focus();
   }

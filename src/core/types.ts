@@ -1,37 +1,37 @@
 import type { IconNode } from 'lucide';
 import type { Lang, Localized } from '../i18n';
 
-/** Widget-Größen: SM = 1 Zelle, MD = 2 Zellen nebeneinander, LG = ganze Zeile. */
+/** Widget sizes: SM = 1 cell, MD = 2 cells side by side, LG = the whole row. */
 export type Size = 'sm' | 'md' | 'lg';
 
-/** Breite einer Größe in Zellen. Alle Größen sind eine Zeile hoch. */
+/** Width of a size in cells. Every size is one row tall. */
 export const SIZE_WIDTH: Record<Size, number> = { sm: 1, md: 2, lg: 3 };
 
 export const SIZE_LABEL: Record<Size, string> = { sm: 'SM', md: 'MD', lg: 'LG' };
 
-/** Was ein Widget beim Einbauen vom Kern bekommt. */
+/** What a widget gets from the core when it is mounted. */
 export interface WidgetContext<C> {
-  /** Größe, in der das Widget gerade steht. */
+  /** The widget's current size. */
   size: Size;
-  /** Sprache der Oberfläche, z. B. für eigene Texte des Widgets. */
+  /** UI language, e.g. for the widget's own texts. */
   lang: Lang;
-  /** Locale für Datum und Uhrzeit (`Intl`, `toLocaleDateString`), z. B. 'de-DE' oder 'en-GB'. */
+  /** Locale for dates and times (`Intl`, `toLocaleDateString`), e.g. 'en-GB' or 'de-DE'. */
   locale: string;
-  /** Gespeicherte Einstellungen dieses Widgets (mit den Voreinstellungen ergänzt). */
+  /** This widget's saved settings (merged with the defaults). */
   config: C;
-  /** Einstellungen ändern und dauerhaft speichern. Zeichnet nicht neu. */
+  /** Changes settings and saves them. Does not redraw. */
   setConfig(patch: Partial<C>): void;
 }
 
 /**
- * Eine Einstellung, die der Kern im Einstellungs-Blatt des Widgets anzeigt.
- * `key` ist das Feld in `config`, das die Einstellung ändert.
+ * A setting the core shows in the widget's settings sheet.
+ * `key` is the field in `config` that the setting changes.
  */
 export type Setting<C> = {
   key: Extract<keyof C, string>;
-  /** Beschriftung der Zeile, z. B. `{ de: '12-Stunden-Format', en: '12-hour time' }`. */
+  /** The row's label, e.g. `{ en: '12-hour time', de: '12-Stunden-Format' }`. */
   label: Localized;
-  /** Optionaler kurzer Hinweis unter der Beschriftung. */
+  /** Optional short note below the label. */
   hint?: Localized;
 } & (
   | { type: 'toggle' }
@@ -39,31 +39,31 @@ export type Setting<C> = {
   | { type: 'text'; placeholder?: Localized; maxLength?: number }
 );
 
-/** Der Vertrag, den jedes Widget erfüllt. */
+/** The contract every widget fulfills. */
 export interface WidgetDefinition<C extends object = object> {
-  /** Eindeutige, feste Kennung, z. B. 'clock'. Wird im gespeicherten Layout verwendet. */
+  /** Unique, fixed identifier, e.g. 'clock'. Used in the saved layout. */
   id: string;
-  /** Name im Widget-Panel, in jeder Sprache. */
+  /** Name in the widget panel, in every language. */
   name: Localized;
-  /** Kurze Beschreibung im Widget-Panel, in jeder Sprache. */
+  /** Short description in the widget panel, in every language. */
   description?: Localized;
   /** Symbol im Panel, aus Lucide (https://lucide.dev), z. B. `Clock` aus 'lucide'. */
   icon: IconNode;
-  /** Erlaubte Größen. Die erste ist die Vorauswahl im Panel. */
+  /** Allowed sizes. The first one is preselected in the panel. */
   sizes: Size[];
-  /** Voreinstellungen für config. */
+  /** Defaults for config. */
   defaults: C;
-  /** Einstellungen, die im Bearbeiten-Modus über ⚙︎ erreichbar sind. Ohne Angabe kein ⚙︎. */
+  /** Settings reachable via ⚙︎ while customizing. Without any, there is no ⚙︎. */
   settings?: Setting<C>[];
   /**
-   * Zeichnet das Widget in `el`. Optional eine Aufräumfunktion zurückgeben
-   * (Timer stoppen, Listener entfernen); sie läuft, bevor das Widget entfernt
-   * oder neu gezeichnet wird.
+   * Draws the widget into `el`. Optionally returns a cleanup function (stop
+   * timers, remove listeners); it runs before the widget is removed or
+   * redrawn.
    */
   mount(el: HTMLElement, ctx: WidgetContext<C>): void | (() => void);
 }
 
-/** Hilfsfunktion für Widgets: liefert die Definition unverändert, aber typgeprüft. */
+/** Helper for widgets: returns the definition unchanged, but type-checked. */
 export function defineWidget<C extends object>(definition: WidgetDefinition<C>): WidgetDefinition<C> {
   return definition;
 }

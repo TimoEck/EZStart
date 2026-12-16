@@ -1,7 +1,7 @@
 import { Clock } from 'lucide';
 import { defineWidget } from '../../core/types';
 
-/** Beispiel-Widget: Uhrzeit und (ab MD) Datum. Format und Sekunden über die Einstellungen. */
+/** Example widget: time and (from MD up) date. Format and seconds via the settings. */
 export default defineWidget({
   id: 'clock',
   name: { de: 'Uhr', en: 'Clock' },
@@ -20,7 +20,7 @@ export default defineWidget({
     el.className = 'flex size-full flex-col items-center justify-center gap-[4cqh]';
 
     const time = document.createElement('p');
-    // Mit Sekunden ist die Zeit länger, die Schrift passt sich der Breite an.
+    // With seconds the time is longer; the font size follows the width.
     time.className =
       'whitespace-nowrap font-light leading-none tracking-tight tabular-nums ' +
       (seconds ? 'text-[min(42cqh,17cqw)]' : 'text-[min(42cqh,28cqw)]');
@@ -39,7 +39,7 @@ export default defineWidget({
         second: seconds ? '2-digit' : undefined,
         hour12,
       }).formatToParts(now);
-      // AM/PM klein daneben, damit die Uhrzeit auch in SM in eine Zeile passt.
+      // AM/PM small beside it, so the time fits on one line even at SM.
       const period = document.createElement('span');
       period.className = 'ms-[0.12em] text-[0.35em] font-medium tracking-normal text-label-2';
       period.textContent = parts.find((p) => p.type === 'dayPeriod')?.value ?? '';

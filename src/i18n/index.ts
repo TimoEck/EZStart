@@ -1,19 +1,19 @@
-/** Sprachen der Oberfläche. Eine neue Sprache: hier ergänzen, dann meldet TypeScript jede fehlende Übersetzung. */
+/** UI languages. To add one, add it here; TypeScript then reports every missing translation. */
 export const LANGS = ['de', 'en'] as const;
 export type Lang = (typeof LANGS)[number];
 
-/** Ein Text in allen Sprachen, z. B. `{ de: 'Uhr', en: 'Clock' }`. */
+/** A text in every language, e.g. `{ en: 'Clock', de: 'Uhr' }`. */
 export type Localized = Record<Lang, string>;
 
-/** Name jeder Sprache in ihr selbst, für die Auswahl im Panel. */
+/** Each language's name in itself, for the picker in the panel. */
 export const LANG_NAMES: Record<Lang, string> = { de: 'Deutsch', en: 'English' };
 
-/** Was im Panel gewählt ist: automatisch nach Browser oder fest. */
+/** What is picked in the panel: automatic from the browser, or fixed. */
 export type LangChoice = 'auto' | Lang;
 
 const STORAGE_KEY = 'ezstart.lang';
 
-/** Erste unterstützte Sprache aus den Browser-Einstellungen, sonst Englisch. */
+/** First supported language from the browser settings, otherwise English. */
 export function detectLang(preferred: readonly string[]): Lang {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split('-')[0];
@@ -42,24 +42,24 @@ function preferredLanguages(): readonly string[] {
   return navigator.languages?.length ? navigator.languages : [navigator.language];
 }
 
-/** Legt die Sprache beim Start fest. Muss vor dem ersten Zeichnen laufen. */
+/** Sets the language at startup. Must run before anything is drawn. */
 export function initLang(): Lang {
   current = resolveLang(loadLangChoice(), preferredLanguages());
   document.documentElement.lang = current;
   return current;
 }
 
-/** Aktuelle Sprache. */
+/** The current language. */
 export function lang(): Lang {
   return current;
 }
 
-/** Locale für Datum und Uhrzeit: die Browser-Region, wenn sie zur Sprache passt (z. B. en-GB), sonst die Sprache. */
+/** Locale for dates and times: the browser's region if it matches the language (e.g. en-GB), otherwise the language. */
 export function locale(): string {
   return preferredLanguages().find((tag) => tag.toLowerCase().split('-')[0] === current) ?? current;
 }
 
-/** Text in der aktuellen Sprache. */
+/** The text in the current language. */
 export function text(localized: Localized): string {
   return localized[current];
 }

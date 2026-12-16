@@ -5,23 +5,23 @@ const known = new Set(['clock', 'search']);
 const clock = { uid: 'a', type: 'clock', col: 0, row: 0, size: 'md', config: { hour12: true } } as const;
 
 describe('parseLayout', () => {
-  it('liest ein exportiertes Layout wieder ein', () => {
+  it('reads an exported layout back in', () => {
     expect(parseLayout(serializeLayout([clock]), known)).toEqual([clock]);
   });
 
-  it('lehnt Text ab, der kein Layout ist', () => {
+  it('rejects text that is not a layout', () => {
     expect(parseLayout('kein json', known)).toBeNull();
     expect(parseLayout('{"foo": 1}', known)).toBeNull();
   });
 
-  it('lässt unbekannte, doppelte, überlappende und kaputte Einträge aus', () => {
+  it('skips unknown, duplicate, overlapping and broken entries', () => {
     const text = JSON.stringify({
       items: [
         clock,
-        { ...clock, col: 2 }, // doppelte uid
-        { uid: 'b', type: 'wetter', col: 2, row: 0, size: 'sm' }, // unbekannt
-        { uid: 'c', type: 'search', col: 1, row: 0, size: 'md' }, // überlappt
-        { uid: 'd', type: 'search', col: 0, row: 1, size: 'xl' }, // kaputte Größe
+        { ...clock, col: 2 }, // duplicate uid
+        { uid: 'b', type: 'weather', col: 2, row: 0, size: 'sm' }, // unknown
+        { uid: 'c', type: 'search', col: 1, row: 0, size: 'md' }, // overlaps
+        { uid: 'd', type: 'search', col: 0, row: 1, size: 'xl' }, // broken size
         { uid: 'e', type: 'search', col: 0, row: 2, size: 'lg' },
       ],
     });

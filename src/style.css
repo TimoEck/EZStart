@@ -1,26 +1,26 @@
 @import 'tailwindcss';
 
 /*
- * Design-Tokens. Alles Aussehen kommt aus diesen Werten, über Tailwind-Klassen
- * wie bg-cell, text-label, text-label-2, bg-accent-fill, rounded-widget.
- * Tailwinds Standardfarben sind abgeschaltet, damit nur diese Farben vorkommen.
+ * Design tokens. Every look comes from these values, via Tailwind classes
+ * such as bg-cell, text-label, text-label-2, bg-accent-fill, rounded-widget.
+ * Tailwind's default colors are turned off so only these colors appear.
  *
- * Farben nach Apples semantischen Namen (label, separator, grouped background).
- * Kontraste (WCAG) stehen dahinter: hell / dunkel.
+ * Colors follow Apple's semantic names (label, separator, grouped background).
+ * Contrast ratios (WCAG) follow each value: light / dark.
  */
 @theme {
   --color-*: initial;
 
-  --color-bg: #f2f2f7; /* Seitenhintergrund (systemGroupedBackground) */
-  --color-cell: #ffffff; /* Widgets, Karten, Panel */
-  --color-label: #000000; /* Text: 21:1 / 17:1 auf cell */
-  --color-label-2: rgb(60 60 67 / 0.73); /* Nebentext: 4,9:1 / 6,0:1 auf cell */
+  --color-bg: #f2f2f7; /* page background (systemGroupedBackground) */
+  --color-cell: #ffffff; /* widgets, cards, panel */
+  --color-label: #000000; /* text: 21:1 / 17:1 on cell */
+  --color-label-2: rgb(60 60 67 / 0.73); /* secondary text: 4.9:1 / 6.0:1 on cell */
   --color-separator: rgb(60 60 67 / 0.29);
-  --color-fill: rgb(120 120 128 / 0.12); /* Flächen für Steuerelemente */
-  --color-accent: #f74545; /* EZStart-Rot: Fokusring, Ablage-Markierung (kein Text) */
-  --color-accent-fill: #d12f2f; /* Hauptbutton, weiße Schrift: 5,1:1 / 4,8:1 */
+  --color-fill: rgb(120 120 128 / 0.12); /* surfaces of controls */
+  --color-accent: #f74545; /* EZStart red: focus ring, drop highlight (no text) */
+  --color-accent-fill: #d12f2f; /* primary button, white text: 5.1:1 / 4.8:1 */
   --color-on-accent: #ffffff;
-  --color-positive: #248a3d; /* Schalter an: 4,4:1 / 8,4:1 auf cell (Bedienelemente brauchen 3:1) */
+  --color-positive: #248a3d; /* switch on: 4.4:1 / 8.4:1 on cell (controls need 3:1) */
   --color-transparent: transparent;
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -40,7 +40,7 @@
   }
 }
 
-/* Dunkelmodus folgt der Systemeinstellung. */
+/* Dark mode follows the system setting. */
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #000000;
@@ -55,7 +55,7 @@
   }
 }
 
-/* Mehr Kontrast, wenn im System eingestellt. */
+/* More contrast when set in the system. */
 @media (prefers-contrast: more) {
   :root {
     --color-label-2: var(--color-label);
@@ -63,7 +63,7 @@
   }
 }
 
-/* Zustände der Seite, als Varianten nutzbar: editing:block, dragging:opacity-60 */
+/* Page states, usable as variants: editing:block, dragging:opacity-60 */
 @custom-variant editing (&:where(.is-editing, .is-editing *));
 @custom-variant dragging (&:where(.is-dragging *));
 
