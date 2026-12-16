@@ -2,7 +2,7 @@
   "name": "ezstart",
   "version": "0.1.0",
   "private": true,
-  "description": "Schlichte Browser-Startseite mit Widgets im 3×3-Raster",
+  "description": "A simple browser start page with widgets on a 3×3 grid",
   "license": "MIT",
   "type": "module",
   "scripts": {

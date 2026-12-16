@@ -4,36 +4,38 @@
 
 # EZStart
 
-Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
+A simple browser start page with widgets on a 3×3 grid.
 
-- Über **„Anpassen“** Widgets aus dem Panel auf ein freies Feld ziehen (oder mit **+** auf den ersten freien Platz setzen)
-- Drei Größen: **SM** = 1 Zelle, **MD** = 2 Zellen nebeneinander, **LG** = ganze Zeile
-- Landet ein Widget auf einem belegten Feld, rücken die anderen Widgets der Zeile zur Seite, wenn genug Platz ist
-- Im Bearbeiten-Modus Widgets verschieben, ihre Größe ändern, über **⚙︎** einstellen und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
-- Layout als Datei exportieren und auf einem anderen Gerät oder Browser importieren
-- Lädt sofort und funktioniert offline; lässt sich als App installieren (PWA)
-- Tastaturkürzel: **/** Suche, **E** Anpassen, **?** Übersicht aller Kürzel
-- Deutsch und Englisch: richtet sich nach dem Browser, im Panel unter „Sprache“ auch fest wählbar
-- Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
-- Das Layout bleibt im Browser gespeichert (`localStorage`)
-- Kein Tracking, nichts wird aus dem Netz geladen
+**Try it:** [ezstart.netlify.app](https://ezstart.netlify.app)
 
-Widgets bisher:
+- Click **Customize** and drag widgets from the panel onto a free cell (or press **+** to place one in the first free spot)
+- Three sizes: **SM** = 1 cell, **MD** = 2 cells side by side, **LG** = the whole row
+- Drop a widget on a taken cell and the other widgets in that row move aside, if there is room
+- While customizing, move widgets, change their size, adjust them with **⚙︎** and remove them with **×** (undoable); by keyboard with the arrow keys and Delete
+- Export the layout as a file and import it on another device or browser
+- Loads instantly and works offline; installable as an app (PWA)
+- Keyboard shortcuts: **/** search, **E** customize, **?** list of all shortcuts
+- English and German: follows the browser, or pick one in the panel under “Language”
+- Light and dark mode from the system setting, designed after Apple's Human Interface Guidelines with Tailwind CSS
+- The layout is stored in the browser (`localStorage`)
+- No tracking, nothing is loaded from the network
 
-- **Uhr:** Uhrzeit und ab MD das Datum; einstellbar: 12-Stunden-Format, Sekunden
-- **Begrüßung:** „Guten Morgen“, „Guten Tag“, „Guten Abend“ oder „Gute Nacht“ mit deinem Namen; Name anklicken oder über ⚙︎ ändern
-- **Suche:** mit Google, DuckDuckGo oder Bing; das Suchfeld hat beim Öffnen gleich den Fokus; einstellbar: Suchmaschine, Ergebnisse in neuem Tab
+Widgets so far:
 
-## Entwickeln
+- **Clock:** time, plus the date from MD up; settings: 12-hour time, seconds
+- **Greeting:** “Good morning”, “Good afternoon”, “Good evening” or “Good night” with your name; click the name or use ⚙︎ to change it
+- **Search:** with Google, DuckDuckGo or Bing; the search field has focus when the page opens; settings: search engine, open results in a new tab
 
-Voraussetzung: Node.js 20.19 oder neuer.
+## Development
+
+Requires Node.js 20.19 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Weitere Befehle:
+More commands:
 
 ```bash
 npm test
@@ -43,34 +45,34 @@ npm test
 npm run build
 ```
 
-Der Build landet in `dist/` und besteht nur aus statischen Dateien.
+The build goes to `dist/` and contains only static files.
 
-## Prüfen und veröffentlichen
+## Checks and deployment
 
-- Jeder Pull Request und jeder Push auf `main` durchläuft auf GitHub Tests, Typprüfung und Build ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
-- Netlify baut jeden Stand von `main` und veröffentlicht ihn; zu Pull Requests gibt es eine Deploy-Vorschau.
+- Every pull request and every push to `main` runs tests, type checks and the build on GitHub ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+- Netlify builds and publishes every commit on `main`; pull requests get a deploy preview.
 
-## Neues Widget hinzufügen
+## Adding a widget
 
-Ein Widget ist ein Ordner unter `src/widgets/`. Der Kern findet ihn automatisch, am Kern-Code muss nichts geändert werden. Die Schritt-für-Schritt-Anleitung steht in [docs/neues-widget.md](docs/neues-widget.md).
+A widget is a folder in `src/widgets/`. The core finds it automatically; no core code needs to change. The step-by-step guide (in German for now) is in [docs/neues-widget.md](docs/neues-widget.md).
 
-## Aufbau
+## Structure
 
 ```text
 src/
-  core/        Raster, Panel, Drag-and-drop, Speichern, Widget-Erkennung
-  i18n/        Sprachen und Texte des Kerns (Deutsch, Englisch)
-  style.css    Design-Tokens (Farben, Radien) für Tailwind
-  widgets/     ein Ordner je Widget
-  main.ts      verbindet alles
+  core/        grid, panel, drag and drop, storage, widget discovery
+  i18n/        languages and core texts (English, German)
+  style.css    design tokens (colors, radii) for Tailwind
+  widgets/     one folder per widget
+  main.ts      wires everything together
 ```
 
-## Geplant
+## Planned
 
-- Browser-Erweiterung, die den neuen Tab ersetzt
+- Browser extension that replaces the new tab page
 
-Die alte Version von 2022 liegt im Tag [`v0-legacy`](https://github.com/TimoEck/EZStart/tree/v0-legacy).
+The old version from 2022 is in the tag [`v0-legacy`](https://github.com/TimoEck/EZStart/tree/v0-legacy).
 
-## Lizenz
+## License
 
-MIT. Symbole: [Lucide](https://lucide.dev) (ISC-Lizenz).
+MIT. Icons: [Lucide](https://lucide.dev) (ISC license).
