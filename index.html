@@ -48,6 +48,19 @@
       <p class="text-[15px] text-label-2">Größe wählen, dann auf ein freies Feld ziehen oder mit + hinzufügen.</p>
       <ul id="widget-list" class="grid gap-2"></ul>
       <p id="panel-status" class="text-[15px] text-label-2 empty:hidden" aria-live="polite"></p>
+
+      <section aria-labelledby="layout-title" class="mt-auto grid gap-2 pt-4">
+        <h3 id="layout-title" class="px-1 text-[13px] text-label-2">Layout als Datei sichern oder auf einem anderen Gerät laden</h3>
+        <div class="flex gap-2">
+          <button id="layout-export" type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
+            Exportieren
+          </button>
+          <button id="layout-import" type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
+            Importieren
+          </button>
+        </div>
+        <input id="layout-file" type="file" accept=".json,application/json" class="hidden" />
+      </section>
     </aside>
 
     <script type="module" src="/src/main.ts"></script>

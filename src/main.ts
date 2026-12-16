@@ -1,12 +1,14 @@
+import { Download, Upload } from 'lucide';
 import './style.css';
 import type { Drag } from './core/drag';
 import { createGrid } from './core/grid';
+import { icon } from './core/icon';
 import {
-  addWidget, findFreeSpot, moveWidget, newUid, removeWidget, updateConfig, type Layout,
+  addWidget, findFreeSpot, moveWidget, newUid, removeWidget, resizeWidget, updateConfig, type Layout,
 } from './core/layout';
 import { createPanel } from './core/panel';
 import { widgets } from './core/registry';
-import { loadLayout, saveLayout } from './core/storage';
+import { loadLayout, parseLayout, saveLayout, serializeLayout } from './core/storage';
 import type { Size } from './core/types';
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -36,18 +38,22 @@ function add(type: string, size: Size, col: number, row: number) {
   commit(addWidget(layout, { uid, type, size, col, row, config: {} }), uid);
 }
 
-// Entfernen lässt sich ein paar Sekunden lang widerrufen.
+// Entfernen und Importieren lassen sich ein paar Sekunden lang widerrufen.
 let undoLayout: Layout | null = null;
 let toastTimer = 0;
 
-function remove(uid: string) {
-  const name = widgets.get(layout.find((p) => p.uid === uid)?.type ?? '')?.name ?? 'Widget';
+function commitWithUndo(next: Layout, message: string) {
   undoLayout = layout;
-  commit(removeWidget(layout, uid));
-  toastText.textContent = `${name} entfernt`;
+  commit(next);
+  toastText.textContent = message;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 6000);
+}
+
+function remove(uid: string) {
+  const name = widgets.get(layout.find((p) => p.uid === uid)?.type ?? '')?.name ?? 'Widget';
+  commitWithUndo(removeWidget(layout, uid), `${name} entfernt`);
 }
 
 function hideToast() {
@@ -66,6 +72,7 @@ const grid = createGrid(gridEl, {
     else commit(moveWidget(layout, drag.uid, col, row));
   },
   onRemove: remove,
+  onResize: (uid, size) => commit(resizeWidget(layout, uid, size)),
   onConfig(uid, patch) {
     // Nur speichern; das Widget aktualisiert seine Anzeige selbst.
     layout = updateConfig(layout, uid, patch);
@@ -77,6 +84,36 @@ createPanel($('#widget-list'), (type, size) => {
   const spot = findFreeSpot(layout, size);
   statusEl.textContent = spot ? '' : 'Für diese Größe ist kein Feld mehr frei.';
   if (spot) add(type, size, spot.col, spot.row);
+});
+
+// Layout als Datei exportieren und importieren.
+const exportBtn = $<HTMLButtonElement>('#layout-export');
+const importBtn = $<HTMLButtonElement>('#layout-import');
+const fileInput = $<HTMLInputElement>('#layout-file');
+exportBtn.prepend(icon(Download, 'size-4'));
+importBtn.prepend(icon(Upload, 'size-4'));
+
+exportBtn.addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([serializeLayout(layout)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `ezstart-layout-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url));
+});
+
+importBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files?.[0];
+  fileInput.value = '';
+  if (!file) return;
+  const imported = parseLayout(await file.text(), new Set(widgets.keys()));
+  if (!imported) {
+    statusEl.textContent = 'Diese Datei ist kein EZStart-Layout.';
+    return;
+  }
+  statusEl.textContent = '';
+  commitWithUndo(imported, 'Layout importiert');
 });
 
 function setEditing(editing: boolean) {

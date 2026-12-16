@@ -1,13 +1,14 @@
 import { X } from 'lucide';
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
-import { canPlace, cellsOf, COLS, ROWS, type Layout } from './layout';
+import { canPlace, cellsOf, COLS, resizeWidget, ROWS, type Layout } from './layout';
 import { icon } from './icon';
 import { widgets } from './registry';
-import { SIZE_LABEL, SIZE_WIDTH } from './types';
+import { SIZE_LABEL, SIZE_WIDTH, type Size } from './types';
 
 export interface GridHandlers {
   onDrop(drag: Drag, col: number, row: number): void;
   onRemove(uid: string): void;
+  onResize(uid: string, size: Size): void;
   onConfig(uid: string, patch: Record<string, unknown>): void;
 }
 
@@ -23,6 +24,13 @@ const WIDGET_CLASS =
 const REMOVE_CLASS =
   'absolute left-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-label text-cell editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
+
+// Segmented Control für die Größe, unten mittig, nur im Bearbeiten-Modus.
+const SIZES_CLASS =
+  'absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-[9px] bg-bg p-0.5 ring-1 ring-separator editing:flex';
+const SEGMENT_CLASS =
+  'h-7 min-w-9 rounded-[7px] px-2 text-[13px] font-medium text-label aria-checked:bg-cell aria-checked:shadow-sm ' +
+  'disabled:text-label-2 disabled:opacity-50';
 
 const KEY_MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -122,8 +130,13 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         }
       });
 
+      // Im Bearbeiten-Modus tritt der Inhalt zurück und reagiert nicht auf Klicks,
+      // damit Verschieben, Größe und Entfernen im Vordergrund stehen.
+      const content = document.createElement('div');
+      content.className = 'size-full motion-safe:transition-opacity editing:pointer-events-none editing:opacity-40';
       const body = document.createElement('div');
       body.className = 'size-full';
+      content.append(body);
 
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -132,7 +145,32 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       remove.setAttribute('aria-label', `${widget.name} entfernen`);
       remove.addEventListener('click', () => handlers.onRemove(placement.uid));
 
-      article.append(body, remove);
+      article.append(content, remove);
+
+      // Größe ändern: nur Größen, die das Widget kann; was in der Zeile nicht passt, ist gesperrt.
+      if (widget.sizes.length > 1) {
+        const sizes = document.createElement('div');
+        sizes.className = SIZES_CLASS;
+        sizes.setAttribute('role', 'radiogroup');
+        sizes.setAttribute('aria-label', `Größe von ${widget.name}`);
+        for (const option of widget.sizes) {
+          const segment = document.createElement('button');
+          segment.type = 'button';
+          segment.className = SEGMENT_CLASS;
+          segment.textContent = SIZE_LABEL[option];
+          segment.setAttribute('role', 'radio');
+          segment.setAttribute('aria-checked', String(option === placement.size));
+          const fits = option === placement.size || resizeWidget(layout, placement.uid, option) !== layout;
+          segment.disabled = !fits;
+          if (!fits) segment.title = 'In dieser Zeile ist dafür kein Platz';
+          segment.addEventListener('click', () => {
+            handlers.onResize(placement.uid, option);
+            focus(placement.uid);
+          });
+          sizes.append(segment);
+        }
+        article.append(sizes);
+      }
       root.append(article);
 
       try {

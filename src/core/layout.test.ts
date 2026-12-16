@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addWidget, canPlace, cellsOf, findFreeSpot, moveWidget, removeWidget, updateConfig, type Layout, type Placement,
+  addWidget, canPlace, cellsOf, findFreeSpot, moveWidget, removeWidget, resizeWidget, updateConfig, type Layout,
+  type Placement,
 } from './layout';
 
 const item = (uid: string, col: number, row: number, size: Placement['size']): Placement => ({
@@ -63,5 +64,29 @@ describe('Layout ändern', () => {
     const full: Layout = [item('a', 0, 0, 'lg'), item('b', 0, 1, 'lg'), item('c', 0, 2, 'md')];
     expect(findFreeSpot(full, 'sm')).toEqual({ col: 2, row: 2, size: 'sm' });
     expect(findFreeSpot(full, 'md')).toBeNull();
+  });
+});
+
+describe('resizeWidget', () => {
+  it('vergrößert an derselben Stelle, wenn Platz ist', () => {
+    const layout: Layout = [item('a', 0, 0, 'sm')];
+    expect(resizeWidget(layout, 'a', 'md')[0]).toMatchObject({ col: 0, size: 'md' });
+  });
+
+  it('rückt nach links, wenn es rechts nicht passt', () => {
+    const layout: Layout = [item('a', 2, 0, 'sm')];
+    expect(resizeWidget(layout, 'a', 'md')[0]).toMatchObject({ col: 1, size: 'md' });
+    expect(resizeWidget(layout, 'a', 'lg')[0]).toMatchObject({ col: 0, size: 'lg' });
+  });
+
+  it('verkleinert an derselben Stelle', () => {
+    const layout: Layout = [item('a', 0, 1, 'lg')];
+    expect(resizeWidget(layout, 'a', 'sm')[0]).toMatchObject({ col: 0, row: 1, size: 'sm' });
+  });
+
+  it('bleibt unverändert, wenn in der Zeile kein Platz ist', () => {
+    const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm'), item('c', 2, 0, 'sm')];
+    expect(resizeWidget(layout, 'b', 'md')).toBe(layout);
+    expect(resizeWidget(layout, 'c', 'lg')).toBe(layout);
   });
 });

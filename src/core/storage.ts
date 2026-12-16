@@ -10,33 +10,46 @@ const DEFAULT_LAYOUT: Layout = [
   { uid: 'start-search', type: 'search', col: 0, row: 2, size: 'lg', config: {} },
 ];
 
+/** Layout als Text, wie es gespeichert und exportiert wird. */
+export function serializeLayout(layout: Layout): string {
+  return JSON.stringify({ app: 'ezstart', version: 1, items: layout }, null, 2);
+}
+
 /**
- * Lädt das gespeicherte Layout. Unbekannte Widgets (z. B. gelöschte) und
- * kaputte Einträge werden ausgelassen.
+ * Liest ein Layout aus Text. Unbekannte Widgets (z. B. gelöschte), doppelte und
+ * kaputte Einträge werden ausgelassen. Gibt null zurück, wenn der Text gar kein
+ * Layout ist.
  */
-export function loadLayout(knownTypes: Set<string>): Layout {
+export function parseLayout(text: string, knownTypes: Set<string>): Layout | null {
   let items: unknown;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw === null) return DEFAULT_LAYOUT.filter((p) => knownTypes.has(p.type));
-    items = JSON.parse(raw)?.items;
+    items = JSON.parse(text)?.items;
   } catch {
-    return [];
+    return null;
   }
-  if (!Array.isArray(items)) return [];
+  if (!Array.isArray(items)) return null;
 
   let layout: Layout = [];
   for (const p of items) {
     const valid =
       p && typeof p.uid === 'string' && knownTypes.has(p.type) && p.size in SIZE_WIDTH &&
-      Number.isInteger(p.col) && Number.isInteger(p.row);
+      Number.isInteger(p.col) && Number.isInteger(p.row) &&
+      (p.config === undefined || (typeof p.config === 'object' && p.config !== null)) &&
+      !layout.some((q) => q.uid === p.uid);
     if (valid && canPlace(layout, p)) {
-      layout = [...layout, { ...p, config: p.config ?? {} }];
+      layout = [...layout, { uid: p.uid, type: p.type, col: p.col, row: p.row, size: p.size, config: p.config ?? {} }];
     }
   }
   return layout;
 }
 
+/** Lädt das gespeicherte Layout, beim ersten Besuch das Startlayout. */
+export function loadLayout(knownTypes: Set<string>): Layout {
+  const raw = localStorage.getItem(KEY);
+  if (raw === null) return DEFAULT_LAYOUT.filter((p) => knownTypes.has(p.type));
+  return parseLayout(raw, knownTypes) ?? [];
+}
+
 export function saveLayout(layout: Layout): void {
-  localStorage.setItem(KEY, JSON.stringify({ version: 1, items: layout }));
+  localStorage.setItem(KEY, serializeLayout(layout));
 }

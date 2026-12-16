@@ -58,6 +58,22 @@ export function moveWidget(layout: Layout, uid: string, col: number, row: number
   return layout.map((p) => (p.uid === uid ? { ...p, col, row } : p));
 }
 
+/**
+ * Ändert die Größe eines Widgets in seiner Zeile. Es bleibt möglichst an seiner
+ * Stelle und rückt nur so weit nach links, wie nötig. Passt es nicht, bleibt
+ * das Layout unverändert.
+ */
+export function resizeWidget(layout: Layout, uid: string, size: Size): Layout {
+  const item = layout.find((p) => p.uid === uid);
+  if (!item || item.size === size) return layout;
+  for (let col = Math.min(item.col, COLS - SIZE_WIDTH[size]); col >= 0; col--) {
+    if (canPlace(layout, { col, row: item.row, size }, uid)) {
+      return layout.map((p) => (p.uid === uid ? { ...p, col, size } : p));
+    }
+  }
+  return layout;
+}
+
 export function removeWidget(layout: Layout, uid: string): Layout {
   return layout.filter((p) => p.uid !== uid);
 }
