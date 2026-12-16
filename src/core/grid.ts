@@ -1,5 +1,7 @@
+import { X } from 'lucide';
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
 import { canPlace, cellsOf, COLS, ROWS, type Layout } from './layout';
+import { icon } from './icon';
 import { widgets } from './registry';
 import { SIZE_LABEL, SIZE_WIDTH } from './types';
 
@@ -21,9 +23,6 @@ const WIDGET_CLASS =
 const REMOVE_CLASS =
   'absolute left-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-label text-cell editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
-
-const XMARK =
-  '<svg viewBox="0 0 12 12" class="size-3" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 const KEY_MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -129,7 +128,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = REMOVE_CLASS;
-      remove.innerHTML = XMARK;
+      remove.append(icon(X, 'size-4', 2.5));
       remove.setAttribute('aria-label', `${widget.name} entfernen`);
       remove.addEventListener('click', () => handlers.onRemove(placement.uid));
 

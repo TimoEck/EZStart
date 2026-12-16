@@ -1,3 +1,5 @@
+import type { IconNode } from 'lucide';
+
 /** Widget-Größen: SM = 1 Zelle, MD = 2 Zellen nebeneinander, LG = ganze Zeile. */
 export type Size = 'sm' | 'md' | 'lg';
 
@@ -24,8 +26,8 @@ export interface WidgetDefinition<C extends object = object> {
   name: string;
   /** Kurze Beschreibung im Widget-Panel. */
   description?: string;
-  /** Ein Zeichen oder Emoji als Symbol im Panel. */
-  icon: string;
+  /** Symbol im Panel, aus Lucide (https://lucide.dev), z. B. `Clock` aus 'lucide'. */
+  icon: IconNode;
   /** Erlaubte Größen. Die erste ist die Vorauswahl im Panel. */
   sizes: Size[];
   /** Voreinstellungen für config. */

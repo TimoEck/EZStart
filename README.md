@@ -11,7 +11,7 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 - Im Bearbeiten-Modus Widgets verschieben und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
 - Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
-- Keine Abhängigkeiten zur Laufzeit, kein Tracking, nichts aus dem Netz
+- Kein Tracking, nichts wird aus dem Netz geladen
 
 Widgets bisher: **Uhr** (Klick auf die Uhrzeit schaltet zwischen 24 und 12 Stunden um).
 
@@ -61,4 +61,4 @@ Die alte Version von 2022 liegt im Tag [`v0-legacy`](https://github.com/TimoEck/
 
 ## Lizenz
 
-MIT
+MIT. Symbole: [Lucide](https://lucide.dev) (ISC-Lizenz).

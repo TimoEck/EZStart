@@ -1,9 +1,8 @@
+import { Plus } from 'lucide';
 import { endDrag, startDrag } from './drag';
+import { icon } from './icon';
 import { widgets } from './registry';
 import { SIZE_LABEL, type Size } from './types';
-
-const PLUS =
-  '<svg viewBox="0 0 14 14" class="size-3.5" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /** Das Widget-Panel: eine Karte je Widget, zum Ziehen ins Raster oder Hinzufügen per +. */
 export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size) => void) {
@@ -18,10 +17,9 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
     card.addEventListener('dragstart', (e) => startDrag(e, { kind: 'new', type: widget.id, size }));
     card.addEventListener('dragend', endDrag);
 
-    const icon = document.createElement('span');
-    icon.className = 'grid size-10 place-items-center rounded-control bg-fill text-[22px]';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = widget.icon;
+    const symbol = document.createElement('span');
+    symbol.className = 'grid size-10 place-items-center rounded-control bg-fill text-label';
+    symbol.append(icon(widget.icon, 'size-5', 1.75));
 
     const text = document.createElement('div');
     text.className = 'grid min-w-0';
@@ -41,7 +39,7 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
     add.className =
       'relative grid size-8 place-items-center rounded-full bg-fill text-label hover:bg-accent-fill hover:text-on-accent ' +
       "before:absolute before:-inset-1.5 before:content-['']";
-    add.innerHTML = PLUS;
+    add.append(icon(Plus, 'size-4', 2.5));
     add.setAttribute('aria-label', `${widget.name} hinzufügen`);
     add.addEventListener('click', () => onAdd(widget.id, size));
 
@@ -66,7 +64,7 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
       sizes.append(segment);
     }
 
-    card.append(icon, text, add, sizes);
+    card.append(symbol, text, add, sizes);
     list.append(card);
   }
 }

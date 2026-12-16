@@ -18,13 +18,14 @@ Der Ordnername ist frei wählbar, üblich ist der Name des Widgets.
 `index.ts` exportiert als `default` eine Definition, die mit `defineWidget` geprüft wird:
 
 ```ts
+import { NotebookPen } from 'lucide';
 import { defineWidget } from '../../core/types';
 
 export default defineWidget({
   id: 'notiz',                    // eindeutig und fest: steht im gespeicherten Layout
   name: 'Notiz',                  // Name im Panel
   description: 'Ein kurzer Text', // optional
-  icon: '📝',                     // Symbol im Panel
+  icon: NotebookPen,              // Symbol im Panel (Lucide)
   sizes: ['sm', 'md'],            // erlaubte Größen, die erste ist vorausgewählt
   defaults: { text: '' },         // Voreinstellungen
 
@@ -42,7 +43,8 @@ export default defineWidget({
 | Feld | Bedeutung |
 | --- | --- |
 | `id` | Eindeutige Kennung. Nach dem Veröffentlichen nicht mehr ändern, sonst verschwinden gespeicherte Widgets. |
-| `name`, `description`, `icon` | So erscheint das Widget im Panel. |
+| `name`, `description` | So erscheint das Widget im Panel. |
+| `icon` | Symbol im Panel aus [Lucide](https://lucide.dev/icons): auf der Seite suchen, den Namen in PascalCase aus `'lucide'` importieren (`notebook-pen` → `NotebookPen`). |
 | `sizes` | Welche Größen das Widget kann: `'sm'` (1 Zelle), `'md'` (2 nebeneinander), `'lg'` (ganze Zeile). |
 | `defaults` | Voreinstellungen. Im Widget kommen sie als `config` an, ergänzt um das Gespeicherte. |
 | `mount` | Zeichnet das Widget. |
@@ -83,6 +85,15 @@ Text nicht kleiner als 13 px (`text-[13px]`) und keine dünnen Schriftschnitte f
 Jedes Widget ist ein Container (`container-type: size`). Schriftgrößen lassen sich deshalb an die Widget-Fläche koppeln, z. B. `text-[min(40cqh,25cqw)]`. So passt das Widget in jede Größe.
 
 Animationen nur mit `motion-safe:`, damit die Systemeinstellung „Bewegung reduzieren“ greift.
+
+Symbole im Widget selbst kommen ebenfalls aus Lucide, über die Hilfsfunktion `icon` aus `src/core/icon.ts`:
+
+```ts
+import { Sun } from 'lucide';
+import { icon } from '../../core/icon';
+
+el.append(icon(Sun, 'size-6 text-label-2'));
+```
 
 ## 5. Ausprobieren
 

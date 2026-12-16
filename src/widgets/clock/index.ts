@@ -1,3 +1,4 @@
+import { Clock } from 'lucide';
 import { defineWidget } from '../../core/types';
 
 /** Beispiel-Widget: Uhrzeit und (ab MD) Datum. Klick schaltet zwischen 24 und 12 Stunden um. */
@@ -5,7 +6,7 @@ export default defineWidget({
   id: 'clock',
   name: 'Uhr',
   description: 'Uhrzeit und Datum',
-  icon: '🕒',
+  icon: Clock,
   sizes: ['sm', 'md', 'lg'],
   defaults: { hour12: false },
 
