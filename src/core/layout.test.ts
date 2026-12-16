@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
-  addWidget, canPlace, cellsOf, findFreeSpot, makeRoom, moveWidget, removeWidget, resizeWidget, updateConfig,
+  addWidget, canPlace, cellsOf, DEFAULT_GRID, findFreeSpot, fitLayout, isGridSize, makeRoom, moveWidget, removeWidget,
+  resizeWidget, setGridSize, updateConfig,
   type Layout,
   type Placement,
 } from './layout';
@@ -128,5 +129,43 @@ describe('making room', () => {
   it('moves the neighbor aside when growing', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm')];
     expect(resizeWidget(layout, 'a', 'md')).toEqual([item('a', 0, 0, 'md'), item('b', 2, 0, 'sm')]);
+  });
+});
+
+describe('grid size', () => {
+  afterEach(() => setGridSize(DEFAULT_GRID));
+
+  it('places within the current grid', () => {
+    expect(canPlace([], { col: 3, row: 0, size: 'sm' })).toBe(false);
+    setGridSize({ cols: 4, rows: 4 });
+    expect(canPlace([], { col: 3, row: 3, size: 'sm' })).toBe(true);
+    expect(findFreeSpot([item('a', 0, 0, 'lg')], 'sm')).toEqual({ col: 3, row: 0, size: 'sm' });
+  });
+
+  it('only knows the offered sizes', () => {
+    expect(isGridSize({ cols: 4, rows: 3 })).toBe(true);
+    expect(isGridSize({ cols: 5, rows: 3 })).toBe(false);
+    expect(isGridSize(null)).toBe(false);
+  });
+});
+
+describe('fitLayout', () => {
+  it('keeps everything when the grid grows', () => {
+    const layout = [item('a', 0, 0, 'lg'), item('b', 2, 1, 'sm')];
+    expect(fitLayout(layout, { cols: 4, rows: 4 })).toEqual({ layout, moved: 0, dropped: 0 });
+  });
+
+  it('moves widgets left in their row, else to a free spot', () => {
+    const layout = [item('a', 1, 0, 'lg'), item('b', 3, 1, 'sm'), item('c', 0, 3, 'md')];
+    const result = fitLayout(layout, { cols: 3, rows: 3 });
+    expect(result.layout).toEqual([item('a', 0, 0, 'lg'), item('b', 2, 1, 'sm'), item('c', 0, 1, 'md')]);
+    expect(result).toMatchObject({ moved: 3, dropped: 0 });
+  });
+
+  it('drops what has no room left', () => {
+    const full = [0, 1, 2, 3].map((row) => item(`r${row}`, 0, row, 'lg'));
+    const result = fitLayout(full, { cols: 3, rows: 3 });
+    expect(result.layout.map((p) => p.uid)).toEqual(['r0', 'r1', 'r2']);
+    expect(result).toMatchObject({ moved: 0, dropped: 1 });
   });
 });

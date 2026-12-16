@@ -16,7 +16,7 @@
     >
       <div
         id="grid"
-        class="[grid-area:1/1] grid h-[min(720px,calc(100dvh-2rem))] w-full max-w-[1100px] grid-cols-3 grid-rows-3 gap-3 sm:h-[min(720px,calc(100dvh-3rem))] sm:gap-5 max-[899px]:h-[calc(100dvh-6rem)] max-[899px]:editing:h-full"
+        class="[grid-area:1/1] grid h-[min(720px,calc(100dvh-2rem))] w-full gap-3 sm:h-[min(720px,calc(100dvh-3rem))] sm:gap-5 max-[899px]:h-[calc(100dvh-6rem)] max-[899px]:editing:h-full"
       ></div>
       <p id="empty" data-i18n="empty" class="[grid-area:1/1] max-w-xs text-center text-label-2 editing:hidden" hidden>
       </p>
@@ -64,6 +64,12 @@
         </div>
         <input id="layout-file" type="file" accept=".json,application/json" class="hidden" />
         <label class="mt-2 flex h-11 items-center justify-between gap-3 rounded-control bg-cell px-3 text-[15px]">
+          <span data-i18n="gridLabel"></span>
+          <span id="grid-picker" class="relative flex items-center">
+            <select id="grid-size" class="appearance-none bg-transparent pr-6 text-right text-label-2"></select>
+          </span>
+        </label>
+        <label class="flex h-11 items-center justify-between gap-3 rounded-control bg-cell px-3 text-[15px]">
           <span data-i18n="language"></span>
           <span id="language-picker" class="relative flex items-center">
             <select id="language" class="appearance-none bg-transparent pr-6 text-right text-label-2"></select>

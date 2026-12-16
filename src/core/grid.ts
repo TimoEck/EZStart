@@ -1,6 +1,6 @@
 import { Settings, X } from 'lucide';
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
-import { cellsOf, COLS, makeRoom, resizeWidget, ROWS, type Layout } from './layout';
+import { cellsOf, gridSize, makeRoom, resizeWidget, type GridSize, type Layout } from './layout';
 import { icon } from './icon';
 import { widgets } from './registry';
 import { lang, locale, text } from '../i18n';
@@ -46,33 +46,47 @@ const KEY_MOVES: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-/** The 3×3 grid: draws the widgets and accepts dropped ones. */
+// Literal class names, so Tailwind finds them. Wider grids may use more of the screen.
+const COLS_CLASS: Record<number, string> = { 3: 'grid-cols-3 max-w-[1100px]', 4: 'grid-cols-4 max-w-[1440px]' };
+const ROWS_CLASS: Record<number, string> = { 3: 'grid-rows-3', 4: 'grid-rows-4' };
+
+/** The grid: draws the widgets and accepts dropped ones. */
 export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   let layout: Layout = [];
   let cleanups: Array<() => void> = [];
   let dropped: string | undefined;
   const cells = new Map<string, HTMLElement>();
 
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      const cell = document.createElement('div');
-      cell.className = CELL_CLASS;
-      cell.style.gridArea = `${row + 1} / ${col + 1}`;
-      cell.addEventListener('dragover', (e) => highlight(e, col, row));
-      cell.addEventListener('drop', (e) => {
-        e.preventDefault();
-        const drag = currentDrag();
-        clearHighlight();
-        if (!drag) return;
-        // The dropped widget appears right at its target; only the others slide.
-        if (drag.kind === 'move') dropped = drag.uid;
-        handlers.onDrop(drag, col, row);
-        dropped = undefined;
-      });
-      cells.set(`${col},${row}`, cell);
-      root.append(cell);
+  /** Sets the columns and rows and lays out the empty cells for them. */
+  function setSize({ cols, rows }: GridSize) {
+    root.classList.remove(...Object.values(COLS_CLASS).join(' ').split(' '), ...Object.values(ROWS_CLASS));
+    root.classList.add(...COLS_CLASS[cols].split(' '), ROWS_CLASS[rows]);
+    cells.forEach((cell) => cell.remove());
+    cells.clear();
+    const fresh = document.createDocumentFragment();
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const cell = document.createElement('div');
+        cell.className = CELL_CLASS;
+        cell.style.gridArea = `${row + 1} / ${col + 1}`;
+        cell.addEventListener('dragover', (e) => highlight(e, col, row));
+        cell.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const drag = currentDrag();
+          clearHighlight();
+          if (!drag) return;
+          // The dropped widget appears right at its target; only the others slide.
+          if (drag.kind === 'move') dropped = drag.uid;
+          handlers.onDrop(drag, col, row);
+          dropped = undefined;
+        });
+        cells.set(`${col},${row}`, cell);
+        fresh.append(cell);
+      }
     }
+    root.prepend(fresh);
   }
+  setSize(gridSize());
 
   root.addEventListener('dragleave', (e) => {
     if (!root.contains(e.relatedTarget as Node | null)) clearHighlight();
@@ -144,7 +158,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
           e.preventDefault();
           const drag: Drag = { kind: 'move', uid: placement.uid, size: placement.size };
           // Sideways, jump further if needed to get past a wide neighbor.
-          for (let step = 1; step < (move[0] ? COLS : 2); step++) {
+          for (let step = 1; step < (move[0] ? gridSize().cols : 2); step++) {
             const col = placement.col + move[0] * step;
             const row = placement.row + move[1] * step;
             if (makeRoom(layout, { col, row, size: placement.size }, placement.uid)) {
@@ -271,5 +285,5 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     root.querySelector<HTMLElement>(`article[data-uid="${uid}"] [data-settings]`)?.focus();
   }
 
-  return { render, setEditing, focusSettings };
+  return { render, setEditing, focusSettings, setSize };
 }

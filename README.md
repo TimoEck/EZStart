@@ -4,14 +4,15 @@
 
 # EZStart
 
-A simple browser start page with widgets on a 3×3 grid.
+A simple browser start page with widgets on a grid: 3×3 by default, or 4×3, 3×4 or 4×4.
 
 **Try it:** [ezstart.netlify.app](https://ezstart.netlify.app)
 
 - Click **Customize** and drag widgets from the panel onto a free cell (or press **+** to place one in the first free spot)
-- Three sizes: **SM** = 1 cell, **MD** = 2 cells side by side, **LG** = the whole row
+- Three sizes: **SM** = 1 cell, **MD** = 2 cells side by side, **LG** = 3 cells (the whole row on a 3-column grid)
 - Drop a widget on a taken cell and the other widgets in that row move aside, if there is room
 - While customizing, move widgets, change their size, adjust them with **⚙︎** and remove them with **×** (undoable); by keyboard with the arrow keys and Delete
+- Pick the grid size in the panel under “Grid”; widgets that no longer fit move to a free spot (undoable)
 - Export the layout as a file and import it on another device or browser
 - Loads instantly and works offline; installable as an app (PWA)
 - Keyboard shortcuts: **/** search, **E** customize, **?** list of all shortcuts
