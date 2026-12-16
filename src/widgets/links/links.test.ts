@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAddress, fixEntries, iconCandidates, linkName, parseUrl, toLinks } from './links';
+import { checkAddress, fixEntries, iconCandidates, linkLabel, parseUrl, toLinks } from './links';
 
 describe('parseUrl', () => {
   it('adds https when the scheme is missing', () => {
@@ -35,9 +35,14 @@ describe('checkAddress', () => {
 });
 
 describe('links', () => {
-  it('names a link after its host when the name is empty', () => {
-    expect(linkName('', new URL('https://www.github.com/x'))).toBe('github.com');
-    expect(linkName(' Mail ', new URL('https://mail.google.com'))).toBe('Mail');
+  it('labels a link after its host when the name is empty', () => {
+    expect(linkLabel('', new URL('https://www.github.com/x'))).toBe('github.com');
+    expect(linkLabel(' Mail ', new URL('https://mail.google.com'))).toBe('Mail');
+  });
+
+  it('shows no name when none was given', () => {
+    const [link] = toLinks([{ name: '', url: 'github.com' }]);
+    expect([link.name, link.label]).toEqual(['', 'github.com']);
   });
 
   it('skips entries without a valid address', () => {
@@ -54,7 +59,7 @@ describe('links', () => {
 
   it('uses an address typed into the name field', () => {
     const links = toLinks([{ name: 'github.com', url: '' }]);
-    expect(links.map((l) => [l.name, l.url.href])).toEqual([['github.com', 'https://github.com/']]);
+    expect(links.map((l) => [l.name, l.label, l.url.href])).toEqual([['', 'github.com', 'https://github.com/']]);
   });
 
   it('looks for the touch icon first, then the favicon', () => {

@@ -14,7 +14,7 @@ function tileIcon(link: Link): HTMLElement {
   box.className =
     'relative grid size-[clamp(36px,38cqh,64px)] place-items-center overflow-hidden rounded-[22%] bg-fill ' +
     'text-[clamp(16px,16cqh,28px)] font-semibold text-label-2';
-  box.textContent = link.name.charAt(0).toUpperCase();
+  box.textContent = link.label.charAt(0).toUpperCase();
 
   const candidates = iconCandidates(link.url);
   const img = document.createElement('img');
@@ -108,10 +108,17 @@ export default defineWidget({
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
       }
-      const name = document.createElement('span');
-      name.className = 'max-w-full truncate text-[13px] text-label';
-      name.textContent = link.name;
-      a.append(tileIcon(link), name);
+      a.append(tileIcon(link));
+      if (link.name) {
+        const name = document.createElement('span');
+        name.className = 'max-w-full truncate text-[13px] text-label';
+        name.textContent = link.name;
+        a.append(name);
+      } else {
+        // Icon only: the host still names the link for screen readers and on hover.
+        a.setAttribute('aria-label', link.label);
+        a.title = link.label;
+      }
 
       const item = document.createElement('li');
       item.className = 'min-w-0';

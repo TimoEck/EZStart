@@ -2,7 +2,10 @@ import type { Localized } from '../../i18n';
 
 /** A link as the widget shows it. */
 export interface Link {
+  /** The name to show below the icon; empty if none was given, then the tile shows only the icon. */
   name: string;
+  /** Always set: the name, otherwise the host. For screen readers and the letter fallback. */
+  label: string;
   url: URL;
 }
 
@@ -35,8 +38,8 @@ export function checkAddress(url: string, name: string): Localized | null {
   return { de: 'Keine gültige Adresse, z. B. github.com', en: 'Not a valid address, e.g. github.com' };
 }
 
-/** Name to show: the given name, otherwise the host without `www.`. */
-export function linkName(name: string, url: URL): string {
+/** Label for a link: the given name, otherwise the host without `www.`. */
+export function linkLabel(name: string, url: URL): string {
   return name.trim() || url.hostname.replace(/^www\./, '');
 }
 
@@ -66,7 +69,8 @@ export function toLinks(entries: ReadonlyArray<{ name?: string; url?: string }>)
     const name = entry.name ?? '';
     const typed = entry.url?.trim() ?? '';
     const url = typed ? parseUrl(typed) : parseUrl(name);
-    if (url) links.push({ name: linkName(typed ? name : '', url), url });
+    const shown = typed ? name.trim() : '';
+    if (url) links.push({ name: shown, label: linkLabel(shown, url), url });
   }
   return links;
 }
