@@ -1,5 +1,6 @@
 import { ChevronsUpDown } from 'lucide';
 import { icon } from './icon';
+import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 import type { Setting } from './types';
 
 /** Eine Einstellung ohne Bezug auf ein bestimmtes Widget. */
@@ -29,12 +30,6 @@ interface SheetOptions {
   onClose(): void;
 }
 
-// Desktop: Fenster in der Mitte. Handy: Blatt von unten.
-const SHEET_CLASS =
-  'm-auto w-[min(420px,calc(100vw-2rem))] rounded-widget bg-bg p-5 text-label shadow-2xl backdrop:bg-black/30 ' +
-  'motion-safe:open:animate-appear max-[899px]:mb-0 max-[899px]:w-full max-[899px]:max-w-none ' +
-  'max-[899px]:rounded-b-none max-[899px]:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-[899px]:shadow-[0_-1px_0_var(--color-separator)]';
-const ROW_CLASS = 'flex min-h-11 items-center justify-between gap-4 px-4 py-2';
 // Schalter wie in iOS: das Kästchen ist die Spur, ein Geschwister-Element der Knopf.
 const SWITCH_CLASS =
   'peer block h-[31px] w-[51px] cursor-pointer appearance-none rounded-full bg-fill ' +
@@ -45,30 +40,11 @@ const KNOB_CLASS =
 const FIELD_CLASS =
   'min-w-0 max-w-[60vw] bg-transparent text-right text-[17px] text-label-2 placeholder:text-label-2/60 focus-visible:outline-none focus-visible:text-label';
 
-let counter = 0;
-
 /** Öffnet das Einstellungs-Blatt eines Widgets als modalen Dialog. */
 export function openSettings({ title, settings, config, onChange, onClose }: SheetOptions) {
-  const id = `settings-title-${++counter}`;
-  const dialog = document.createElement('dialog');
-  dialog.className = SHEET_CLASS;
-  dialog.setAttribute('aria-labelledby', id);
-
-  const header = document.createElement('div');
-  header.className = 'mb-4 flex items-center justify-between gap-4';
-  const heading = document.createElement('h2');
-  heading.id = id;
-  heading.className = 'text-[17px] font-semibold';
-  heading.textContent = title;
-  const done = document.createElement('button');
-  done.type = 'button';
-  done.className = 'h-11 rounded-full px-4 text-[17px] font-semibold text-accent-fill dark:text-accent';
-  done.textContent = 'Fertig';
-  done.addEventListener('click', () => dialog.close());
-  header.append(heading, done);
-
   const list = document.createElement('div');
-  list.className = 'divide-y divide-separator overflow-hidden rounded-card bg-cell';
+  list.className = GROUP_CLASS;
+  let dialog: HTMLDialogElement | undefined;
 
   for (const setting of settings) {
     const row = document.createElement('label');
@@ -123,7 +99,7 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
       input.enterKeyHint = 'done';
       input.addEventListener('input', () => save(input.value));
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') dialog.close();
+        if (e.key === 'Enter') dialog?.close();
       });
       control = input;
     }
@@ -132,16 +108,5 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
     list.append(row);
   }
 
-  dialog.append(header, list);
-  // Klick neben das Blatt schließt es.
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    dialog.remove();
-    onClose();
-  });
-
-  document.body.append(dialog);
-  dialog.showModal();
+  dialog = openSheet(title, [list], onClose);
 }

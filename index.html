@@ -38,6 +38,8 @@
       type="button"
       aria-controls="panel"
       aria-expanded="false"
+      aria-keyshortcuts="E"
+      title="Taste E"
       class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-30 h-11 rounded-full bg-accent-fill px-5 text-[15px] font-semibold text-on-accent shadow-lg hover:brightness-110 motion-safe:transition active:scale-[0.97]"
     >
       Anpassen
@@ -64,6 +66,9 @@
           </button>
         </div>
         <input id="layout-file" type="file" accept=".json,application/json" class="hidden" />
+        <button id="shortcuts-open" type="button" aria-keyshortcuts="Shift+?" class="mt-2 h-11 rounded-control text-[15px] text-label-2 hover:text-label pointer-coarse:hidden">
+          Tastaturkürzel <kbd class="ms-1 rounded-[6px] bg-fill px-1.5 py-0.5 font-sans text-[13px] font-medium">?</kbd>
+        </button>
       </section>
     </aside>
 
