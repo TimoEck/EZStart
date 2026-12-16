@@ -37,6 +37,7 @@ export default defineWidget({
     input.type = 'search';
     input.name = 'q';
     input.enterKeyHint = 'search';
+    input.setAttribute('aria-keyshortcuts', '/');
     input.autocomplete = 'off';
     input.className =
       'min-w-0 flex-1 bg-transparent text-[17px] text-label placeholder:text-label-2 focus-visible:outline-none ' +

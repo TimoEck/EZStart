@@ -9,6 +9,8 @@ import {
 import { createPanel } from './core/panel';
 import { widgets } from './core/registry';
 import { openSettings } from './core/settings';
+import { sheetOpen } from './core/sheet';
+import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
 import { loadLayout, parseLayout, saveLayout, serializeLayout } from './core/storage';
 import type { Size } from './core/types';
 
@@ -140,9 +142,39 @@ function setEditing(editing: boolean) {
 }
 
 toggleBtn.addEventListener('click', () => setEditing(!document.body.classList.contains('is-editing')));
+
+function showShortcuts() {
+  const previous = document.activeElement as HTMLElement | null;
+  openShortcuts(() => previous?.focus());
+}
+$('#shortcuts-open').addEventListener('click', showShortcuts);
+
 document.addEventListener('keydown', (e) => {
-  // Ein offenes Einstellungs-Blatt schließt Escape selbst; der Bearbeiten-Modus bleibt.
-  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setEditing(false);
+  // Ein offenes Blatt behandelt seine Tasten selbst (Escape schließt nur das Blatt).
+  if (sheetOpen() || e.defaultPrevented) return;
+  if (e.key === 'Escape') {
+    setEditing(false);
+    return;
+  }
+  const editing = document.body.classList.contains('is-editing');
+  switch (shortcutFor(e, isTyping(e.target))) {
+    case 'search': {
+      const search = gridEl.querySelector<HTMLInputElement>('input[type="search"]');
+      if (!search) return;
+      e.preventDefault(); // sonst landet der Schrägstrich im Suchfeld
+      if (editing) setEditing(false);
+      search.focus();
+      break;
+    }
+    case 'edit':
+      e.preventDefault();
+      setEditing(!editing);
+      break;
+    case 'help':
+      e.preventDefault();
+      showShortcuts();
+      break;
+  }
 });
 
 grid.render(layout);
