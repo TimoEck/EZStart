@@ -1,13 +1,14 @@
 import { X } from 'lucide';
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
-import { canPlace, cellsOf, COLS, ROWS, type Layout } from './layout';
+import { cellsOf, COLS, makeRoom, resizeWidget, ROWS, type Layout } from './layout';
 import { icon } from './icon';
 import { widgets } from './registry';
-import { SIZE_LABEL, SIZE_WIDTH } from './types';
+import { SIZE_LABEL, SIZE_WIDTH, type Size } from './types';
 
 export interface GridHandlers {
   onDrop(drag: Drag, col: number, row: number): void;
   onRemove(uid: string): void;
+  onResize(uid: string, size: Size): void;
   onConfig(uid: string, patch: Record<string, unknown>): void;
 }
 
@@ -24,6 +25,13 @@ const REMOVE_CLASS =
   'absolute left-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-label text-cell editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
 
+// Segmented Control für die Größe, unten mittig, nur im Bearbeiten-Modus.
+const SIZES_CLASS =
+  'absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-[9px] bg-bg p-0.5 ring-1 ring-separator editing:flex';
+const SEGMENT_CLASS =
+  'h-7 min-w-9 rounded-[7px] px-2 text-[13px] font-medium text-label aria-checked:bg-cell aria-checked:shadow-sm ' +
+  'disabled:text-label-2 disabled:opacity-50';
+
 const KEY_MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -35,6 +43,7 @@ const KEY_MOVES: Record<string, [number, number]> = {
 export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   let layout: Layout = [];
   let cleanups: Array<() => void> = [];
+  let dropped: string | undefined;
   const cells = new Map<string, HTMLElement>();
 
   for (let row = 0; row < ROWS; row++) {
@@ -47,7 +56,11 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         e.preventDefault();
         const drag = currentDrag();
         clearHighlight();
-        if (drag) handlers.onDrop(drag, col, row);
+        if (!drag) return;
+        // Das abgelegte Widget erscheint direkt am Ziel, nur die anderen gleiten.
+        if (drag.kind === 'move') dropped = drag.uid;
+        handlers.onDrop(drag, col, row);
+        dropped = undefined;
       });
       cells.set(`${col},${row}`, cell);
       root.append(cell);
@@ -66,7 +79,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     if (!drag) return;
     const spot = { col, row, size: drag.size };
     clearHighlight();
-    if (!canPlace(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
+    // Passt es, wenn die anderen Widgets der Zeile zur Seite rücken?
+    if (!makeRoom(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
     for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
     event.preventDefault(); // erlaubt das Ablegen
     if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
@@ -80,12 +94,19 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     return document.body.classList.contains('is-editing');
   }
 
-  /** Zeichnet alle Widgets neu. `fresh` bekommt eine kurze Einblend-Animation. */
+  /**
+   * Zeichnet alle Widgets neu. `fresh` bekommt eine kurze Einblend-Animation;
+   * Widgets, die ihren Platz ändern, gleiten von der alten an die neue Stelle.
+   */
   function render(next: Layout, fresh?: string) {
     layout = next;
     cleanups.forEach((cleanup) => cleanup());
     cleanups = [];
-    root.querySelectorAll('article').forEach((el) => el.remove());
+    const before = new Map<string, DOMRect>();
+    root.querySelectorAll<HTMLElement>('article').forEach((el) => {
+      before.set(el.dataset.uid!, el.getBoundingClientRect());
+      el.remove();
+    });
 
     for (const placement of layout) {
       const widget = widgets.get(placement.type);
@@ -114,7 +135,15 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         if (move) {
           e.preventDefault();
           const drag: Drag = { kind: 'move', uid: placement.uid, size: placement.size };
-          handlers.onDrop(drag, placement.col + move[0], placement.row + move[1]);
+          // Seitwärts notfalls weiter springen, um an einem breiten Nachbarn vorbeizukommen.
+          for (let step = 1; step < (move[0] ? COLS : 2); step++) {
+            const col = placement.col + move[0] * step;
+            const row = placement.row + move[1] * step;
+            if (makeRoom(layout, { col, row, size: placement.size }, placement.uid)) {
+              handlers.onDrop(drag, col, row);
+              break;
+            }
+          }
           focus(placement.uid);
         } else if (e.key === 'Delete' || e.key === 'Backspace') {
           e.preventDefault();
@@ -122,8 +151,13 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         }
       });
 
+      // Im Bearbeiten-Modus tritt der Inhalt zurück und reagiert nicht auf Klicks,
+      // damit Verschieben, Größe und Entfernen im Vordergrund stehen.
+      const content = document.createElement('div');
+      content.className = 'size-full motion-safe:transition-opacity editing:pointer-events-none editing:opacity-40';
       const body = document.createElement('div');
       body.className = 'size-full';
+      content.append(body);
 
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -132,7 +166,32 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       remove.setAttribute('aria-label', `${widget.name} entfernen`);
       remove.addEventListener('click', () => handlers.onRemove(placement.uid));
 
-      article.append(body, remove);
+      article.append(content, remove);
+
+      // Größe ändern: nur Größen, die das Widget kann; was in der Zeile nicht passt, ist gesperrt.
+      if (widget.sizes.length > 1) {
+        const sizes = document.createElement('div');
+        sizes.className = SIZES_CLASS;
+        sizes.setAttribute('role', 'radiogroup');
+        sizes.setAttribute('aria-label', `Größe von ${widget.name}`);
+        for (const option of widget.sizes) {
+          const segment = document.createElement('button');
+          segment.type = 'button';
+          segment.className = SEGMENT_CLASS;
+          segment.textContent = SIZE_LABEL[option];
+          segment.setAttribute('role', 'radio');
+          segment.setAttribute('aria-checked', String(option === placement.size));
+          const fits = option === placement.size || resizeWidget(layout, placement.uid, option) !== layout;
+          segment.disabled = !fits;
+          if (!fits) segment.title = 'In dieser Zeile ist dafür kein Platz';
+          segment.addEventListener('click', () => {
+            handlers.onResize(placement.uid, option);
+            focus(placement.uid);
+          });
+          sizes.append(segment);
+        }
+        article.append(sizes);
+      }
       root.append(article);
 
       try {
@@ -148,6 +207,31 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         body.textContent = 'Widget konnte nicht geladen werden.';
       }
     }
+
+    slide(before, fresh);
+  }
+
+  /** Lässt verschobene oder in der Größe geänderte Widgets von ihrer alten Stelle her gleiten. */
+  function slide(before: Map<string, DOMRect>, fresh?: string) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.querySelectorAll<HTMLElement>('article').forEach((el) => {
+      const uid = el.dataset.uid!;
+      const from = before.get(uid);
+      if (!from || uid === fresh || uid === dropped) return;
+      const to = el.getBoundingClientRect();
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      const sx = from.width / to.width;
+      const sy = from.height / to.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+      el.animate(
+        [
+          { transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+          { transformOrigin: 'top left', transform: 'none' },
+        ],
+        { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+      );
+    });
   }
 
   function focus(uid: string) {

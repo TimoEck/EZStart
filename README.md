@@ -8,7 +8,9 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 
 - Über **„Anpassen“** Widgets aus dem Panel auf ein freies Feld ziehen (oder mit **+** auf den ersten freien Platz setzen)
 - Drei Größen: **SM** = 1 Zelle, **MD** = 2 Zellen nebeneinander, **LG** = ganze Zeile
-- Im Bearbeiten-Modus Widgets verschieben und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
+- Landet ein Widget auf einem belegten Feld, rücken die anderen Widgets der Zeile zur Seite, wenn genug Platz ist
+- Im Bearbeiten-Modus Widgets verschieben, ihre Größe ändern und mit **×** entfernen (lässt sich widerrufen); per Tastatur mit Pfeiltasten und Entf
+- Layout als Datei exportieren und auf einem anderen Gerät oder Browser importieren
 - Hell- und Dunkelmodus nach Systemeinstellung, gestaltet nach Apples Human Interface Guidelines mit Tailwind CSS
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
 - Kein Tracking, nichts wird aus dem Netz geladen
@@ -56,7 +58,6 @@ src/
 
 ## Geplant
 
-- Größe im Raster ändern, Layout exportieren und importieren
 - Veröffentlichung über GitHub Pages
 - Browser-Erweiterung, die den neuen Tab ersetzt
 
