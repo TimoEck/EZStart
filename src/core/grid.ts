@@ -1,6 +1,6 @@
 import { X } from 'lucide';
 import { currentDrag, endDrag, startDrag, type Drag } from './drag';
-import { canPlace, cellsOf, COLS, resizeWidget, ROWS, type Layout } from './layout';
+import { cellsOf, COLS, makeRoom, resizeWidget, ROWS, type Layout } from './layout';
 import { icon } from './icon';
 import { widgets } from './registry';
 import { SIZE_LABEL, SIZE_WIDTH, type Size } from './types';
@@ -43,6 +43,7 @@ const KEY_MOVES: Record<string, [number, number]> = {
 export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   let layout: Layout = [];
   let cleanups: Array<() => void> = [];
+  let dropped: string | undefined;
   const cells = new Map<string, HTMLElement>();
 
   for (let row = 0; row < ROWS; row++) {
@@ -55,7 +56,11 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         e.preventDefault();
         const drag = currentDrag();
         clearHighlight();
-        if (drag) handlers.onDrop(drag, col, row);
+        if (!drag) return;
+        // Das abgelegte Widget erscheint direkt am Ziel, nur die anderen gleiten.
+        if (drag.kind === 'move') dropped = drag.uid;
+        handlers.onDrop(drag, col, row);
+        dropped = undefined;
       });
       cells.set(`${col},${row}`, cell);
       root.append(cell);
@@ -74,7 +79,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     if (!drag) return;
     const spot = { col, row, size: drag.size };
     clearHighlight();
-    if (!canPlace(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
+    // Passt es, wenn die anderen Widgets der Zeile zur Seite rücken?
+    if (!makeRoom(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
     for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
     event.preventDefault(); // erlaubt das Ablegen
     if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
@@ -88,12 +94,19 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     return document.body.classList.contains('is-editing');
   }
 
-  /** Zeichnet alle Widgets neu. `fresh` bekommt eine kurze Einblend-Animation. */
+  /**
+   * Zeichnet alle Widgets neu. `fresh` bekommt eine kurze Einblend-Animation;
+   * Widgets, die ihren Platz ändern, gleiten von der alten an die neue Stelle.
+   */
   function render(next: Layout, fresh?: string) {
     layout = next;
     cleanups.forEach((cleanup) => cleanup());
     cleanups = [];
-    root.querySelectorAll('article').forEach((el) => el.remove());
+    const before = new Map<string, DOMRect>();
+    root.querySelectorAll<HTMLElement>('article').forEach((el) => {
+      before.set(el.dataset.uid!, el.getBoundingClientRect());
+      el.remove();
+    });
 
     for (const placement of layout) {
       const widget = widgets.get(placement.type);
@@ -122,7 +135,15 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         if (move) {
           e.preventDefault();
           const drag: Drag = { kind: 'move', uid: placement.uid, size: placement.size };
-          handlers.onDrop(drag, placement.col + move[0], placement.row + move[1]);
+          // Seitwärts notfalls weiter springen, um an einem breiten Nachbarn vorbeizukommen.
+          for (let step = 1; step < (move[0] ? COLS : 2); step++) {
+            const col = placement.col + move[0] * step;
+            const row = placement.row + move[1] * step;
+            if (makeRoom(layout, { col, row, size: placement.size }, placement.uid)) {
+              handlers.onDrop(drag, col, row);
+              break;
+            }
+          }
           focus(placement.uid);
         } else if (e.key === 'Delete' || e.key === 'Backspace') {
           e.preventDefault();
@@ -186,6 +207,31 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         body.textContent = 'Widget konnte nicht geladen werden.';
       }
     }
+
+    slide(before, fresh);
+  }
+
+  /** Lässt verschobene oder in der Größe geänderte Widgets von ihrer alten Stelle her gleiten. */
+  function slide(before: Map<string, DOMRect>, fresh?: string) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.querySelectorAll<HTMLElement>('article').forEach((el) => {
+      const uid = el.dataset.uid!;
+      const from = before.get(uid);
+      if (!from || uid === fresh || uid === dropped) return;
+      const to = el.getBoundingClientRect();
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      const sx = from.width / to.width;
+      const sy = from.height / to.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+      el.animate(
+        [
+          { transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+          { transformOrigin: 'top left', transform: 'none' },
+        ],
+        { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+      );
+    });
   }
 
   function focus(uid: string) {
