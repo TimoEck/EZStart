@@ -3,7 +3,7 @@ import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 
 export type ShortcutAction = 'search' | 'edit' | 'help';
 
-/** Was eine Taste auslöst. Gilt nicht beim Tippen und nicht mit Strg, Cmd oder Alt. */
+/** What a key triggers. Not while typing and not with Ctrl, Cmd or Alt. */
 export function shortcutFor(
   e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean },
   typing: boolean,
@@ -15,7 +15,7 @@ export function shortcutFor(
   return null;
 }
 
-/** Steht der Fokus in einem Feld, in das man tippt? */
+/** Is focus in a field you type into? */
 export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
@@ -47,7 +47,7 @@ function groups(): Array<{ title: string; rows: Array<[keys: string[], label: st
 const KEY_CLASS =
   'inline-grid min-w-7 place-items-center rounded-[6px] bg-fill px-1.5 font-sans text-[15px] font-medium leading-7 text-label';
 
-/** Zeigt alle Tastaturkürzel in einem Blatt. */
+/** Shows all keyboard shortcuts in a sheet. */
 export function openShortcuts(onClose?: () => void) {
   const content = groups().flatMap(({ title, rows }) => {
     const heading = document.createElement('h3');

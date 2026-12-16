@@ -3,22 +3,22 @@ import { widgets } from '../core/registry';
 import { detectLang, LANGS, resolveLang, type Localized } from './index';
 import { MESSAGES } from './messages';
 
-describe('Sprache', () => {
-  it('folgt dem Browser, sonst Englisch', () => {
+describe('language', () => {
+  it('follows the browser, otherwise English', () => {
     expect(detectLang(['de-DE', 'en-US'])).toBe('de');
     expect(detectLang(['fr-FR', 'en-GB'])).toBe('en');
     expect(detectLang(['fr-FR'])).toBe('en');
     expect(detectLang([])).toBe('en');
   });
 
-  it('eine feste Wahl hat Vorrang', () => {
+  it('a fixed choice wins', () => {
     expect(resolveLang('en', ['de-DE'])).toBe('en');
     expect(resolveLang('auto', ['de-DE'])).toBe('de');
   });
 });
 
-describe('Übersetzungen', () => {
-  it('der Kern hat in jeder Sprache jeden Text', () => {
+describe('translations', () => {
+  it('the core has every text in every language', () => {
     for (const lang of LANGS) {
       for (const [key, value] of Object.entries(MESSAGES[lang])) {
         const sample = typeof value === 'function' ? value('X', 'SM', 1, 1) : value;
@@ -27,7 +27,7 @@ describe('Übersetzungen', () => {
     }
   });
 
-  it('jedes Widget hat seine Texte in jeder Sprache', () => {
+  it('every widget has its texts in every language', () => {
     const filled = (localized: Localized | undefined, where: string) => {
       if (!localized) return;
       for (const lang of LANGS) expect(localized[lang]?.trim(), `${where} (${lang})`).toBeTruthy();

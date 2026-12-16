@@ -9,8 +9,8 @@ const key = (k: string, mods: Partial<{ ctrlKey: boolean; metaKey: boolean; altK
   ...mods,
 });
 
-describe('Tastaturkürzel', () => {
-  it('erkennt die Kürzel', () => {
+describe('keyboard shortcuts', () => {
+  it('recognizes the shortcuts', () => {
     expect(shortcutFor(key('/'), false)).toBe('search');
     expect(shortcutFor(key('e'), false)).toBe('edit');
     expect(shortcutFor(key('E'), false)).toBe('edit');
@@ -18,12 +18,12 @@ describe('Tastaturkürzel', () => {
     expect(shortcutFor(key('x'), false)).toBeNull();
   });
 
-  it('greift nicht beim Tippen', () => {
+  it('does nothing while typing', () => {
     expect(shortcutFor(key('/'), true)).toBeNull();
     expect(shortcutFor(key('e'), true)).toBeNull();
   });
 
-  it('lässt Browser-Kürzel mit Strg, Cmd und Alt in Ruhe', () => {
+  it('leaves browser shortcuts with Ctrl, Cmd and Alt alone', () => {
     expect(shortcutFor(key('e', { metaKey: true }), false)).toBeNull();
     expect(shortcutFor(key('e', { ctrlKey: true }), false)).toBeNull();
     expect(shortcutFor(key('/', { altKey: true }), false)).toBeNull();

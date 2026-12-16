@@ -3,7 +3,7 @@ import { icon } from '../../core/icon';
 import { defineWidget } from '../../core/types';
 import { ENGINES, isEngine, searchUrl } from './engines';
 
-/** Suche mit wählbarer Suchmaschine. Öffnet die Ergebnisse im selben Tab. */
+/** Search with a choice of engine. Opens results in the same tab, or a new one if set. */
 export default defineWidget({
   id: 'search',
   name: { de: 'Suche', en: 'Search' },
@@ -44,7 +44,7 @@ export default defineWidget({
       'min-w-0 flex-1 bg-transparent text-[17px] text-label placeholder:text-label-2 focus-visible:outline-none ' +
       '[&::-webkit-search-cancel-button]:hidden';
 
-    // Pop-up-Button für die Suchmaschine: natives <select>, im Stil angepasst.
+    // Pop-up button for the engine: a native <select>, restyled.
     const picker = document.createElement('label');
     picker.className = 'relative flex shrink-0 items-center';
     const select = document.createElement('select');
@@ -56,7 +56,7 @@ export default defineWidget({
     }
     picker.append(select, icon(ChevronsUpDown, 'pointer-events-none absolute right-2.5 size-4 text-label-2'));
 
-    // Die Suchmaschine steht schon im Auswahlfeld, der Platzhalter bleibt deshalb kurz.
+    // The engine is already shown in the picker, so the placeholder stays short.
     input.placeholder = de ? 'Suchen' : 'Search';
     function updateLabel() {
       input.setAttribute('aria-label', de ? `Mit ${ENGINES[engine].name} suchen` : `Search with ${ENGINES[engine].name}`);
@@ -83,7 +83,7 @@ export default defineWidget({
     el.append(form);
     updateLabel();
 
-    // Beim Öffnen der Seite gleich lostippen können, ohne anderen Elementen den Fokus zu nehmen.
+    // Start typing right when the page opens, without stealing focus from other elements.
     if (document.activeElement === document.body) input.focus();
   },
 });

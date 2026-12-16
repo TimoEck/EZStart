@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { greetingFor } from './greeting';
 
 describe('greetingFor', () => {
-  it('grüßt nach Tageszeit', () => {
+  it('greets by time of day', () => {
     expect(greetingFor(5)).toBe('Guten Morgen');
     expect(greetingFor(10)).toBe('Guten Morgen');
     expect(greetingFor(11)).toBe('Guten Tag');
@@ -13,7 +13,7 @@ describe('greetingFor', () => {
     expect(greetingFor(4)).toBe('Gute Nacht');
   });
 
-  it('grüßt auf Englisch', () => {
+  it('greets in English', () => {
     expect(greetingFor(8, 'en')).toBe('Good morning');
     expect(greetingFor(14, 'en')).toBe('Good afternoon');
     expect(greetingFor(20, 'en')).toBe('Good evening');

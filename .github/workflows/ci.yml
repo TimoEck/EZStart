@@ -1,4 +1,4 @@
-# Prüft jeden Pull Request und jeden Push auf main: Tests, Typen und Build.
+# Checks every pull request and every push to main: tests, types and build.
 name: CI
 
 on:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   test:
-    name: Tests und Build
+    name: Tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,5 +26,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # Enthält die Typprüfung (tsc) vor dem Vite-Build.
+      # Includes the type check (tsc) before the Vite build.
       - run: npm run build

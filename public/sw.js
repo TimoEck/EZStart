@@ -1,8 +1,8 @@
-// Service Worker: EZStart startet sofort aus dem Speicher und funktioniert offline.
-// - Die Seite selbst (index.html) kommt sofort aus dem Speicher und wird im Hintergrund
-//   aktualisiert. Neue Versionen erscheinen deshalb beim nächsten Öffnen.
-// - Alles andere vom eigenen Server wird einmal geladen und dann aus dem Speicher geliefert.
-//   Dateien unter assets/ haben einen Hash im Namen und ändern sich nie.
+// Service worker: EZStart starts instantly from the cache and works offline.
+// - The page itself (index.html) comes straight from the cache and is refreshed in the
+//   background, so new versions appear the next time it opens.
+// - Everything else from our own server is fetched once and then served from the cache.
+//   Files in assets/ have a hash in their name and never change.
 const CACHE = 'ezstart-v1';
 const PAGE = new URL('./', self.registration.scope).href;
 
@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  // Speicher früherer Versionen dieses Service Workers entfernen.
+  // Remove caches of earlier versions of this service worker.
   event.waitUntil(
     caches
       .keys()
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(request.mode === 'navigate' ? page(event) : file(request));
 });
 
-/** Seite: sofort aus dem Speicher, im Hintergrund neu laden. */
+/** Page: straight from the cache, refreshed in the background. */
 async function page(event) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(PAGE);
@@ -49,7 +49,7 @@ async function page(event) {
   return (await fresh) ?? Response.error();
 }
 
-/** Andere Dateien: aus dem Speicher, sonst laden und merken. */
+/** Other files: from the cache, otherwise fetch and keep. */
 async function file(request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
@@ -59,7 +59,7 @@ async function file(request) {
   return response;
 }
 
-/** Alte Build-Dateien entfernen, die die aktuelle Seite nicht mehr verwendet. */
+/** Remove old build files the current page no longer uses. */
 async function prune(cache, html) {
   const used = new Set([...html.matchAll(/assets\/[^"')\s]+/g)].map((m) => m[0]));
   for (const request of await cache.keys()) {

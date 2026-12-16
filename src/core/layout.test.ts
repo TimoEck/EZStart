@@ -10,7 +10,7 @@ const item = (uid: string, col: number, row: number, size: Placement['size']): P
 });
 
 describe('cellsOf', () => {
-  it('belegt je Größe 1, 2 oder 3 Zellen nebeneinander', () => {
+  it('takes 1, 2 or 3 cells side by side per size', () => {
     expect(cellsOf({ col: 1, row: 2, size: 'sm' })).toEqual([[1, 2]]);
     expect(cellsOf({ col: 0, row: 0, size: 'md' })).toEqual([[0, 0], [1, 0]]);
     expect(cellsOf({ col: 0, row: 1, size: 'lg' })).toEqual([[0, 1], [1, 1], [2, 1]]);
@@ -20,47 +20,47 @@ describe('cellsOf', () => {
 describe('canPlace', () => {
   const layout: Layout = [item('a', 0, 0, 'md')];
 
-  it('erlaubt freie Zellen', () => {
+  it('allows free cells', () => {
     expect(canPlace(layout, { col: 2, row: 0, size: 'sm' })).toBe(true);
     expect(canPlace(layout, { col: 0, row: 1, size: 'lg' })).toBe(true);
   });
 
-  it('verbietet belegte Zellen', () => {
+  it('rejects taken cells', () => {
     expect(canPlace(layout, { col: 1, row: 0, size: 'sm' })).toBe(false);
     expect(canPlace(layout, { col: 0, row: 0, size: 'lg' })).toBe(false);
   });
 
-  it('verbietet Überstand über den Rand', () => {
+  it('rejects overhanging the edge', () => {
     expect(canPlace([], { col: 2, row: 0, size: 'md' })).toBe(false);
     expect(canPlace([], { col: 1, row: 0, size: 'lg' })).toBe(false);
     expect(canPlace([], { col: 0, row: 3, size: 'sm' })).toBe(false);
   });
 
-  it('ignoriert das Widget, das gerade verschoben wird', () => {
+  it('ignores the widget being moved', () => {
     expect(canPlace(layout, { col: 1, row: 0, size: 'md' }, 'a')).toBe(true);
   });
 });
 
-describe('Layout ändern', () => {
-  it('fügt nur hinzu, wenn Platz ist', () => {
+describe('changing the layout', () => {
+  it('adds only when there is room', () => {
     const layout = addWidget([], item('a', 0, 0, 'lg'));
     expect(layout).toHaveLength(1);
     expect(addWidget(layout, item('b', 1, 0, 'sm'))).toBe(layout);
   });
 
-  it('verschiebt nur an freie Stellen', () => {
+  it('moves only to free spots', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 0, 1, 'lg')];
     expect(moveWidget(layout, 'a', 2, 2)[0]).toMatchObject({ col: 2, row: 2 });
     expect(moveWidget(layout, 'a', 0, 1)).toBe(layout);
   });
 
-  it('entfernt und ändert Einstellungen', () => {
+  it('removes widgets and changes settings', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm')];
     expect(removeWidget(layout, 'a').map((p) => p.uid)).toEqual(['b']);
     expect(updateConfig(layout, 'b', { hour12: true })[1].config).toEqual({ hour12: true });
   });
 
-  it('findet die erste freie Stelle oder null', () => {
+  it('finds the first free spot or null', () => {
     expect(findFreeSpot([item('a', 0, 0, 'md')], 'md')).toEqual({ col: 0, row: 1, size: 'md' });
     const full: Layout = [item('a', 0, 0, 'lg'), item('b', 0, 1, 'lg'), item('c', 0, 2, 'md')];
     expect(findFreeSpot(full, 'sm')).toEqual({ col: 2, row: 2, size: 'sm' });
@@ -69,63 +69,63 @@ describe('Layout ändern', () => {
 });
 
 describe('resizeWidget', () => {
-  it('vergrößert an derselben Stelle, wenn Platz ist', () => {
+  it('grows in place when there is room', () => {
     const layout: Layout = [item('a', 0, 0, 'sm')];
     expect(resizeWidget(layout, 'a', 'md')[0]).toMatchObject({ col: 0, size: 'md' });
   });
 
-  it('rückt nach links, wenn es rechts nicht passt', () => {
+  it('moves left when it does not fit to the right', () => {
     const layout: Layout = [item('a', 2, 0, 'sm')];
     expect(resizeWidget(layout, 'a', 'md')[0]).toMatchObject({ col: 1, size: 'md' });
     expect(resizeWidget(layout, 'a', 'lg')[0]).toMatchObject({ col: 0, size: 'lg' });
   });
 
-  it('verkleinert an derselben Stelle', () => {
+  it('shrinks in place', () => {
     const layout: Layout = [item('a', 0, 1, 'lg')];
     expect(resizeWidget(layout, 'a', 'sm')[0]).toMatchObject({ col: 0, row: 1, size: 'sm' });
   });
 
-  it('bleibt unverändert, wenn in der Zeile kein Platz ist', () => {
+  it('stays unchanged when the row has no room', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm'), item('c', 2, 0, 'sm')];
     expect(resizeWidget(layout, 'b', 'md')).toBe(layout);
     expect(resizeWidget(layout, 'c', 'lg')).toBe(layout);
   });
 });
 
-describe('Platz machen', () => {
-  it('schiebt ein SM-Widget zur Seite, wenn ein MD-Widget auf seinem Feld landet', () => {
+describe('making room', () => {
+  it('moves an SM widget aside when an MD widget lands on its cell', () => {
     const layout: Layout = [item('uhr', 0, 0, 'sm')];
     const next = addWidget(layout, item('gruss', 0, 0, 'md'));
     expect(next.find((p) => p.uid === 'uhr')).toMatchObject({ col: 2, row: 0 });
     expect(next.find((p) => p.uid === 'gruss')).toMatchObject({ col: 0, size: 'md' });
   });
 
-  it('verschiebt so wenig wie möglich', () => {
+  it('moves as little as possible', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 2, 0, 'sm')];
     const next = addWidget(layout, item('c', 1, 0, 'sm'));
     expect(next).toEqual([...layout, item('c', 1, 0, 'sm')]);
     expect(makeRoom([item('a', 1, 0, 'sm')], { col: 1, row: 0, size: 'sm' })?.get('a')).toBe(0);
   });
 
-  it('tauscht beim Verschieben auf ein belegtes Nachbarfeld', () => {
+  it('swaps when moving onto a taken neighboring cell', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm')];
     const next = moveWidget(layout, 'a', 1, 0);
     expect(next.map((p) => [p.uid, p.col])).toEqual([['a', 1], ['b', 0]]);
   });
 
-  it('schiebt beim Verschieben in eine andere Zeile dort zur Seite', () => {
+  it('makes room when moving into another row', () => {
     const layout: Layout = [item('a', 0, 0, 'md'), item('b', 0, 1, 'sm')];
     const next = moveWidget(layout, 'a', 0, 1);
     expect(next).toEqual([item('a', 0, 1, 'md'), item('b', 2, 1, 'sm')]);
   });
 
-  it('lehnt ab, wenn die Zeile zu voll ist', () => {
+  it('refuses when the row is too full', () => {
     const layout: Layout = [item('a', 0, 0, 'md'), item('b', 2, 0, 'sm')];
     expect(addWidget(layout, item('c', 0, 0, 'md'))).toBe(layout);
     expect(makeRoom(layout, { col: 0, row: 0, size: 'md' })).toBeNull();
   });
 
-  it('schiebt beim Vergrößern den Nachbarn zur Seite', () => {
+  it('moves the neighbor aside when growing', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm')];
     expect(resizeWidget(layout, 'a', 'md')).toEqual([item('a', 0, 0, 'md'), item('b', 2, 0, 'sm')]);
   });

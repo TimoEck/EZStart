@@ -2,7 +2,7 @@ import { HandHeart } from 'lucide';
 import { defineWidget } from '../../core/types';
 import { greetingFor } from './greeting';
 
-/** Begrüßung nach Tageszeit mit eigenem Namen. Der Name lässt sich direkt anklicken und ändern. */
+/** Greeting by time of day with your name. Click the name to change it in place. */
 export default defineWidget({
   id: 'greeting',
   name: { de: 'Begrüßung', en: 'Greeting' },
@@ -49,7 +49,7 @@ export default defineWidget({
     });
     name.addEventListener('blur', () => {
       const value = (name.textContent ?? '').trim();
-      name.textContent = value; // leert auch Reste wie <br>, damit der Platzhalter erscheint
+      name.textContent = value; // also clears leftovers like <br> so the placeholder shows
       setConfig({ name: value });
     });
 

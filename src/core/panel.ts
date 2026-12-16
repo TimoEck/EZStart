@@ -6,7 +6,7 @@ import { t } from '../i18n/messages';
 import { widgets } from './registry';
 import { SIZE_LABEL, type Size } from './types';
 
-/** Das Widget-Panel: eine Karte je Widget, zum Ziehen ins Raster oder Hinzufügen per +. */
+/** The widget panel: one card per widget, to drag onto the grid or add with +. */
 export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size) => void) {
   for (const widget of widgets.values()) {
     let size: Size = widget.sizes[0];
@@ -45,7 +45,7 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
     add.setAttribute('aria-label', t().add(tr(widget.name)));
     add.addEventListener('click', () => onAdd(widget.id, size));
 
-    // Segmented Control für die Größe.
+    // Segmented control for the size.
     const sizes = document.createElement('div');
     sizes.className = 'col-start-2 col-end-4 inline-flex w-max rounded-[9px] bg-fill p-0.5';
     sizes.setAttribute('role', 'radiogroup');

@@ -1,6 +1,6 @@
 import { lang, type Lang } from './index';
 
-// Texte des Kerns. Widgets bringen ihre eigenen Texte mit.
+// Core texts. Widgets bring their own texts.
 const de = {
   customize: 'Anpassen',
   done: 'Fertig',
@@ -79,7 +79,7 @@ const en: Messages = {
 
 export const MESSAGES: Record<Lang, Messages> = { de, en };
 
-/** Texte des Kerns in der aktuellen Sprache. */
+/** Core texts in the current language. */
 export function t(): Messages {
   return MESSAGES[lang()];
 }
