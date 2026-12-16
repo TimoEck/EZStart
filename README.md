@@ -54,7 +54,7 @@ The build goes to `dist/` and contains only static files.
 
 ## Adding a widget
 
-A widget is a folder in `src/widgets/`. The core finds it automatically; no core code needs to change. The step-by-step guide (in German for now) is in [docs/neues-widget.md](docs/neues-widget.md).
+A widget is a folder in `src/widgets/`. The core finds it automatically; no core code needs to change. The step-by-step guide is in [docs/new-widget.md](docs/new-widget.md).
 
 ## Structure
 
