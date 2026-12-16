@@ -3,8 +3,12 @@ import { SIZE_WIDTH } from './types';
 
 const KEY = 'ezstart.layout.v1';
 
-/** Layout für den ersten Besuch: eine große Uhr in der Mitte. */
-const DEFAULT_LAYOUT: Layout = [{ uid: 'start-clock', type: 'clock', col: 0, row: 1, size: 'lg', config: {} }];
+/** Layout für den ersten Besuch: Uhr, Begrüßung und Suche untereinander. */
+const DEFAULT_LAYOUT: Layout = [
+  { uid: 'start-clock', type: 'clock', col: 0, row: 0, size: 'lg', config: {} },
+  { uid: 'start-greeting', type: 'greeting', col: 0, row: 1, size: 'lg', config: {} },
+  { uid: 'start-search', type: 'search', col: 0, row: 2, size: 'lg', config: {} },
+];
 
 /**
  * Lädt das gespeicherte Layout. Unbekannte Widgets (z. B. gelöschte) und

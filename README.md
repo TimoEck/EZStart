@@ -13,7 +13,11 @@ Eine schlichte Browser-Startseite mit Widgets in einem 3×3-Raster.
 - Das Layout bleibt im Browser gespeichert (`localStorage`)
 - Kein Tracking, nichts wird aus dem Netz geladen
 
-Widgets bisher: **Uhr** (Klick auf die Uhrzeit schaltet zwischen 24 und 12 Stunden um).
+Widgets bisher:
+
+- **Uhr:** Uhrzeit und ab MD das Datum; Klick auf die Uhrzeit wechselt zwischen 24 und 12 Stunden
+- **Begrüßung:** „Guten Morgen“, „Guten Tag“, „Guten Abend“ oder „Gute Nacht“ mit deinem Namen; Name anklicken zum Ändern
+- **Suche:** mit Google, DuckDuckGo oder Bing, Ergebnisse im selben Tab; das Suchfeld hat beim Öffnen gleich den Fokus
 
 ## Entwickeln
 
@@ -52,7 +56,6 @@ src/
 
 ## Geplant
 
-- Suche und Begrüßung als Widgets (aus der alten Version)
 - Größe im Raster ändern, Layout exportieren und importieren
 - Veröffentlichung über GitHub Pages
 - Browser-Erweiterung, die den neuen Tab ersetzt
