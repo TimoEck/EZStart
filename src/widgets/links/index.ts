@@ -13,7 +13,9 @@ function tileIcon(link: Link): HTMLElement {
   const box = document.createElement('span');
   box.className =
     'relative grid size-[clamp(36px,38cqh,64px)] place-items-center overflow-hidden rounded-[22%] bg-fill ' +
-    'text-[clamp(16px,16cqh,28px)] font-semibold text-label-2';
+    'text-[clamp(16px,16cqh,28px)] font-semibold text-label-2 ' +
+    // Hover marks just the icon, in its own shape, instead of the whole column.
+    'group-hover:ring-[5px] group-hover:ring-fill motion-safe:transition-shadow';
   box.textContent = link.label.charAt(0).toUpperCase();
 
   const candidates = iconCandidates(link.url);
@@ -102,8 +104,7 @@ export default defineWidget({
     for (const link of links) {
       const a = document.createElement('a');
       a.href = link.url.href;
-      a.className =
-        'grid justify-items-center gap-1.5 rounded-card px-1 py-2 hover:bg-fill motion-safe:transition-colors';
+      a.className = 'group grid max-w-full justify-items-center gap-1.5 rounded-control p-1';
       if (config.newTab) {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
@@ -121,7 +122,7 @@ export default defineWidget({
       }
 
       const item = document.createElement('li');
-      item.className = 'min-w-0';
+      item.className = 'grid min-w-0 justify-items-center';
       item.append(a);
       list.append(item);
     }
