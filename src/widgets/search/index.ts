@@ -1,9 +1,13 @@
 import { ChevronsUpDown, Search } from 'lucide';
 import { icon } from '../../core/icon';
 import { defineWidget } from '../../core/types';
+import { calcExpression, evaluate } from './calc';
 import { ENGINES, isEngine, searchUrl } from './engines';
 
-/** Search with a choice of engine. Opens results in the same tab, or a new one if set. */
+/**
+ * Search with a choice of engine. Opens results in the same tab, or a new one if set.
+ * Input starting with `=` is a calculation: the result shows in the field, Enter copies it.
+ */
 export default defineWidget({
   id: 'search',
   name: { de: 'Suche', en: 'Search' },
@@ -21,7 +25,7 @@ export default defineWidget({
     { key: 'newTab', type: 'toggle', label: { de: 'Ergebnisse in neuem Tab', en: 'Open results in a new tab' } },
   ],
 
-  mount(el, { config, setConfig, lang }) {
+  mount(el, { config, setConfig, lang, locale }) {
     const de = lang === 'de';
     let engine = isEngine(config.engine) ? config.engine : 'google';
 
@@ -58,6 +62,27 @@ export default defineWidget({
 
     // The engine is already shown in the picker, so the placeholder stays short.
     input.placeholder = de ? 'Suchen' : 'Search';
+    input.title = de ? 'Mit = am Anfang rechnen, z. B. = 19 * 1,19' : 'Start with = to calculate, e.g. = 19 * 1.19';
+
+    // Result of a calculation, read out by screen readers as it changes.
+    const result = document.createElement('output');
+    result.className = 'shrink-0 pr-3 text-[17px] font-semibold tabular-nums text-label';
+    result.hidden = true;
+    const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 10 });
+    // Copied as shown, but without thousands separators, so it pastes as one number.
+    const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 10, useGrouping: false });
+    let value: number | null = null;
+    let copiedTimer = 0;
+
+    function updateResult() {
+      clearTimeout(copiedTimer);
+      const expression = calcExpression(input.value);
+      value = expression === null ? null : evaluate(expression);
+      result.hidden = value === null;
+      result.textContent = value === null ? '' : `= ${format.format(value)}`;
+      picker.hidden = expression !== null;
+    }
+    input.addEventListener('input', updateResult);
     function updateLabel() {
       input.setAttribute('aria-label', de ? `Mit ${ENGINES[engine].name} suchen` : `Search with ${ENGINES[engine].name}`);
     }
@@ -72,13 +97,22 @@ export default defineWidget({
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (calcExpression(input.value) !== null) {
+        // A calculation isn't searched; Enter copies the result.
+        if (value === null) return;
+        navigator.clipboard?.writeText(plain.format(value)).then(() => {
+          result.textContent = de ? 'Kopiert' : 'Copied';
+          copiedTimer = window.setTimeout(updateResult, 1200);
+        });
+        return;
+      }
       const url = searchUrl(engine, input.value);
       if (!url) return;
       if (config.newTab) window.open(url, '_blank', 'noopener');
       else location.assign(url);
     });
 
-    bar.append(icon(Search, 'size-5 shrink-0 text-label-2'), input, picker);
+    bar.append(icon(Search, 'size-5 shrink-0 text-label-2'), input, result, picker);
     form.append(bar);
     el.append(form);
     updateLabel();

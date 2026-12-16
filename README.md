@@ -25,7 +25,7 @@ Widgets so far:
 - **Clock:** time, plus the date from MD up; settings: 12-hour time, seconds
 - **Quick Links:** your own links as app-style tiles with the site's icon (or its first letter if there is none), with or without a name; as many as fit side by side; settings: links, open in a new tab
 - **Greeting:** “Good morning”, “Good afternoon”, “Good evening” or “Good night” with your name; click the name or use ⚙︎ to change it
-- **Search:** with Google, DuckDuckGo or Bing; the search field has focus when the page opens; settings: search engine, open results in a new tab
+- **Search:** with Google, DuckDuckGo or Bing; the search field has focus when the page opens; start with `=` to calculate (`= 19 * 1,19` shows 22.61, Enter copies it); settings: search engine, open results in a new tab
 
 ## Development
 
