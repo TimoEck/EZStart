@@ -1,0 +1,137 @@
+# Adding a widget
+
+A widget is its own folder in `src/widgets/`. The core finds every folder with an `index.ts` automatically and shows the widget in the panel. No core code (`src/core/`, `src/main.ts`) needs to change.
+
+Use the clock as a template: [`src/widgets/clock/index.ts`](../src/widgets/clock/index.ts).
+
+## 1. Create a folder
+
+```text
+src/widgets/note/
+  index.ts
+```
+
+The folder name is up to you; the widget's name is the usual choice.
+
+## 2. Describe the widget
+
+`index.ts` exports a definition as `default`, checked by `defineWidget`:
+
+```ts
+import { NotebookPen } from 'lucide';
+import { defineWidget } from '../../core/types';
+
+export default defineWidget({
+  id: 'note',                     // unique and fixed: it is stored in the saved layout
+  name: { en: 'Note', de: 'Notiz' },                       // name in the panel, in every language
+  description: { en: 'A short text', de: 'Ein kurzer Text' }, // optional
+  icon: NotebookPen,              // icon in the panel (Lucide)
+  sizes: ['sm', 'md'],            // allowed sizes, the first one is preselected
+  defaults: { text: '', mono: false }, // default settings
+  settings: [                     // optional: settings behind ⚙︎
+    { key: 'mono', type: 'toggle', label: { en: 'Monospaced', de: 'Schreibmaschinenschrift' } },
+  ],
+
+  mount(el, { config, setConfig, lang }) {
+    const area = document.createElement('textarea');
+    area.className = 'size-full resize-none bg-transparent p-4 text-label placeholder:text-label-2';
+    if (config.mono) area.classList.add('font-mono');
+    area.value = config.text;
+    area.placeholder = lang === 'de' ? 'Notiz …' : 'Note …';
+    area.addEventListener('input', () => setConfig({ text: area.value }));
+    el.append(area);
+  },
+});
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique identifier. Don't change it once published, or saved widgets disappear. |
+| `name`, `description` | How the widget appears in the panel. Each text comes in every language (see “Languages”). |
+| `icon` | Panel icon from [Lucide](https://lucide.dev/icons): find it on the site and import its PascalCase name from `'lucide'` (`notebook-pen` → `NotebookPen`). |
+| `sizes` | The sizes the widget supports: `'sm'` (1 cell), `'md'` (2 side by side), `'lg'` (the whole row). |
+| `defaults` | Default settings. The widget receives them as `config`, merged with what was saved. |
+| `settings` | Optional. Settings reachable via ⚙︎ while customizing (see below). |
+| `mount` | Draws the widget. |
+
+## 3. Write `mount`
+
+`mount(el, ctx)` receives:
+
+- `el`: an empty element that fills the widget's whole area. The widget draws only in here.
+- `ctx.size`: the current size (`'sm'`, `'md'` or `'lg'`), e.g. to show less at SM.
+- `ctx.config`: the settings.
+- `ctx.lang`: the UI language (`'en'` or `'de'`) for the widget's own texts.
+- `ctx.locale`: the locale for dates and times, e.g. `now.toLocaleDateString(ctx.locale)`.
+- `ctx.setConfig(patch)`: changes settings and saves them immediately. The widget is **not** redrawn; it updates its display itself.
+
+If the widget needs timers or listeners outside `el`, `mount` returns a cleanup function. It runs before the widget is removed or redrawn:
+
+```ts
+const timer = setInterval(update, 1000);
+return () => clearInterval(timer);
+```
+
+## Settings
+
+A widget only describes what can be set; the core builds the sheet with the controls, so all settings look the same. Each entry changes one field in `config` (`key`):
+
+| `type` | Control | Extra fields |
+| --- | --- | --- |
+| `'toggle'` | Switch (on/off) | – |
+| `'select'` | Picker | `options: [{ value, label }]` |
+| `'text'` | Text field | `placeholder`, `maxLength` (optional) |
+
+Every entry can have a `hint`: a short note below the label. `label`, `hint`, `placeholder` and the options' `label` are texts in every language. When someone changes a setting, the widget is redrawn right away with the new `config`; `mount` needs nothing special for that.
+
+## Languages
+
+EZStart comes in English and German. Every widget brings its own texts: everything shown in the panel or in the settings is an object with one text per language, e.g. `{ en: 'Clock', de: 'Uhr' }`. TypeScript reports a missing language, and a test checks that no text is empty.
+
+Texts the widget draws itself are chosen with `ctx.lang`. For dates and times it uses `ctx.locale` instead of a fixed locale like `'en-US'`.
+
+A new language is added in `src/i18n/index.ts` (`LANGS`, `LANG_NAMES`); the core texts are in `src/i18n/messages.ts`.
+
+## 4. Styling
+
+Style with **Tailwind classes**, right in the widget's code (`el.className = '…'`). Tailwind finds the classes in `src/widgets/` on its own; a widget needs no CSS file.
+
+Only the design system's colors exist (`src/style.css`); Tailwind's default colors are turned off. That way every widget looks consistent and works in dark mode automatically:
+
+| Class | Use for |
+| --- | --- |
+| `text-label` | Main text |
+| `text-label-2` | Secondary text, labels |
+| `bg-fill` | Surfaces of controls |
+| `border-separator` | Dividers |
+| `bg-accent-fill text-on-accent` | One primary button (sparingly) |
+| `rounded-control`, `rounded-card` | Corners of controls and cards |
+
+No text smaller than 13 px (`text-[13px]`), and no thin weights for small text.
+
+Every widget is a container (`container-type: size`), so font sizes can follow the widget's area, e.g. `text-[min(40cqh,25cqw)]`. That way the widget fits every size.
+
+Animate only with `motion-safe:`, so the system setting “Reduce motion” applies.
+
+Icons inside the widget also come from Lucide, via the `icon` helper in `src/core/icon.ts`:
+
+```ts
+import { Sun } from 'lucide';
+import { icon } from '../../core/icon';
+
+el.append(icon(Sun, 'size-6 text-label-2'));
+```
+
+## 5. Try it
+
+```bash
+npm run dev
+```
+
+The widget shows up in the panel under “Customize”. Pick a size and drag it onto a free cell.
+
+```bash
+npm run build
+```
+
+If the build passes without errors, the widget matches the contract.
