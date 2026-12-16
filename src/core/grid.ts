@@ -35,6 +35,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   root.addEventListener('dragleave', (e) => {
     if (!root.contains(e.relatedTarget as Node | null)) clearHighlight();
   });
+  // Auch abgebrochenes Ziehen (aus Panel oder Raster) hinterlässt keine Markierung.
+  document.addEventListener('dragend', clearHighlight);
 
   function highlight(event: DragEvent, col: number, row: number) {
     const drag = currentDrag();
@@ -74,10 +76,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       article.addEventListener('dragstart', (e) =>
         startDrag(e, { kind: 'move', uid: placement.uid, size: placement.size }),
       );
-      article.addEventListener('dragend', () => {
-        endDrag();
-        clearHighlight();
-      });
+      article.addEventListener('dragend', endDrag);
 
       const body = document.createElement('div');
       body.className = 'widget-body';

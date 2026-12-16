@@ -9,6 +9,7 @@
   --bad: #d93b3b;
   --radius: 24px;
   --gap: clamp(12px, 2vw, 24px);
+  --sheet: 45dvh;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -21,7 +22,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button {
@@ -31,7 +32,7 @@ button {
 }
 
 main {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: var(--gap);
@@ -46,7 +47,7 @@ main {
   grid-template-rows: repeat(3, 1fr);
   gap: var(--gap);
   width: min(1100px, 100%);
-  height: min(720px, calc(100vh - 2 * var(--gap)));
+  height: min(720px, calc(100dvh - 2 * var(--gap)));
 }
 
 .cell {
@@ -152,6 +153,30 @@ main {
 @media (min-width: 900px) {
   .is-editing main {
     padding-right: calc(min(340px, 90vw) + var(--gap));
+  }
+}
+
+/* Schmale Bildschirme: Panel als Blatt von unten, das Raster rückt darüber. */
+@media (max-width: 899px) {
+  .panel {
+    top: auto;
+    left: 0;
+    width: 100%;
+    height: var(--sheet);
+    padding-bottom: 72px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+  }
+
+  .is-editing main {
+    min-height: 0;
+    height: calc(100dvh - var(--sheet));
+  }
+
+  .is-editing .grid {
+    height: 100%;
   }
 }
 
