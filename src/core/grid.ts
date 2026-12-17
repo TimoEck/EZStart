@@ -233,6 +233,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       try {
         const cleanup = widget.mount(body, {
           size: placement.size,
+          t: widget.texts?.[lang()] ?? {},
           lang: lang(),
           locale: locale(),
           config: { ...widget.defaults, ...placement.config },
