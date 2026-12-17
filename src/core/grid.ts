@@ -3,7 +3,7 @@ import { lang, locale, text } from '../i18n';
 import { t } from '../i18n/messages';
 import { currentDrag, type Drag, endDrag, setDropTarget, startDrag, touchDrag } from './drag';
 import { icon } from './icon';
-import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, resizeWidget } from './layout';
+import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, moveWidget, resizeWidget } from './layout';
 import { widgets } from './registry';
 import { SIZE_LABEL, SIZE_WIDTH, type Size, sizesInOrder } from './types';
 
@@ -110,10 +110,17 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   function mark(drag: Drag, col: number, row: number): boolean {
     const spot = { col, row, size: drag.size };
     clearHighlight();
-    // Does it fit if the other widgets in the row move aside?
-    if (!makeRoom(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return false;
+    if (!fits(drag, col, row)) return false;
     for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
     return true;
+  }
+
+  /** Does it fit if the other widgets in the row move aside (or, when moving, swap)? */
+  function fits(drag: Drag, col: number, row: number): boolean {
+    if (drag.kind === 'new') return !!makeRoom(layout, { col, row, size: drag.size });
+    const item = layout.find((p) => p.uid === drag.uid);
+    if (item?.col === col && item.row === row) return true;
+    return moveWidget(layout, drag.uid, col, row) !== layout;
   }
 
   function drop(drag: Drag, col: number, row: number) {
@@ -188,7 +195,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
           for (let step = 1; step < (move[0] ? gridSize().cols : 2); step++) {
             const col = placement.col + move[0] * step;
             const row = placement.row + move[1] * step;
-            if (makeRoom(layout, { col, row, size: placement.size }, placement.uid)) {
+            if (fits(drag, col, row)) {
               handlers.onDrop(drag, col, row);
               break;
             }

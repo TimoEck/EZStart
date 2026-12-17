@@ -73,8 +73,9 @@ describe('changing the layout', () => {
   });
 
   it('moves only to free spots', () => {
-    const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 0, 1, 'lg')];
+    const layout: Layout = [item('a', 0, 0, 'sm'), item('c', 1, 0, 'sm'), item('b', 0, 1, 'lg')];
     expect(moveWidget(layout, 'a', 2, 2)[0]).toMatchObject({ col: 2, row: 2 });
+    // The LG widget can't swap into row 1, where C stays.
     expect(moveWidget(layout, 'a', 0, 1)).toBe(layout);
   });
 
@@ -144,6 +145,33 @@ describe('making room', () => {
     const layout: Layout = [item('a', 0, 0, 'md'), item('b', 0, 1, 'sm')];
     const next = moveWidget(layout, 'a', 0, 1);
     expect(next).toEqual([item('a', 0, 1, 'md'), item('b', 2, 1, 'sm')]);
+  });
+
+  it('swaps rows when the target row has no room to move aside', () => {
+    // 3 columns: an MD widget dragged onto another MD widget in another row.
+    const layout: Layout = [item('a', 0, 1, 'md'), item('b', 0, 2, 'md'), item('c', 2, 1, 'sm')];
+    expect(moveWidget(layout, 'b', 0, 1)).toEqual([
+      item('a', 0, 2, 'md'),
+      item('b', 0, 1, 'md'),
+      item('c', 2, 1, 'sm'),
+    ]);
+    // Dropped one cell further right: the MD widget in the way still swaps.
+    const shifted: Layout = [item('a', 0, 1, 'md'), item('b', 0, 2, 'md')];
+    expect(moveWidget(shifted, 'b', 1, 1)).toEqual([item('a', 0, 2, 'md'), item('b', 1, 1, 'md')]);
+    // Two SM widgets in the way go side by side to the old place.
+    const two: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm'), item('c', 2, 0, 'sm'), item('d', 0, 1, 'md')];
+    expect(moveWidget(two, 'd', 0, 0)).toEqual([
+      item('a', 0, 1, 'sm'),
+      item('b', 1, 1, 'sm'),
+      item('c', 2, 0, 'sm'),
+      item('d', 0, 0, 'md'),
+    ]);
+  });
+
+  it('does not swap when the widgets in the way do not fit the old place', () => {
+    // An SM widget onto an LG one: the LG one doesn't fit next to the SM one left behind.
+    const layout: Layout = [item('a', 0, 0, 'lg'), item('b', 0, 1, 'sm'), item('c', 1, 1, 'sm')];
+    expect(moveWidget(layout, 'b', 0, 0)).toBe(layout);
   });
 
   it('refuses when the row is too full', () => {
