@@ -87,6 +87,19 @@ A `'list'` stores an array of objects with one string per field; entries with ev
 
 Every entry can have a `hint`: a short note below the label. `label`, `hint`, `placeholder`, the options' `label` and a list's `addLabel` and field labels are texts in every language. When someone changes a setting, the widget is redrawn right away with the new `config`; `mount` needs nothing special for that.
 
+### Changing settings later
+
+Saved settings are checked when a layout is loaded or imported: a value that doesn't fit its setting (wrong type, an option that no longer exists) is dropped, so the default from `defaults` applies. Keys that aren't settings stay as they are. `mount` can therefore rely on `config` matching `settings`.
+
+If you rename a setting or change its format, add `upgrade(config)` to the definition. It gets the saved settings, returns them in the current form and runs before the check. It runs on every load, so it must leave settings that are already current unchanged:
+
+```ts
+// 'format24' became 'hour12'
+upgrade: (config) => ('format24' in config ? { ...config, hour12: !config.format24 } : config),
+```
+
+Changes to the layout format itself (not a widget's settings) go into `src/core/migrations.ts` as a new step.
+
 ## Languages
 
 EZStart comes in English and German. Every widget brings its own texts: everything shown in the panel or in the settings is an object with one text per language, e.g. `{ en: 'Clock', de: 'Uhr' }`. TypeScript reports a missing language, and a test checks that no text is empty.

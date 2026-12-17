@@ -76,10 +76,15 @@ export default defineWidget({
     { key: 'newTab', type: 'toggle', label: { de: 'In neuem Tab öffnen', en: 'Open in a new tab' } },
   ],
 
-  mount(el, { config, setConfig, lang }) {
-    // Addresses typed into the name field (as the first version invited) move to the address field.
-    const entries = fixEntries(config.links);
-    if (entries !== config.links) setConfig({ links: entries });
+  // Addresses typed into the name field (as the first version invited) move to the address field.
+  upgrade(config) {
+    if (!Array.isArray(config.links)) return config;
+    const entries = config.links.filter((entry) => typeof entry === 'object' && entry !== null);
+    return { ...config, links: fixEntries(entries) };
+  },
+
+  mount(el, { config, lang }) {
+    const entries = config.links;
     const links = toLinks(entries);
     el.className = 'flex size-full items-center justify-center px-[3cqw]';
 
