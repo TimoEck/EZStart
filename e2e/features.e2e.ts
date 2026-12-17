@@ -42,7 +42,17 @@ test('search engine: logo in the field, logo and name in the menu, kept', async 
   const picker = widget(page, 'Suche').getByRole('button', { name: 'Suchmaschine: Google' });
   await picker.click();
   const menu = page.getByRole('menu', { name: 'Suchmaschine' });
-  await expect(menu.getByRole('menuitemradio')).toHaveText(['Google', 'DuckDuckGo', 'Bing']);
+  await expect(menu.getByRole('menuitemradio')).toHaveText([
+    'Google',
+    'DuckDuckGo',
+    'Bing',
+    'Ecosia',
+    'Brave Search',
+    'Startpage',
+    'Qwant',
+    'Wikipedia',
+    'YouTube',
+  ]);
   await expect(menu.getByRole('menuitemradio', { name: 'Google' })).toHaveAttribute('aria-checked', 'true');
   await expect(menu.getByRole('menuitemradio', { name: 'Google' })).toBeFocused();
   // The button shows only the logo, so the query keeps its room.
@@ -61,6 +71,8 @@ test('search engine: logo in the field, logo and name in the menu, kept', async 
   await expect(menu.getByRole('menuitemradio', { name: 'DuckDuckGo' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitemradio', { name: 'Bing' })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('menuitemradio', { name: 'YouTube' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitemradio', { name: 'Google' })).toBeFocused();
   await page.keyboard.press('Escape');

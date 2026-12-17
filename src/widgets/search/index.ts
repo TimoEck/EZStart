@@ -12,7 +12,10 @@ import { ENGINES, type EngineId, engineLogo, isEngine, searchUrl } from './engin
 export default defineWidget({
   id: 'search',
   name: { de: 'Suche', en: 'Search' },
-  description: { de: 'Mit Google, DuckDuckGo oder Bing suchen', en: 'Search with Google, DuckDuckGo or Bing' },
+  description: {
+    de: 'Mit Google, DuckDuckGo, Ecosia und mehr suchen',
+    en: 'Search with Google, DuckDuckGo, Ecosia and more',
+  },
   icon: Search,
   sizes: ['lg', 'md'],
   defaults: { engine: 'google' as string, newTab: false },
@@ -207,7 +210,7 @@ export default defineWidget({
         });
         return;
       }
-      const url = searchUrl(engine, input.value);
+      const url = searchUrl(engine, input.value, locale);
       if (!url) return;
       if (config.newTab) window.open(url, '_blank', 'noopener');
       else location.assign(url);
