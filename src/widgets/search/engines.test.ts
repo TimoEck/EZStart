@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { searchUrl } from './engines';
+import { ENGINES, searchUrl } from './engines';
+
+describe('ENGINES', () => {
+  it('each has an HTTPS search URL, a brand color and a logo path or an initial', () => {
+    for (const { url, color, logo } of Object.values(ENGINES)) {
+      expect(url).toMatch(/^https:\/\/[^/]+\/.*=$/);
+      expect(color).toMatch(/^#[0-9A-F]{6}$/);
+      if (logo !== null) expect(logo).toMatch(/^M[\d.\s,a-zA-Z-]+$/);
+    }
+  });
+});
 
 describe('searchUrl', () => {
   it('encodes the query', () => {

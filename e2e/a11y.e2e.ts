@@ -31,6 +31,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('search engine menu', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Suchmaschine: Google' }).click();
+      await expect(page.getByRole('menu')).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test.describe('first visit', () => {
       test.use({ firstVisit: true });
 
@@ -43,7 +50,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       test('tour', async ({ page }) => {
         await page.goto('/');
+        await expect(page.getByRole('dialog', { name: 'Willkommen bei EZStart' })).toBeVisible();
         await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog', { name: 'Anpassen' })).toBeVisible();
         await page.keyboard.press('Enter');
         await expect(page.getByRole('dialog', { name: 'Widgets hinzufügen' })).toBeVisible();
         await settle(page);

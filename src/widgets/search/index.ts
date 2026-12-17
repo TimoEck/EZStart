@@ -1,9 +1,9 @@
-import { ChevronsUpDown, Search } from 'lucide';
+import { Check, ChevronDown, Search } from 'lucide';
 import { icon } from '../../core/icon';
 import { defineWidget } from '../../core/types';
 import { defineTexts } from '../../i18n';
 import { calcExpression, evaluate } from './calc';
-import { ENGINES, isEngine, searchUrl } from './engines';
+import { ENGINES, type EngineId, engineLogo, isEngine, searchUrl } from './engines';
 
 /**
  * Search with a choice of engine. Opens results in the same tab, or a new one if set.
@@ -64,17 +64,102 @@ export default defineWidget({
       'min-w-0 flex-1 bg-transparent text-[17px] text-label placeholder:text-label-2 focus-visible:outline-none ' +
       '[&::-webkit-search-cancel-button]:hidden';
 
-    // Pop-up button for the engine: a native <select>, restyled.
-    const picker = document.createElement('label');
-    picker.className = 'relative flex shrink-0 items-center';
-    const select = document.createElement('select');
-    select.setAttribute('aria-label', t.engine);
-    select.className =
-      'h-9 appearance-none rounded-full bg-cell pl-3 pr-8 text-[15px] font-medium text-label shadow-sm';
-    for (const [id, { name }] of Object.entries(ENGINES)) {
-      select.add(new Option(name, id, false, id === engine));
+    // Pop-up button for the engine: only its logo, to leave room for the query.
+    // The menu lists logo and name. A native <select> can't show logos.
+    const picker = document.createElement('button');
+    picker.type = 'button';
+    picker.setAttribute('aria-haspopup', 'menu');
+    picker.setAttribute('aria-expanded', 'false');
+    picker.className =
+      'flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-cell pr-1.5 pl-2 shadow-sm ' +
+      'hover:ring-1 hover:ring-separator';
+    const pickerLogo = document.createElement('span');
+    pickerLogo.className = 'flex';
+    picker.append(pickerLogo, icon(ChevronDown, 'size-3.5 text-label-2', 2.5));
+
+    const menu = document.createElement('div');
+    menu.popover = 'auto';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', t.engine);
+    menu.className =
+      'fixed inset-auto m-0 min-w-52 rounded-card bg-cell p-1 text-label shadow-2xl ring-1 ring-separator';
+    const items = (Object.keys(ENGINES) as EngineId[]).map((id) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitemradio');
+      item.tabIndex = -1;
+      item.dataset.engine = id;
+      item.className =
+        'flex h-11 w-full items-center gap-3 rounded-control px-3 text-left text-[17px] ' +
+        'hover:bg-fill focus-visible:bg-fill focus-visible:outline-none';
+      const name = document.createElement('span');
+      name.className = 'flex-1';
+      name.textContent = ENGINES[id].name;
+      item.append(engineLogo(id, 'size-5'), name, icon(Check, 'size-4 text-accent-fill dark:text-accent', 2.5));
+      item.addEventListener('click', () => {
+        menu.hidePopover();
+        choose(id);
+      });
+      return item;
+    });
+    menu.append(...items);
+
+    function showEngine() {
+      pickerLogo.replaceChildren(engineLogo(engine, 'size-5'));
+      picker.setAttribute('aria-label', `${t.engine}: ${ENGINES[engine].name}`);
+      for (const item of items) {
+        const on = item.dataset.engine === engine;
+        item.setAttribute('aria-checked', String(on));
+        item.lastElementChild?.classList.toggle('invisible', !on);
+      }
     }
-    picker.append(select, icon(ChevronsUpDown, 'pointer-events-none absolute right-2.5 size-4 text-label-2'));
+
+    // Which item gets focus when the menu opens: the current engine, or the last one for ArrowUp.
+    let focusOnOpen: 'current' | 'last' = 'current';
+
+    // Below the button, right-aligned with it; above when there is no room below.
+    function placeMenu() {
+      const r = picker.getBoundingClientRect();
+      const m = menu.getBoundingClientRect();
+      const below = r.bottom + 6 + m.height <= window.innerHeight;
+      menu.style.top = `${below ? r.bottom + 6 : Math.max(6, r.top - 6 - m.height)}px`;
+      menu.style.left = `${Math.max(6, Math.min(r.right - m.width, window.innerWidth - m.width - 6))}px`;
+    }
+
+    // The browser opens and closes the menu on click, and returns focus to the button.
+    picker.popoverTargetElement = menu;
+    picker.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      focusOnOpen = e.key === 'ArrowUp' ? 'last' : 'current';
+      // Already open (focus not moved in yet): go into it instead of opening again.
+      if (menu.matches(':popover-open')) items[focusOnOpen === 'last' ? items.length - 1 : 0].focus();
+      else menu.showPopover();
+    });
+    menu.addEventListener('toggle', (e) => {
+      const open = (e as ToggleEvent).newState === 'open';
+      picker.setAttribute('aria-expanded', String(open));
+      if (open) {
+        placeMenu();
+        const current = items.findIndex((i) => i.dataset.engine === engine);
+        items[focusOnOpen === 'last' ? items.length - 1 : current].focus();
+        focusOnOpen = 'current';
+      } else if (menu.contains(document.activeElement) || document.activeElement === document.body) {
+        picker.focus();
+      }
+    });
+    menu.addEventListener('keydown', (e) => {
+      const at = items.indexOf(document.activeElement as HTMLButtonElement);
+      const go = (i: number) => items[(i + items.length) % items.length].focus();
+      if (e.key === 'ArrowDown') go(at + 1);
+      else if (e.key === 'ArrowUp') go(at - 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(items.length - 1);
+      else if (e.key === 'Tab') menu.hidePopover();
+      else return;
+      if (e.key !== 'Tab') e.preventDefault();
+    });
+    window.addEventListener('resize', () => menu.matches(':popover-open') && placeMenu());
 
     // The engine is already shown in the picker, so the placeholder stays short.
     input.placeholder = t.placeholder;
@@ -103,13 +188,13 @@ export default defineWidget({
       input.setAttribute('aria-label', t.searchWith(ENGINES[engine].name));
     }
 
-    select.addEventListener('change', () => {
-      if (!isEngine(select.value)) return;
-      engine = select.value;
+    function choose(id: EngineId) {
+      engine = id;
       setConfig({ engine });
+      showEngine();
       updateLabel();
       input.focus();
-    });
+    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -130,7 +215,8 @@ export default defineWidget({
 
     bar.append(icon(Search, 'size-5 shrink-0 text-label-2'), input, result, picker);
     form.append(bar);
-    el.append(form);
+    el.append(form, menu);
+    showEngine();
     updateLabel();
 
     // Start typing right when the page opens, without stealing focus from other elements.
