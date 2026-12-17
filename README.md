@@ -63,6 +63,7 @@ npm run test:e2e
 
 - Every pull request and every push to `main` runs tests, type checks, the build and the browser tests on GitHub ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 - Netlify builds and publishes every commit on `main`; pull requests get a deploy preview.
+- Dependabot opens a pull request every Monday when dependencies or GitHub Actions have updates ([`.github/dependabot.yml`](.github/dependabot.yml)); minor and patch updates come grouped.
 
 ## Adding a widget
 
