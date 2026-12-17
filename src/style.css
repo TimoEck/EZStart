@@ -66,6 +66,18 @@
 /* Page states, usable as variants: editing:block, dragging:opacity-60 */
 @custom-variant editing (&:where(.is-editing, .is-editing *));
 @custom-variant dragging (&:where(.is-dragging *));
+/* Inside a widget's content when it has too little height to show it, e.g. small cells while customizing. */
+@custom-variant cramped {
+  @container (max-height: 3rem) {
+    @slot;
+  }
+}
+/* … and too little even for one line of text. */
+@custom-variant tiny {
+  @container (max-height: 1.5rem) {
+    @slot;
+  }
+}
 
 @layer base {
   :root {

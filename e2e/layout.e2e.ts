@@ -117,3 +117,47 @@ test('while customizing, the keyboard skips what is inside the widgets', async (
   await search.focus();
   await expect(search).toBeFocused();
 });
+
+test('while customizing, the buttons of a small widget leave its content uncovered', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'ezstart.layout.v1',
+      JSON.stringify({
+        app: 'ezstart',
+        version: 2,
+        grid: { cols: 3, rows: 3 },
+        items: [
+          { uid: 'a', type: 'clock', col: 0, row: 0, size: 'sm', config: {} },
+          { uid: 'b', type: 'links', col: 1, row: 0, size: 'sm', config: { links: [] } },
+        ],
+      }),
+    ),
+  );
+  await page.reload();
+  await customize(page);
+  await page.waitForTimeout(500); // let the content move in between the buttons
+
+  const clock = widget(page, 'Uhr');
+  await expect(clock.getByText(/^\d{2}:\d{2}$/)).toBeVisible();
+  // The area the widget draws in, not just what it draws now.
+  const area = clock.locator('[data-content] > div').first();
+  const covers = [
+    clock.getByRole('button', { name: 'Uhr entfernen' }),
+    clock.getByRole('button', { name: 'Einstellungen für Uhr' }),
+    clock.getByRole('radiogroup'),
+  ];
+  const content = (await area.boundingBox())!;
+  for (const control of covers) {
+    const box = (await control.boundingBox())!;
+    const overlaps =
+      box.x < content.x + content.width &&
+      content.x < box.x + box.width &&
+      box.y < content.y + content.height &&
+      content.y < box.y + box.height;
+    expect(overlaps, await control.getAttribute('aria-label')).toBe(false);
+  }
+
+  // Sizes are offered from small to large, whatever order the widget lists them in.
+  await expect(widget(page, 'Schnellzugriffe').getByRole('radio')).toHaveText(['SM', 'MD', 'LG']);
+});

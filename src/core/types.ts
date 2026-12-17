@@ -9,6 +9,11 @@ export const SIZE_WIDTH: Record<Size, number> = { sm: 1, md: 2, lg: 3 };
 
 export const SIZE_LABEL: Record<Size, string> = { sm: 'SM', md: 'MD', lg: 'LG' };
 
+/** A widget's sizes from small to large, for size pickers. */
+export function sizesInOrder(sizes: readonly Size[]): Size[] {
+  return (['sm', 'md', 'lg'] as const).filter((size) => sizes.includes(size));
+}
+
 /** What a widget gets from the core when it is mounted. */
 export interface WidgetContext<C> {
   /** The widget's current size. */
