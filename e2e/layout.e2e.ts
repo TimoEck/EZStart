@@ -1,0 +1,78 @@
+import { cell, customize, expect, panel, test, toast, widget } from './fixtures';
+
+test('first visit shows clock, greeting and search, with the search field focused', async ({ page }) => {
+  await page.goto('/');
+  await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, LG, Zeile 1, Spalte 1');
+  await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, LG, Zeile 2, Spalte 1');
+  await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 3, Spalte 1');
+  await expect(page.getByRole('searchbox')).toBeFocused();
+});
+
+test('removing can be undone, and added widgets survive a reload', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+
+  await page.getByRole('button', { name: 'Suche entfernen' }).click();
+  await expect(widget(page, 'Suche')).toHaveCount(0);
+  await expect(toast(page)).toContainText('Suche entfernt');
+  await toast(page).getByRole('button', { name: 'Widerrufen' }).click();
+  await expect(widget(page, 'Suche')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Suche entfernen' }).click();
+  await panel(page).getByRole('button', { name: 'Schnellzugriffe hinzufügen' }).click();
+  await expect(widget(page, 'Schnellzugriffe')).toHaveAccessibleName('Schnellzugriffe, MD, Zeile 3, Spalte 1');
+
+  await page.reload();
+  await expect(widget(page, 'Schnellzugriffe')).toBeVisible();
+  await expect(widget(page, 'Suche')).toHaveCount(0);
+});
+
+test('a widget can be dragged from the panel onto a cell', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  await page.getByRole('button', { name: 'Suche entfernen' }).click();
+
+  const card = panel(page).getByRole('listitem').filter({ hasText: 'Uhr' });
+  await card.getByRole('radio', { name: 'SM' }).click();
+  await card.dragTo(await cell(page, 3, 2));
+  await expect(widget(page, 'Uhr').last()).toHaveAccessibleName('Uhr, SM, Zeile 3, Spalte 2');
+});
+
+test('widgets resize, move by keyboard and are removed with Delete', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+
+  const clock = widget(page, 'Uhr');
+  await clock.getByRole('radio', { name: 'SM' }).click();
+  await expect(clock).toHaveAccessibleName('Uhr, SM, Zeile 1, Spalte 1');
+
+  await clock.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(clock).toHaveAccessibleName('Uhr, SM, Zeile 1, Spalte 2');
+  await expect(clock).toBeFocused();
+
+  await page.keyboard.press('Delete');
+  await expect(clock).toHaveCount(0);
+  await expect(toast(page)).toContainText('Uhr entfernt');
+});
+
+test('the grid size can grow, and shrinking removes what has no room, undoably', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  const picker = page.getByRole('combobox', { name: /^Raster/ });
+
+  await picker.selectOption({ label: '4 Spalten × 4 Zeilen' });
+  await expect(page.locator('#grid > div')).toHaveCount(16);
+  await panel(page).getByRole('button', { name: 'Uhr hinzufügen' }).click();
+  await expect(widget(page, 'Uhr').last()).toHaveAccessibleName('Uhr, SM, Zeile 1, Spalte 4');
+
+  await picker.selectOption({ label: '3 Spalten × 3 Zeilen' });
+  await expect(page.locator('#grid > div')).toHaveCount(9);
+  await expect(widget(page, 'Uhr')).toHaveCount(1);
+  await expect(toast(page)).toContainText('1 Widget entfernt, kein Platz mehr');
+
+  await toast(page).getByRole('button', { name: 'Widerrufen' }).click();
+  await expect(page.locator('#grid > div')).toHaveCount(16);
+  await expect(widget(page, 'Uhr')).toHaveCount(2);
+  await expect(picker).toHaveValue('3');
+});
