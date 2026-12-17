@@ -12,6 +12,8 @@ A simple browser start page with widgets on a grid: 3×3 by default, or 4×3, 3�
 - Three sizes: **SM** = 1 cell, **MD** = 2 cells side by side, **LG** = 3 cells (the whole row on a 3-column grid)
 - Drop a widget on a taken cell and the other widgets in that row move aside, if there is room
 - While customizing, move widgets, change their size, adjust them with **⚙︎** and remove them with **×** (undoable); by keyboard with the arrow keys and Delete
+- On the first visit, start from a template (Classic, Minimal, Productive or empty); later under **Customize → Templates**, undoably
+- A short tour explains customizing; start it again under **Customize → Tour**
 - On a phone, drag with a finger (from the panel: press and hold, then drag); tap a widget for its size, settings and removing
 - Pick the grid size in the panel under “Grid”; widgets that no longer fit move to a free spot (undoable)
 - Export the layout as a file and import it on another device or browser
