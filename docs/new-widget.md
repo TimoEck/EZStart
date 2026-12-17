@@ -153,3 +153,5 @@ npm run build
 If the build passes without errors, the widget matches the contract.
 
 The browser tests (`npm run test:e2e`, see the README) also check accessibility with axe. Once a widget is in the default layout or a test adds it, axe checks its contrast, names and structure in light and dark mode. Use the color tokens from `src/style.css` (`text-label`, `text-label-2`, …), which meet the contrast requirements, and give icon-only buttons an `aria-label`.
+
+EZStart is served with a Content-Security-Policy (`public/_headers`): scripts, styles and data only from the site itself; images also from any `https:` address. A widget that fetches data from an API needs that address added to `connect-src` there. The browser tests use the same headers and fail if the policy blocks something.
