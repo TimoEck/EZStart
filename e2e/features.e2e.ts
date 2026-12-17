@@ -79,3 +79,34 @@ test('on a phone the panel opens as a sheet and leaves the widget controls usabl
   await panel(page).getByRole('button', { name: 'Uhr hinzufügen' }).click();
   await expect(widget(page, 'Uhr')).toBeVisible();
 });
+
+test('To-Dos: add, check off, delete, and it is kept', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  await page.getByRole('button', { name: 'Begrüßung entfernen' }).click();
+  await panel(page).getByRole('button', { name: 'Aufgaben hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+
+  const todo = widget(page, 'Aufgaben');
+  await expect(todo.getByText('Nichts zu tun')).toBeVisible();
+  const input = todo.getByRole('textbox', { name: 'Neue Aufgabe' });
+  for (const task of ['Zahnarzt anrufen', 'Milch kaufen', 'Reifen wechseln']) {
+    await input.fill(task);
+    await input.press('Enter');
+  }
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+
+  // Checked off, a task moves below the open ones.
+  await todo.getByRole('checkbox', { name: 'Zahnarzt anrufen' }).check();
+  await expect(todo.locator('label')).toHaveText(['Milch kaufen', 'Reifen wechseln', 'Zahnarzt anrufen']);
+  await expect(todo.getByRole('checkbox', { name: 'Zahnarzt anrufen' })).toBeFocused();
+
+  await todo.getByRole('button', { name: '„Milch kaufen“ löschen' }).click();
+  await page.reload();
+  await expect(todo.locator('label')).toHaveText(['Reifen wechseln', 'Zahnarzt anrufen']);
+  await expect(todo.getByRole('checkbox', { name: 'Zahnarzt anrufen' })).toBeChecked();
+
+  await todo.getByRole('button', { name: 'Erledigte entfernen' }).click();
+  await expect(todo.locator('label')).toHaveText(['Reifen wechseln']);
+});

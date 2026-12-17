@@ -6,6 +6,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+### Added
+
+- To-Dos widget: add tasks with Enter, check them off (done ones move to the bottom), delete one or all done ones
+
 ## [0.2.0] - 2026-12-17
 
 ### Changed
