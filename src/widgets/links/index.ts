@@ -1,4 +1,5 @@
-import { Link as LinkIcon } from 'lucide';
+import { Link as LinkIcon, Settings } from 'lucide';
+import { icon } from '../../core/icon';
 import { defineWidget } from '../../core/types';
 import { defineTexts } from '../../i18n';
 import { checkAddress, fixEntries, iconCandidates, type Link, toLinks } from './links';
@@ -51,12 +52,15 @@ export default defineWidget({
   defaults: { links: [] as Array<{ name: string; url: string }>, newTab: false },
   texts: defineTexts({
     de: {
-      noLinks: 'Noch keine Links. Beim Anpassen über ⚙︎ hinzufügen.',
-      noValidAddress: 'Die Links haben keine gültige Adresse. Beim Anpassen über ⚙︎ prüfen.',
+      // {settings} is drawn as the settings icon, named "Einstellungen" for screen readers.
+      noLinks: 'Noch keine Links. Beim Anpassen über {settings} hinzufügen.',
+      noValidAddress: 'Die Links haben keine gültige Adresse. Beim Anpassen über {settings} prüfen.',
+      settings: 'Einstellungen',
     },
     en: {
-      noLinks: 'No links yet. Add some with ⚙︎ while customizing.',
-      noValidAddress: 'The links have no valid address. Check them with ⚙︎ while customizing.',
+      noLinks: 'No links yet. Add some with {settings} while customizing.',
+      noValidAddress: 'The links have no valid address. Check them with {settings} while customizing.',
+      settings: 'Settings',
     },
   }),
   settings: [
@@ -104,7 +108,12 @@ export default defineWidget({
       const unusable = entries.length > 0;
       const empty = document.createElement('p');
       empty.className = 'px-4 text-center text-[15px] text-label-2 text-balance';
-      empty.textContent = unusable ? t.noValidAddress : t.noLinks;
+      // The icon looks like the settings button it points to; a ⚙︎ character depends on the font.
+      const [before, after] = (unusable ? t.noValidAddress : t.noLinks).split('{settings}');
+      const name = document.createElement('span');
+      name.className = 'sr-only';
+      name.textContent = t.settings;
+      empty.append(before, icon(Settings, 'inline-block size-[1.15em] align-[-0.2em]'), name, after ?? '');
       el.append(empty);
       return;
     }

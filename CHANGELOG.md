@@ -10,6 +10,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 - To-Dos widget: add tasks with Enter, check them off (done ones move to the bottom), delete one or all done ones
 
+### Changed
+
+- Quick Links without links: the hint shows the same settings icon as the button it points to, instead of a ⚙︎ character that looked different in every font
+
 ## [0.2.0] - 2026-12-17
 
 ### Changed
