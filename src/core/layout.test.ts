@@ -1,20 +1,43 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  addWidget, canPlace, cellsOf, DEFAULT_GRID, findFreeSpot, fitLayout, isGridSize, makeRoom, moveWidget, removeWidget,
-  resizeWidget, setGridSize, updateConfig,
+  addWidget,
+  canPlace,
+  cellsOf,
+  DEFAULT_GRID,
+  findFreeSpot,
+  fitLayout,
+  isGridSize,
   type Layout,
+  makeRoom,
+  moveWidget,
   type Placement,
+  removeWidget,
+  resizeWidget,
+  setGridSize,
+  updateConfig,
 } from './layout';
 
 const item = (uid: string, col: number, row: number, size: Placement['size']): Placement => ({
-  uid, type: 'clock', col, row, size, config: {},
+  uid,
+  type: 'clock',
+  col,
+  row,
+  size,
+  config: {},
 });
 
 describe('cellsOf', () => {
   it('takes 1, 2 or 3 cells side by side per size', () => {
     expect(cellsOf({ col: 1, row: 2, size: 'sm' })).toEqual([[1, 2]]);
-    expect(cellsOf({ col: 0, row: 0, size: 'md' })).toEqual([[0, 0], [1, 0]]);
-    expect(cellsOf({ col: 0, row: 1, size: 'lg' })).toEqual([[0, 1], [1, 1], [2, 1]]);
+    expect(cellsOf({ col: 0, row: 0, size: 'md' })).toEqual([
+      [0, 0],
+      [1, 0],
+    ]);
+    expect(cellsOf({ col: 0, row: 1, size: 'lg' })).toEqual([
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ]);
   });
 });
 
@@ -111,7 +134,10 @@ describe('making room', () => {
   it('swaps when moving onto a taken neighboring cell', () => {
     const layout: Layout = [item('a', 0, 0, 'sm'), item('b', 1, 0, 'sm')];
     const next = moveWidget(layout, 'a', 1, 0);
-    expect(next.map((p) => [p.uid, p.col])).toEqual([['a', 1], ['b', 0]]);
+    expect(next.map((p) => [p.uid, p.col])).toEqual([
+      ['a', 1],
+      ['b', 0],
+    ]);
   });
 
   it('makes room when moving into another row', () => {

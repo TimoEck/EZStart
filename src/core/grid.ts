@@ -1,10 +1,10 @@
 import { Settings, X } from 'lucide';
-import { currentDrag, endDrag, startDrag, type Drag } from './drag';
-import { cellsOf, gridSize, makeRoom, resizeWidget, type GridSize, type Layout } from './layout';
-import { icon } from './icon';
-import { widgets } from './registry';
 import { lang, locale, text } from '../i18n';
 import { t } from '../i18n/messages';
+import { currentDrag, type Drag, endDrag, startDrag } from './drag';
+import { icon } from './icon';
+import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, resizeWidget } from './layout';
+import { widgets } from './registry';
 import { SIZE_LABEL, SIZE_WIDTH, type Size } from './types';
 
 export interface GridHandlers {

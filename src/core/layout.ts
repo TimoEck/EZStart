@@ -161,7 +161,8 @@ export function fitLayout(layout: Layout, area: GridSize): { layout: Layout; mov
     let spot: Spot | null = null;
     if (p.row < area.rows) {
       for (let col = Math.min(p.col, area.cols - SIZE_WIDTH[p.size]); col >= 0 && !spot; col--) {
-        if (canPlace(kept, { col, row: p.row, size: p.size }, undefined, area)) spot = { col, row: p.row, size: p.size };
+        if (canPlace(kept, { col, row: p.row, size: p.size }, undefined, area))
+          spot = { col, row: p.row, size: p.size };
       }
     }
     spot ??= findFreeSpot(kept, p.size, area);

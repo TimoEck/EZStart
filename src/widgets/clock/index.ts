@@ -44,8 +44,16 @@ export default defineWidget({
       period.className = 'ms-[0.12em] text-[0.35em] font-medium tracking-normal text-label-2';
       period.textContent = parts.find((p) => p.type === 'dayPeriod')?.value ?? '';
       time.replaceChildren(
-        parts.filter((p) => p.type === 'hour' || p.type === 'minute' || p.type === 'second' || p.type === 'literal' && p.value === ':')
-          .map((p) => p.value).join(''),
+        parts
+          .filter(
+            (p) =>
+              p.type === 'hour' ||
+              p.type === 'minute' ||
+              p.type === 'second' ||
+              (p.type === 'literal' && p.value === ':'),
+          )
+          .map((p) => p.value)
+          .join(''),
         period,
       );
       date.textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });

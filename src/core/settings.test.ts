@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeSetting, type AnySetting } from './settings';
+import { type AnySetting, normalizeSetting } from './settings';
 
 const L = { de: 'A', en: 'A' };
 

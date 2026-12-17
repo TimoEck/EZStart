@@ -1,7 +1,7 @@
 import { ChevronsUpDown, Menu, Minus, Plus } from 'lucide';
-import { icon } from './icon';
 import { text as tr } from '../i18n';
 import { t } from '../i18n/messages';
+import { icon } from './icon';
 import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 import type { ListField, ListItem, Setting } from './types';
 
@@ -69,8 +69,7 @@ const KNOB_CLASS =
   'motion-safe:transition-transform peer-checked:translate-x-5';
 const FIELD_CLASS =
   'min-w-0 max-w-[60vw] bg-transparent text-right text-[17px] text-label-2 placeholder:text-label-2/60 focus-visible:outline-none focus-visible:text-label';
-const LIST_FIELD_CLASS =
-  'w-full min-w-0 bg-transparent placeholder:text-label-2/60 focus-visible:outline-none';
+const LIST_FIELD_CLASS = 'w-full min-w-0 bg-transparent placeholder:text-label-2/60 focus-visible:outline-none';
 const SECTION_TITLE_CLASS = 'mb-1.5 px-4 text-[13px] text-label-2';
 
 function labelText(setting: AnySetting): HTMLElement {
@@ -99,7 +98,9 @@ function listInput(field: ListField, value: string, primary: boolean): HTMLInput
     input.spellcheck = false;
   }
   // The first field is the entry's main line; the others are smaller below it.
-  input.className = primary ? `${LIST_FIELD_CLASS} text-[17px] text-label` : `${LIST_FIELD_CLASS} text-[15px] text-label-2`;
+  input.className = primary
+    ? `${LIST_FIELD_CLASS} text-[17px] text-label`
+    : `${LIST_FIELD_CLASS} text-[15px] text-label-2`;
   return input;
 }
 

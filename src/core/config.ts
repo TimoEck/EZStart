@@ -1,4 +1,4 @@
-import { normalizeSetting, type AnySetting } from './settings';
+import { type AnySetting, normalizeSetting } from './settings';
 import type { WidgetDefinition } from './types';
 
 /**

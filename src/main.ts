@@ -4,18 +4,29 @@ import type { Drag } from './core/drag';
 import { createGrid } from './core/grid';
 import { icon } from './core/icon';
 import {
-  addWidget, findFreeSpot, fitLayout, GRID_SIZES, gridSize, moveWidget, newUid, removeWidget, resizeWidget,
-  setGridSize, updateConfig, type GridSize, type Layout,
+  addWidget,
+  findFreeSpot,
+  fitLayout,
+  GRID_SIZES,
+  type GridSize,
+  gridSize,
+  type Layout,
+  moveWidget,
+  newUid,
+  removeWidget,
+  resizeWidget,
+  setGridSize,
+  updateConfig,
 } from './core/layout';
 import { createPanel } from './core/panel';
 import { widgets } from './core/registry';
 import { openSettings } from './core/settings';
 import { sheetOpen } from './core/sheet';
 import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
-import { loadLayout, parseLayout, saveLayout, serializeLayout, type SavedLayout } from './core/storage';
+import { loadLayout, parseLayout, type SavedLayout, saveLayout, serializeLayout } from './core/storage';
 import type { Size } from './core/types';
-import { initLang, LANG_NAMES, LANGS, loadLangChoice, saveLangChoice, text, type LangChoice } from './i18n';
-import { t, type Messages } from './i18n/messages';
+import { initLang, LANG_NAMES, LANGS, type LangChoice, loadLangChoice, saveLangChoice, text } from './i18n';
+import { type Messages, t } from './i18n/messages';
 
 // Set the language first; everything after draws in it.
 initLang();
@@ -135,7 +146,9 @@ exportBtn.prepend(icon(Download, 'size-4'));
 importBtn.prepend(icon(Upload, 'size-4'));
 
 exportBtn.addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([serializeLayout({ grid: gridSize(), items: layout })], { type: 'application/json' }));
+  const url = URL.createObjectURL(
+    new Blob([serializeLayout({ grid: gridSize(), items: layout })], { type: 'application/json' }),
+  );
   const link = document.createElement('a');
   link.href = url;
   link.download = `ezstart-layout-${new Date().toISOString().slice(0, 10)}.json`;

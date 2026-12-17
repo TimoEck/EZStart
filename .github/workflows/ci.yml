@@ -1,4 +1,4 @@
-# Checks every pull request and every push to main: tests, types, build and browser tests.
+# Checks every pull request and every push to main: code check, tests, types, build and browser tests.
 name: CI
 
 on:
@@ -25,6 +25,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Code check and formatting (Biome); `npm run format` fixes most of it.
+      - run: npm run lint
       - run: npm test
       # Includes the type check (tsc) before the Vite build.
       - run: npm run build

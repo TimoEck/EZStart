@@ -41,7 +41,6 @@ export interface ListField {
   check?(value: string, item: ListItem): Localized | null;
 }
 
-
 /**
  * A setting the core shows in the widget's settings sheet.
  * `key` is the field in `config` that the setting changes.
@@ -87,6 +86,7 @@ export interface WidgetDefinition<C extends object = object> {
    * timers, remove listeners); it runs before the widget is removed or
    * redrawn.
    */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a widget may return nothing or a cleanup function.
   mount(el: HTMLElement, ctx: WidgetContext<C>): void | (() => void);
 }
 
