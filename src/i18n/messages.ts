@@ -48,6 +48,15 @@ const de = {
   shortcutMove: 'Widget verschieben',
   shortcutRemove: 'Widget entfernen',
   keyDelete: 'Entf',
+  welcomeTitle: 'Willkommen bei EZStart',
+  welcomeHint: 'Wähle, womit du startest. Alles lässt sich später unter „Anpassen“ ändern.',
+  templates: 'Vorlagen',
+  templatesHint: 'Eine Vorlage ersetzt dein aktuelles Layout. Das lässt sich widerrufen.',
+  templateLoaded: (name: string) => `Vorlage „${name}“ geladen`,
+  templateClassic: 'Klassisch',
+  templateMinimal: 'Minimal',
+  templateProductive: 'Produktiv',
+  templateEmpty: 'Leer beginnen',
 };
 
 export type Messages = typeof de;
@@ -97,6 +106,15 @@ const en: Messages = {
   shortcutMove: 'Move widget',
   shortcutRemove: 'Remove widget',
   keyDelete: 'Delete',
+  welcomeTitle: 'Welcome to EZStart',
+  welcomeHint: 'Choose what to start with. You can change everything later under “Customize”.',
+  templates: 'Templates',
+  templatesHint: 'A template replaces your current layout. You can undo it.',
+  templateLoaded: (name) => `Template “${name}” loaded`,
+  templateClassic: 'Classic',
+  templateMinimal: 'Minimal',
+  templateProductive: 'Productive',
+  templateEmpty: 'Start Empty',
 };
 
 export const MESSAGES: Record<Lang, Messages> = { de, en };

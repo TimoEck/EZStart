@@ -1,11 +1,61 @@
 import { cell, customize, expect, panel, test, toast, widget } from './fixtures';
 
-test('first visit shows clock, greeting and search, with the search field focused', async ({ page }) => {
+test.describe('first visit', () => {
+  test.use({ firstVisit: true });
+
+  test('welcomes with templates; closing keeps the classic layout and focuses the search', async ({ page }) => {
+    await page.goto('/');
+    const welcome = page.getByRole('dialog', { name: 'Willkommen bei EZStart' });
+    await expect(welcome.getByRole('button')).toHaveText([
+      'Fertig',
+      'Klassisch',
+      'Minimal',
+      'Produktiv',
+      'Leer beginnen',
+    ]);
+    // Behind it, the classic layout.
+    await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, LG, Zeile 1, Spalte 1');
+    await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, LG, Zeile 2, Spalte 1');
+    await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 3, Spalte 1');
+
+    await page.keyboard.press('Escape');
+    await expect(welcome).toBeHidden();
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await page.reload();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(widget(page, 'Begrüßung')).toBeVisible();
+  });
+
+  test('picking a template lays it out and keeps it', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('dialog', { name: 'Willkommen bei EZStart' })
+      .getByRole('button', { name: 'Produktiv' })
+      .click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, SM, Zeile 1, Spalte 1');
+    await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, MD, Zeile 1, Spalte 2');
+    await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 2, Spalte 1');
+    await expect(widget(page, 'Aufgaben')).toHaveAccessibleName('Aufgaben, MD, Zeile 3, Spalte 1');
+    await expect(widget(page, 'Schnellzugriffe')).toHaveAccessibleName('Schnellzugriffe, SM, Zeile 3, Spalte 3');
+    await page.reload();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(widget(page, 'Aufgaben')).toBeVisible();
+  });
+});
+
+test('a template from the panel replaces the layout, undoably', async ({ page }) => {
   await page.goto('/');
-  await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, LG, Zeile 1, Spalte 1');
+  await customize(page);
+  await panel(page).getByRole('button', { name: 'Vorlagen' }).click();
+  await page.getByRole('dialog', { name: 'Vorlagen' }).getByRole('button', { name: 'Minimal' }).click();
+  await expect(widget(page, 'Begrüßung')).toHaveCount(0);
+  await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 2, Spalte 1');
+  await expect(toast(page)).toContainText('Vorlage „Minimal“ geladen');
+  await expect(panel(page).getByRole('button', { name: 'Vorlagen' })).toBeFocused();
+
+  await toast(page).getByRole('button', { name: 'Widerrufen' }).click();
   await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, LG, Zeile 2, Spalte 1');
-  await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 3, Spalte 1');
-  await expect(page.getByRole('searchbox')).toBeFocused();
 });
 
 test('removing can be undone, and added widgets survive a reload', async ({ page }) => {

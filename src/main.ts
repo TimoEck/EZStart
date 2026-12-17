@@ -1,10 +1,11 @@
-import { ChevronsUpDown, Download, Upload } from 'lucide';
+import { ChevronsUpDown, Download, LayoutTemplate, Upload } from 'lucide';
 import './style.css';
 import type { Drag } from './core/drag';
 import { createGrid } from './core/grid';
 import { icon } from './core/icon';
 import {
   addWidget,
+  DEFAULT_GRID,
   findFreeSpot,
   fitLayout,
   GRID_SIZES,
@@ -23,7 +24,8 @@ import { widgets } from './core/registry';
 import { openSettings } from './core/settings';
 import { sheetOpen } from './core/sheet';
 import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
-import { loadLayout, parseLayout, type SavedLayout, saveLayout, serializeLayout } from './core/storage';
+import { isFirstVisit, loadLayout, parseLayout, type SavedLayout, saveLayout, serializeLayout } from './core/storage';
+import { openTemplates, templateLayout, templateName } from './core/templates';
 import { type Size, sizesInOrder } from './core/types';
 import { initLang, LANG_NAMES, LANGS, type LangChoice, loadLangChoice, saveLangChoice, text } from './i18n';
 import { type Messages, t } from './i18n/messages';
@@ -180,6 +182,19 @@ exportBtn.addEventListener('click', () => {
 });
 
 importBtn.addEventListener('click', () => fileInput.click());
+
+// Templates: a ready-made layout instead of the current one (undoable).
+const templatesBtn = $<HTMLButtonElement>('#layout-templates');
+templatesBtn.prepend(icon(LayoutTemplate, 'size-4'));
+templatesBtn.addEventListener('click', () =>
+  openTemplates({
+    welcome: false,
+    widgets,
+    onPick: (template) =>
+      commitWithUndo(templateLayout(template, widgets), t().templateLoaded(templateName(template)), DEFAULT_GRID),
+    onClose: () => templatesBtn.focus(),
+  }),
+);
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   fileInput.value = '';
@@ -267,6 +282,20 @@ document.addEventListener('keydown', (e) => {
 grid.render(layout);
 emptyEl.hidden = layout.length > 0;
 setEditing(false);
+
+// First visit: pick a template. Closing keeps the classic one; either way it is saved,
+// so the welcome doesn't come back.
+if (isFirstVisit()) {
+  openTemplates({
+    welcome: true,
+    widgets,
+    onPick: (template) => applyGrid(DEFAULT_GRID, templateLayout(template, widgets)),
+    onClose() {
+      saveLayout({ grid: gridSize(), items: layout });
+      gridEl.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+    },
+  });
+}
 
 // Offline and instant loading (only in the build, so development isn't served from the cache).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

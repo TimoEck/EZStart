@@ -159,6 +159,27 @@ test('on a phone, an MD widget dragged onto another MD widget swaps places with 
   await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, MD, Zeile 3, Spalte 1');
 });
 
+test.describe('first visit on a phone', () => {
+  test.use({ firstVisit: true });
+
+  test('the Productive template fits, including the narrow Quick Links @mobile', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('dialog', { name: 'Willkommen bei EZStart' })
+      .getByRole('button', { name: 'Produktiv' })
+      .click();
+    const links = widget(page, 'Schnellzugriffe');
+    const add = links.getByRole('button', { name: 'Links hinzufügen' });
+    await expect(add).toBeVisible();
+    // The button stays inside the narrow widget instead of being cut off.
+    const [box, button] = [(await links.boundingBox())!, (await add.boundingBox())!];
+    expect(button.x).toBeGreaterThanOrEqual(box.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(box.x + box.width);
+    await add.click();
+    await expect(page.getByRole('dialog', { name: 'Schnellzugriffe' })).toBeVisible();
+  });
+});
+
 test('To-Dos: add, check off, delete, and it is kept', async ({ page }) => {
   await page.goto('/');
   await customize(page);
