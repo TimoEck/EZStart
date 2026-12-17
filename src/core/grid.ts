@@ -254,6 +254,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
           locale: locale(),
           config: { ...widget.defaults, ...placement.config },
           setConfig: (patch) => handlers.onConfig(placement.uid, patch as Record<string, unknown>),
+          openSettings: () => handlers.onSettings(placement.uid),
         });
         if (typeof cleanup === 'function') cleanups.push(cleanup);
       } catch (error) {
@@ -304,8 +305,16 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   }
 
   /** Moves focus back to a widget's ⚙︎, e.g. after closing its settings. */
+  /**
+   * After the settings sheet closes: back to ⚙︎ while customizing; otherwise
+   * (opened from inside the widget) to the widget's first control.
+   */
   function focusSettings(uid: string) {
-    root.querySelector<HTMLElement>(`article[data-uid="${uid}"] [data-settings]`)?.focus();
+    const article = root.querySelector<HTMLElement>(`article[data-uid="${uid}"]`);
+    const target = isEditing()
+      ? article?.querySelector<HTMLElement>('[data-settings]')
+      : article?.querySelector<HTMLElement>('[data-content] :is(a[href], button, input, select, textarea)');
+    target?.focus();
   }
 
   return { render, setEditing, focusSettings, setSize };
