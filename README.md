@@ -67,11 +67,17 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-## Checks and deployment
+## Branches, checks and releases
 
-- Every pull request and every push to `main` runs the code check, tests, type checks, the build and the browser tests on GitHub ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
-- Netlify builds and publishes every commit on `main`; pull requests get a deploy preview.
-- Dependabot opens a pull request every Monday when dependencies or GitHub Actions have updates ([`.github/dependabot.yml`](.github/dependabot.yml)); minor and patch updates come grouped.
+- **`dev`** is where development happens: every change, including Dependabot's updates, is a pull request into `dev`. Netlify publishes `dev` at [dev--ezstart.netlify.app](https://dev--ezstart.netlify.app).
+- **`main`** is what is live at [ezstart.netlify.app](https://ezstart.netlify.app). It only changes through a release.
+- Every pull request and every push to `dev` and `main` runs the code check, tests, type checks, the build and the browser tests on GitHub ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). A pull request can only be merged when they pass; nobody pushes to `dev` or `main` directly. Pull requests also get a Netlify deploy preview.
+- Dependabot opens a pull request into `dev` every Monday when dependencies or GitHub Actions have updates ([`.github/dependabot.yml`](.github/dependabot.yml)); minor and patch updates come grouped.
+
+To release a version:
+
+1. On a branch from `dev`, move the entries under “Unreleased” in [CHANGELOG.md](CHANGELOG.md) under the new version and date, and raise `version` in `package.json` (while in development: `0.x.0` for new features, `0.x.y` for fixes). Merge it into `dev`.
+2. Open a pull request from `dev` into `main` titled with the version, e.g. “Release 0.2.0”, and merge it once the checks pass. Netlify publishes it.
 
 ## Adding a widget
 
