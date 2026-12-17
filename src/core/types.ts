@@ -28,6 +28,11 @@ export interface WidgetContext<C, T extends Texts = Texts> {
   config: C;
   /** Changes settings and saves them. Does not redraw. */
   setConfig(patch: Partial<C>): void;
+  /**
+   * Opens the widget's settings sheet, e.g. from a "Add links" button in an
+   * empty state. Works outside customizing too. Only for widgets with `settings`.
+   */
+  openSettings(): void;
 }
 
 /** An entry in a list setting: one string per field. */

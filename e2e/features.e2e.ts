@@ -111,15 +111,27 @@ test('To-Dos: add, check off, delete, and it is kept', async ({ page }) => {
   await expect(todo.locator('label')).toHaveText(['Reifen wechseln']);
 });
 
-test('Quick Links without links point to the settings with the settings icon', async ({ page }) => {
+test('Quick Links without links open their settings from the widget', async ({ page }) => {
   await page.goto('/');
   await customize(page);
   await page.getByRole('button', { name: 'Begrüßung entfernen' }).click();
   await panel(page).getByRole('button', { name: 'Schnellzugriffe hinzufügen' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
 
-  const hint = widget(page, 'Schnellzugriffe').getByText('Noch keine Links.');
-  await expect(hint).toHaveText('Noch keine Links. Beim Anpassen über Einstellungen hinzufügen.');
-  await expect(hint.locator('svg')).toBeVisible();
-  await expect(hint).not.toContainText('⚙');
+  const links = widget(page, 'Schnellzugriffe');
+  await expect(links.getByText('Noch keine Links.')).toBeVisible();
+  await links.getByRole('button', { name: 'Links hinzufügen' }).click();
+
+  // Straight into the settings, without customizing first.
+  const sheet = page.getByRole('dialog', { name: 'Schnellzugriffe' });
+  await expect(sheet).toBeVisible();
+  // The switch's knob is drawn (it once had no color and vanished into the track).
+  const knob = sheet.getByRole('switch', { name: 'In neuem Tab öffnen' }).locator('+ *');
+  await expect(knob).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+
+  await sheet.getByRole('button', { name: 'Link hinzufügen' }).click();
+  await page.keyboard.type('github.com');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(links.getByRole('link', { name: 'github.com' })).toBeFocused();
 });

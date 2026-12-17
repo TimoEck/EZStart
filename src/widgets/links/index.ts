@@ -1,4 +1,4 @@
-import { Link as LinkIcon, Settings } from 'lucide';
+import { Link as LinkIcon, Plus, Settings } from 'lucide';
 import { icon } from '../../core/icon';
 import { defineWidget } from '../../core/types';
 import { defineTexts } from '../../i18n';
@@ -52,15 +52,16 @@ export default defineWidget({
   defaults: { links: [] as Array<{ name: string; url: string }>, newTab: false },
   texts: defineTexts({
     de: {
-      // {settings} is drawn as the settings icon, named "Einstellungen" for screen readers.
-      noLinks: 'Noch keine Links. Beim Anpassen über {settings} hinzufügen.',
-      noValidAddress: 'Die Links haben keine gültige Adresse. Beim Anpassen über {settings} prüfen.',
-      settings: 'Einstellungen',
+      noLinks: 'Noch keine Links.',
+      addLinks: 'Links hinzufügen',
+      noValidAddress: 'Die Links haben keine gültige Adresse.',
+      checkLinks: 'Links prüfen',
     },
     en: {
-      noLinks: 'No links yet. Add some with {settings} while customizing.',
-      noValidAddress: 'The links have no valid address. Check them with {settings} while customizing.',
-      settings: 'Settings',
+      noLinks: 'No links yet.',
+      addLinks: 'Add Links',
+      noValidAddress: 'The links have no valid address.',
+      checkLinks: 'Check Links',
     },
   }),
   settings: [
@@ -98,7 +99,7 @@ export default defineWidget({
     return { ...config, links: fixEntries(entries) };
   },
 
-  mount(el, { config, t }) {
+  mount(el, { config, t, openSettings }) {
     const entries = config.links;
     const links = toLinks(entries);
     el.className = 'flex size-full items-center justify-center px-[3cqw]';
@@ -106,14 +107,23 @@ export default defineWidget({
     if (!links.length) {
       // Entries that exist but have no usable address must not look like "no links".
       const unusable = entries.length > 0;
-      const empty = document.createElement('p');
-      empty.className = 'px-4 text-center text-[15px] text-label-2 text-balance';
-      // The icon looks like the settings button it points to; a ⚙︎ character depends on the font.
-      const [before, after] = (unusable ? t.noValidAddress : t.noLinks).split('{settings}');
-      const name = document.createElement('span');
-      name.className = 'sr-only';
-      name.textContent = t.settings;
-      empty.append(before, icon(Settings, 'inline-block size-[1.15em] align-[-0.2em]'), name, after ?? '');
+      const empty = document.createElement('div');
+      empty.className = 'flex flex-col items-center gap-3 px-4 text-center';
+      const message = document.createElement('p');
+      message.className = 'text-[15px] text-label-2 text-balance';
+      message.textContent = unusable ? t.noValidAddress : t.noLinks;
+      // Straight to the settings, instead of explaining where to find them.
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className =
+        'inline-flex h-9 max-w-full items-center gap-1.5 rounded-full bg-accent-fill px-4 text-[15px] font-semibold ' +
+        'text-on-accent motion-safe:transition-opacity hover:opacity-90';
+      const label = document.createElement('span');
+      label.className = 'truncate';
+      label.textContent = unusable ? t.checkLinks : t.addLinks;
+      open.append(icon(unusable ? Settings : Plus, 'size-4 shrink-0', 2.5), label);
+      open.addEventListener('click', openSettings);
+      empty.append(message, open);
       el.append(empty);
       return;
     }
