@@ -5,6 +5,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Updates go into development like every other change.
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -17,6 +19,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -24,4 +27,4 @@ updates:
       prefix: ci
     groups:
       actions:
-        patterns: ['*']
+        patterns: ["*"]
