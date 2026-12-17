@@ -79,6 +79,7 @@ To release a version:
 
 1. On a branch from `dev`, move the entries under “Unreleased” in [CHANGELOG.md](CHANGELOG.md) under the new version and date, and raise `version` in `package.json` (while in development: `0.x.0` for new features, `0.x.y` for fixes). Merge it into `dev`.
 2. Open a pull request from `dev` into `main` titled with the version, e.g. “Release 0.2.0”, and merge it once the checks pass. Netlify publishes it.
+3. Create a GitHub release for the merge commit on `main`, with the tag `v0.2.0` and that version's changelog entries as notes; the links in the changelog point to these tags. Then merge `main` back into `dev` with a pull request, so both start from the same commit.
 
 ## Adding a widget
 
