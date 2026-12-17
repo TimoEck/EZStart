@@ -1,7 +1,7 @@
 import { Plus } from 'lucide';
 import { text as tr } from '../i18n';
 import { t } from '../i18n/messages';
-import { endDrag, startDrag, touchDrag } from './drag';
+import { pointerDrag } from './drag';
 import { icon } from './icon';
 import { widgets } from './registry';
 import { SIZE_LABEL, type Size, sizesInOrder } from './types';
@@ -15,11 +15,8 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
     card.className =
       'grid cursor-grab grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2.5 rounded-card bg-cell p-3.5 ' +
       'select-none [-webkit-touch-callout:none] hover:ring-1 hover:ring-separator active:cursor-grabbing';
-    card.draggable = true;
-    card.addEventListener('dragstart', (e) => startDrag(e, { kind: 'new', type: widget.id, size }));
-    card.addEventListener('dragend', endDrag);
     // With a finger: press and hold, then drag; a swipe still scrolls the list.
-    touchDrag(card, () => ({ kind: 'new', type: widget.id, size }), { hold: 300 });
+    pointerDrag(card, () => ({ kind: 'new', type: widget.id, size }), { hold: 300 });
 
     const symbol = document.createElement('span');
     symbol.className = 'grid size-10 place-items-center rounded-control bg-fill text-label';

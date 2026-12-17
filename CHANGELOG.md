@@ -12,6 +12,7 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ### Changed
 
+- Dragging works the same with mouse, finger and pen: a copy of the widget follows the pointer, and the cells it would take are highlighted, now visible on desktops too (the browser's own drag image covered them). Escape cancels a drag. The highlight has its own color token, `--color-drop`, which follows the accent color unless a theme sets it
 - Customizing on a phone: each widget shows its symbol and name with × and **…**; tapping it opens one sheet with its size, settings and “Remove Widget”, instead of crowding every small widget with buttons
 - Moving a widget onto a row without room to move aside swaps it with the widgets in the way, e.g. an MD widget dragged onto another MD widget trades places with it
 - Quick Links without links show an “Add Links” button that opens their settings directly (“Check Links” if no link has a usable address), instead of explaining where to find them
