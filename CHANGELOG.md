@@ -6,6 +6,14 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+### Added
+
+- Templates: on the first visit, a welcome offers Classic, Minimal, Productive or starting empty, each shown as a small picture of its grid; closing it keeps Classic. Later, “Templates” in the customize panel loads one in place of the current layout, undoably
+
+### Changed
+
+- Quick Links without links, in a narrow widget (SM on a phone), show only a round + button instead of text and a button that were cut off
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

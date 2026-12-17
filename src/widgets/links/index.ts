@@ -108,18 +108,19 @@ export default defineWidget({
       // Entries that exist but have no usable address must not look like "no links".
       const unusable = entries.length > 0;
       const empty = document.createElement('div');
-      empty.className = 'flex flex-col items-center gap-3 px-4 text-center';
+      // In a narrow widget (an SM one on a phone) only a round button shows; the texts stay for screen readers.
+      empty.className = 'flex flex-col items-center gap-3 px-4 text-center @max-[10rem]:px-0';
       const message = document.createElement('p');
-      message.className = 'text-[15px] text-label-2 text-balance';
+      message.className = 'text-[15px] text-label-2 text-balance @max-[10rem]:sr-only';
       message.textContent = unusable ? t.noValidAddress : t.noLinks;
       // Straight to the settings, instead of explaining where to find them.
       const open = document.createElement('button');
       open.type = 'button';
       open.className =
         'inline-flex h-9 max-w-full items-center gap-1.5 rounded-full bg-accent-fill px-4 text-[15px] font-semibold ' +
-        'text-on-accent motion-safe:transition-opacity hover:opacity-90';
+        'text-on-accent motion-safe:transition-opacity hover:opacity-90 @max-[10rem]:size-11 @max-[10rem]:justify-center @max-[10rem]:px-0';
       const label = document.createElement('span');
-      label.className = 'truncate';
+      label.className = 'truncate @max-[10rem]:sr-only';
       label.textContent = unusable ? t.checkLinks : t.addLinks;
       open.append(icon(unusable ? Settings : Plus, 'size-4 shrink-0', 2.5), label);
       open.addEventListener('click', openSettings);

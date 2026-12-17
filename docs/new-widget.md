@@ -157,7 +157,7 @@ While customizing, the core moves the content in between the buttons at the top 
 npm run dev
 ```
 
-The widget shows up in the panel under “Customize”. Pick a size and drag it onto a free cell.
+The widget shows up in the panel under “Customize”. Pick a size and drag it onto a free cell. To offer it in a template for new users, add it to `TEMPLATES` in `src/core/templates.ts` (3×3 grid; a test checks that every template is a valid layout).
 
 ```bash
 npm run build

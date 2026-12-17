@@ -31,6 +31,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test.describe('first visit', () => {
+      test.use({ firstVisit: true });
+
+      test('welcome with templates', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.getByRole('dialog', { name: 'Willkommen bei EZStart' })).toBeVisible();
+        await settle(page);
+        await expectNoViolations(page);
+      });
+    });
+
     test('customizing, with the panel', async ({ page }) => {
       await page.goto('/');
       await customize(page);
