@@ -19,6 +19,7 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ### Fixed
 
+- A dragged widget lands where it is dropped, wherever it was grabbed: before, its left edge went to the cell under the pointer, so a wide widget grabbed in the middle often didn't fit and nothing happened (e.g. LG onto LG). Releasing over a gap between cells counts for the nearest cell
 - Dragging with a finger works on phones (it didn't on iPhone): move a widget by dragging it; take one from the panel with a long press, then drag
 
 ## [0.2.0] - 2026-12-17
