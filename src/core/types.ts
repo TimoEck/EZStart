@@ -1,5 +1,5 @@
 import type { IconNode } from 'lucide';
-import type { Lang, Localized } from '../i18n';
+import type { Lang, Localized, Texts, Translations } from '../i18n';
 
 /** Widget sizes: SM = 1 cell, MD = 2 cells side by side, LG = the whole row. */
 export type Size = 'sm' | 'md' | 'lg';
@@ -10,10 +10,12 @@ export const SIZE_WIDTH: Record<Size, number> = { sm: 1, md: 2, lg: 3 };
 export const SIZE_LABEL: Record<Size, string> = { sm: 'SM', md: 'MD', lg: 'LG' };
 
 /** What a widget gets from the core when it is mounted. */
-export interface WidgetContext<C> {
+export interface WidgetContext<C, T extends Texts = Texts> {
   /** The widget's current size. */
   size: Size;
-  /** UI language, e.g. for the widget's own texts. */
+  /** The widget's own texts (`texts`) in the current language. */
+  t: T;
+  /** UI language. For texts, use `t`. */
   lang: Lang;
   /** Locale for dates and times (`Intl`, `toLocaleDateString`), e.g. 'en-GB' or 'de-DE'. */
   locale: string;
@@ -59,7 +61,7 @@ export type Setting<C> = {
 );
 
 /** The contract every widget fulfills. */
-export interface WidgetDefinition<C extends object = object> {
+export interface WidgetDefinition<C extends object = object, T extends Texts = Texts> {
   /** Unique, fixed identifier, e.g. 'clock'. Used in the saved layout. */
   id: string;
   /** Name in the widget panel, in every language. */
@@ -72,6 +74,8 @@ export interface WidgetDefinition<C extends object = object> {
   sizes: Size[];
   /** Defaults for config. */
   defaults: C;
+  /** Texts the widget draws itself, made with `defineTexts`. `mount` gets them as `ctx.t`. */
+  texts?: Translations<T>;
   /** Settings reachable via ⚙︎ while customizing. Without any, there is no ⚙︎. */
   settings?: Setting<C>[];
   /**
@@ -87,10 +91,12 @@ export interface WidgetDefinition<C extends object = object> {
    * redrawn.
    */
   // biome-ignore lint/suspicious/noConfusingVoidType: a widget may return nothing or a cleanup function.
-  mount(el: HTMLElement, ctx: WidgetContext<C>): void | (() => void);
+  mount(el: HTMLElement, ctx: WidgetContext<C, T>): void | (() => void);
 }
 
 /** Helper for widgets: returns the definition unchanged, but type-checked. */
-export function defineWidget<C extends object>(definition: WidgetDefinition<C>): WidgetDefinition<C> {
+export function defineWidget<C extends object, T extends Texts = Record<never, never>>(
+  definition: WidgetDefinition<C, T>,
+): WidgetDefinition<C, T> {
   return definition;
 }

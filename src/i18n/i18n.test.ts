@@ -35,6 +35,17 @@ describe('translations', () => {
     for (const widget of widgets.values()) {
       filled(widget.name, `${widget.id}.name`);
       filled(widget.description, `${widget.id}.description`);
+      if (widget.texts) {
+        const keys = Object.keys(widget.texts.de).sort();
+        for (const lang of LANGS) {
+          const texts = widget.texts[lang];
+          expect(Object.keys(texts).sort(), `${widget.id}.texts (${lang})`).toEqual(keys);
+          for (const [key, value] of Object.entries(texts)) {
+            const sample = typeof value === 'function' ? (value as (...args: unknown[]) => string)('X', 1, 1) : value;
+            expect(sample.trim(), `${widget.id}.texts.${key} (${lang})`).toBeTruthy();
+          }
+        }
+      }
       for (const setting of widget.settings ?? []) {
         filled(setting.label, `${widget.id}.${setting.key}.label`);
         filled(setting.hint, `${widget.id}.${setting.key}.hint`);

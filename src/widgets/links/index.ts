@@ -1,5 +1,6 @@
 import { Link as LinkIcon } from 'lucide';
 import { defineWidget } from '../../core/types';
+import { defineTexts } from '../../i18n';
 import { checkAddress, fixEntries, iconCandidates, type Link, toLinks } from './links';
 
 /** Narrowest a tile may get (px), including the gap. Links that don't fit in the row are hidden. */
@@ -48,6 +49,16 @@ export default defineWidget({
   icon: LinkIcon,
   sizes: ['md', 'lg', 'sm'],
   defaults: { links: [] as Array<{ name: string; url: string }>, newTab: false },
+  texts: defineTexts({
+    de: {
+      noLinks: 'Noch keine Links. Beim Anpassen über ⚙︎ hinzufügen.',
+      noValidAddress: 'Die Links haben keine gültige Adresse. Beim Anpassen über ⚙︎ prüfen.',
+    },
+    en: {
+      noLinks: 'No links yet. Add some with ⚙︎ while customizing.',
+      noValidAddress: 'The links have no valid address. Check them with ⚙︎ while customizing.',
+    },
+  }),
   settings: [
     {
       key: 'links',
@@ -83,7 +94,7 @@ export default defineWidget({
     return { ...config, links: fixEntries(entries) };
   },
 
-  mount(el, { config, lang }) {
+  mount(el, { config, t }) {
     const entries = config.links;
     const links = toLinks(entries);
     el.className = 'flex size-full items-center justify-center px-[3cqw]';
@@ -93,13 +104,7 @@ export default defineWidget({
       const unusable = entries.length > 0;
       const empty = document.createElement('p');
       empty.className = 'px-4 text-center text-[15px] text-label-2 text-balance';
-      empty.textContent = unusable
-        ? lang === 'de'
-          ? 'Die Links haben keine gültige Adresse. Beim Anpassen über ⚙︎ prüfen.'
-          : 'The links have no valid address. Check them with ⚙︎ while customizing.'
-        : lang === 'de'
-          ? 'Noch keine Links. Beim Anpassen über ⚙︎ hinzufügen.'
-          : 'No links yet. Add some with ⚙︎ while customizing.';
+      empty.textContent = unusable ? t.noValidAddress : t.noLinks;
       el.append(empty);
       return;
     }

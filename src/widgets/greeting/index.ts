@@ -1,6 +1,7 @@
 import { HandHeart } from 'lucide';
 import { defineWidget } from '../../core/types';
-import { greetingFor } from './greeting';
+import { defineTexts } from '../../i18n';
+import { partOfDay } from './greeting';
 
 /** Greeting by time of day with your name. Click the name to change it in place. */
 export default defineWidget({
@@ -10,6 +11,24 @@ export default defineWidget({
   icon: HandHeart,
   sizes: ['lg', 'md'],
   defaults: { name: '' },
+  texts: defineTexts({
+    de: {
+      morning: 'Guten Morgen',
+      day: 'Guten Tag',
+      evening: 'Guten Abend',
+      night: 'Gute Nacht',
+      nameLabel: 'Dein Name',
+      nameHint: 'Klicken, um den Namen zu ändern',
+    },
+    en: {
+      morning: 'Good morning',
+      day: 'Good afternoon',
+      evening: 'Good evening',
+      night: 'Good night',
+      nameLabel: 'Your name',
+      nameHint: 'Click to change your name',
+    },
+  }),
   settings: [
     {
       key: 'name',
@@ -20,8 +39,7 @@ export default defineWidget({
     },
   ],
 
-  mount(el, { config, setConfig, lang }) {
-    const de = lang === 'de';
+  mount(el, { config, setConfig, t }) {
     el.className = 'flex size-full items-center justify-center px-[5cqw]';
 
     const line = document.createElement('p');
@@ -35,8 +53,8 @@ export default defineWidget({
     name.textContent = config.name;
     name.dataset.placeholder = 'Name';
     name.setAttribute('role', 'textbox');
-    name.setAttribute('aria-label', de ? 'Dein Name' : 'Your name');
-    name.title = de ? 'Klicken, um den Namen zu ändern' : 'Click to change your name';
+    name.setAttribute('aria-label', t.nameLabel);
+    name.title = t.nameHint;
     name.className =
       'rounded-control px-[0.1em] outline-none focus-visible:bg-fill ' +
       'empty:before:text-label-2 empty:before:content-[attr(data-placeholder)]';
@@ -57,7 +75,7 @@ export default defineWidget({
     el.append(line);
 
     function update() {
-      greeting.textContent = `${greetingFor(new Date().getHours(), lang)}, `;
+      greeting.textContent = `${t[partOfDay(new Date().getHours())]}, `;
     }
 
     update();

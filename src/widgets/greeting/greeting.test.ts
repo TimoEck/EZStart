@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { greetingFor } from './greeting';
+import { LANGS } from '../../i18n';
+import { partOfDay } from './greeting';
+import widget from './index';
 
-describe('greetingFor', () => {
-  it('greets by time of day', () => {
-    expect(greetingFor(5)).toBe('Guten Morgen');
-    expect(greetingFor(10)).toBe('Guten Morgen');
-    expect(greetingFor(11)).toBe('Guten Tag');
-    expect(greetingFor(12)).toBe('Guten Tag');
-    expect(greetingFor(18)).toBe('Guten Abend');
-    expect(greetingFor(22)).toBe('Gute Nacht');
-    expect(greetingFor(0)).toBe('Gute Nacht');
-    expect(greetingFor(4)).toBe('Gute Nacht');
+describe('greeting', () => {
+  it('picks the part of the day by the hour', () => {
+    expect([5, 10].map(partOfDay)).toEqual(['morning', 'morning']);
+    expect([11, 12, 17].map(partOfDay)).toEqual(['day', 'day', 'day']);
+    expect([18, 21].map(partOfDay)).toEqual(['evening', 'evening']);
+    expect([22, 0, 4].map(partOfDay)).toEqual(['night', 'night', 'night']);
   });
 
-  it('greets in English', () => {
-    expect(greetingFor(8, 'en')).toBe('Good morning');
-    expect(greetingFor(14, 'en')).toBe('Good afternoon');
-    expect(greetingFor(20, 'en')).toBe('Good evening');
-    expect(greetingFor(2, 'en')).toBe('Good night');
+  it('has a greeting for every part of the day', () => {
+    expect(widget.texts?.de.morning).toBe('Guten Morgen');
+    expect(widget.texts?.en.day).toBe('Good afternoon');
+    for (const lang of LANGS) {
+      for (const part of ['morning', 'day', 'evening', 'night'] as const)
+        expect(widget.texts?.[lang][part]).toBeTruthy();
+    }
   });
 });

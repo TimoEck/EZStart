@@ -1,6 +1,7 @@
 import { ChevronsUpDown, Search } from 'lucide';
 import { icon } from '../../core/icon';
 import { defineWidget } from '../../core/types';
+import { defineTexts } from '../../i18n';
 import { calcExpression, evaluate } from './calc';
 import { ENGINES, isEngine, searchUrl } from './engines';
 
@@ -15,6 +16,22 @@ export default defineWidget({
   icon: Search,
   sizes: ['lg', 'md'],
   defaults: { engine: 'google' as string, newTab: false },
+  texts: defineTexts({
+    de: {
+      placeholder: 'Suchen',
+      engine: 'Suchmaschine',
+      searchWith: (engine: string) => `Mit ${engine} suchen`,
+      calcHint: 'Mit = am Anfang rechnen, z. B. = 19 * 1,19',
+      copied: 'Kopiert',
+    },
+    en: {
+      placeholder: 'Search',
+      engine: 'Search engine',
+      searchWith: (engine) => `Search with ${engine}`,
+      calcHint: 'Start with = to calculate, e.g. = 19 * 1.19',
+      copied: 'Copied',
+    },
+  }),
   settings: [
     {
       key: 'engine',
@@ -25,8 +42,7 @@ export default defineWidget({
     { key: 'newTab', type: 'toggle', label: { de: 'Ergebnisse in neuem Tab', en: 'Open results in a new tab' } },
   ],
 
-  mount(el, { config, setConfig, lang, locale }) {
-    const de = lang === 'de';
+  mount(el, { config, setConfig, t, locale }) {
     let engine = isEngine(config.engine) ? config.engine : 'google';
 
     const form = document.createElement('form');
@@ -52,7 +68,7 @@ export default defineWidget({
     const picker = document.createElement('label');
     picker.className = 'relative flex shrink-0 items-center';
     const select = document.createElement('select');
-    select.setAttribute('aria-label', de ? 'Suchmaschine' : 'Search engine');
+    select.setAttribute('aria-label', t.engine);
     select.className =
       'h-9 appearance-none rounded-full bg-cell pl-3 pr-8 text-[15px] font-medium text-label shadow-sm';
     for (const [id, { name }] of Object.entries(ENGINES)) {
@@ -61,8 +77,8 @@ export default defineWidget({
     picker.append(select, icon(ChevronsUpDown, 'pointer-events-none absolute right-2.5 size-4 text-label-2'));
 
     // The engine is already shown in the picker, so the placeholder stays short.
-    input.placeholder = de ? 'Suchen' : 'Search';
-    input.title = de ? 'Mit = am Anfang rechnen, z. B. = 19 * 1,19' : 'Start with = to calculate, e.g. = 19 * 1.19';
+    input.placeholder = t.placeholder;
+    input.title = t.calcHint;
 
     // Result of a calculation, read out by screen readers as it changes.
     const result = document.createElement('output');
@@ -84,10 +100,7 @@ export default defineWidget({
     }
     input.addEventListener('input', updateResult);
     function updateLabel() {
-      input.setAttribute(
-        'aria-label',
-        de ? `Mit ${ENGINES[engine].name} suchen` : `Search with ${ENGINES[engine].name}`,
-      );
+      input.setAttribute('aria-label', t.searchWith(ENGINES[engine].name));
     }
 
     select.addEventListener('change', () => {
@@ -104,7 +117,7 @@ export default defineWidget({
         // A calculation isn't searched; Enter copies the result.
         if (value === null) return;
         navigator.clipboard?.writeText(plain.format(value)).then(() => {
-          result.textContent = de ? 'Kopiert' : 'Copied';
+          result.textContent = t.copied;
           copiedTimer = window.setTimeout(updateResult, 1200);
         });
         return;

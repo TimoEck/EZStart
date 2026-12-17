@@ -30,6 +30,7 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ### Development
 
+- Widgets bring their own texts with `defineTexts` and get them as `ctx.t`; TypeScript and a test find missing translations
 - CI runs tests, type checks and the build on every pull request (#4), plus browser tests with Playwright (#18)
 - Dependabot opens weekly pull requests for updates (#20)
 - Code check and formatting with Biome (#21)
