@@ -1,21 +1,9 @@
-import type { Lang } from '../../i18n';
+export type PartOfDay = 'morning' | 'day' | 'evening' | 'night';
 
-type Part = 'morning' | 'day' | 'evening' | 'night';
-
-const GREETINGS: Record<Lang, Record<Part, string>> = {
-  de: { morning: 'Guten Morgen', day: 'Guten Tag', evening: 'Guten Abend', night: 'Gute Nacht' },
-  en: { morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night' },
-};
-
-/** Greeting by time of day (hour 0–23) in the given language. */
-export function greetingFor(hour: number, lang: Lang = 'de'): string {
-  const part: Part =
-    hour >= 5 && hour < 11
-      ? 'morning'
-      : hour >= 11 && hour < 18
-        ? 'day'
-        : hour >= 18 && hour < 22
-          ? 'evening'
-          : 'night';
-  return GREETINGS[lang][part];
+/** Part of the day for an hour (0–23), to pick the greeting. */
+export function partOfDay(hour: number): PartOfDay {
+  if (hour >= 5 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 18) return 'day';
+  if (hour >= 18 && hour < 22) return 'evening';
+  return 'night';
 }

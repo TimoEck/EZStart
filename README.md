@@ -20,6 +20,7 @@ A simple browser start page with widgets on a grid: 3×3 by default, or 4×3, 3�
 - Light and dark mode from the system setting, designed after Apple's Human Interface Guidelines with Tailwind CSS
 - The layout is stored in the browser (`localStorage`)
 - No tracking. Nothing is loaded from other servers, except the icons of the sites in your Quick Links
+- Security headers ([`public/_headers`](public/_headers)): a Content-Security-Policy lets only EZStart's own scripts run, no referrer is sent, and the page can't be embedded elsewhere
 
 Widgets so far:
 
@@ -57,7 +58,7 @@ npm run build
 
 The build goes to `dist/` and contains only static files.
 
-Browser tests (Playwright, files in `e2e/`) check the main flows in a real browser against the build: adding, dragging, resizing and removing widgets, the grid size, settings, keyboard shortcuts, the calculator, English, and a phone. Install the browser once, then run them:
+Browser tests (Playwright, files in `e2e/`) check the main flows in a real browser against the build: adding, dragging, resizing and removing widgets, the grid size, settings, keyboard shortcuts, the calculator, English, and a phone. [axe](https://github.com/dequelabs/axe-core) checks accessibility (WCAG 2.2 A and AA) in the main states, in light and dark mode and on a phone. Install the browser once, then run them:
 
 ```bash
 npx playwright install chromium
@@ -78,6 +79,7 @@ To release a version:
 
 1. On a branch from `dev`, move the entries under “Unreleased” in [CHANGELOG.md](CHANGELOG.md) under the new version and date, and raise `version` in `package.json` (while in development: `0.x.0` for new features, `0.x.y` for fixes). Merge it into `dev`.
 2. Open a pull request from `dev` into `main` titled with the version, e.g. “Release 0.2.0”, and merge it once the checks pass. Netlify publishes it.
+3. Create a GitHub release for the merge commit on `main`, with the tag `v0.2.0` and that version's changelog entries as notes; the links in the changelog point to these tags. Then merge `main` back into `dev` with a pull request, so both start from the same commit.
 
 ## Adding a widget
 

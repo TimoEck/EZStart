@@ -1,10 +1,21 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
-/** Tests run offline: requests to other servers (e.g. Quick Links icons) are blocked. */
+/**
+ * Every test page:
+ * - runs offline: requests to other servers (e.g. Quick Links icons) are blocked;
+ * - fails the test if the Content-Security-Policy from public/_headers blocked
+ *   anything, so a change that needs a wider policy is noticed here, not live.
+ */
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (route) => route.abort());
+    const blocked: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && message.text().includes('Content Security Policy'))
+        blocked.push(message.text());
+    });
     await use(page);
+    expect(blocked, 'blocked by the Content-Security-Policy').toEqual([]);
   },
 });
 export { expect };

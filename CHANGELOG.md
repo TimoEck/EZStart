@@ -6,6 +6,24 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Changed
+
+- While customizing, a widget's content moves in between the buttons and the sizes and shrinks to fit, so they no longer cover it; in cells too small for it, the widget's name stands in. Sizes are always offered as SM, MD, LG (#30)
+- Security headers: Content-Security-Policy, no referrer, no embedding, no access to camera, microphone or location (#28)
+- While customizing, the content of widgets is skipped by the keyboard and screen readers, since it can't be used then; the page has a main heading for screen readers (#27)
+
+### Development
+
+- Widgets bring their own texts with `defineTexts` and get them as `ctx.t`; TypeScript and a test find missing translations (#29)
+- The browser tests run with the security headers and fail on anything the policy blocks (#28)
+- Accessibility checks with axe in the browser tests (WCAG 2.2 A and AA, light and dark, phone) (#27)
+
+## [0.1.0] - 2026-12-17
+
+First version on [ezstart.netlify.app](https://ezstart.netlify.app) after the rebuild.
+
 ### Added
 
 - Start page with widgets on a grid: drag them from the panel onto a free cell or add them with +; sizes SM, MD and LG; widgets in a row move aside to make room (#1, #3)
@@ -31,4 +49,9 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 - CI runs tests, type checks and the build on every pull request (#4), plus browser tests with Playwright (#18)
 - Dependabot opens weekly pull requests for updates (#20)
 - Code check and formatting with Biome (#21)
-- Development happens on `dev`; `main` only changes through a release
+- Changelog (#22)
+- Development happens on `dev`; `main` only changes through a release (#24)
+
+[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.2.0...dev
+[0.2.0]: https://github.com/TimoEck/EZStart/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/TimoEck/EZStart/releases/tag/v0.1.0

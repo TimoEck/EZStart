@@ -4,7 +4,7 @@ import { t } from '../i18n/messages';
 import { endDrag, startDrag } from './drag';
 import { icon } from './icon';
 import { widgets } from './registry';
-import { SIZE_LABEL, type Size } from './types';
+import { SIZE_LABEL, type Size, sizesInOrder } from './types';
 
 /** The widget panel: one card per widget, to drag onto the grid or add with +. */
 export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size) => void) {
@@ -50,7 +50,7 @@ export function createPanel(list: HTMLElement, onAdd: (type: string, size: Size)
     sizes.className = 'col-start-2 col-end-4 inline-flex w-max rounded-[9px] bg-fill p-0.5';
     sizes.setAttribute('role', 'radiogroup');
     sizes.setAttribute('aria-label', t().sizeOf(tr(widget.name)));
-    for (const option of widget.sizes) {
+    for (const option of sizesInOrder(widget.sizes)) {
       const segment = document.createElement('button');
       segment.type = 'button';
       segment.className =

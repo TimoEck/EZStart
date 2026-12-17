@@ -20,6 +20,7 @@ The folder name is up to you; the widget's name is the usual choice.
 ```ts
 import { NotebookPen } from 'lucide';
 import { defineWidget } from '../../core/types';
+import { defineTexts } from '../../i18n';
 
 export default defineWidget({
   id: 'note',                     // unique and fixed: it is stored in the saved layout
@@ -28,16 +29,21 @@ export default defineWidget({
   icon: NotebookPen,              // icon in the panel (Lucide)
   sizes: ['sm', 'md'],            // allowed sizes, the first one is preselected
   defaults: { text: '', mono: false }, // default settings
+  texts: defineTexts({            // optional: texts the widget draws itself
+    de: { placeholder: 'Notiz …', count: (n: number) => `${n} Zeichen` },
+    en: { placeholder: 'Note …', count: (n) => `${n} characters` },
+  }),
   settings: [                     // optional: settings behind ⚙︎
     { key: 'mono', type: 'toggle', label: { en: 'Monospaced', de: 'Schreibmaschinenschrift' } },
   ],
 
-  mount(el, { config, setConfig, lang }) {
+  mount(el, { config, setConfig, t }) {
     const area = document.createElement('textarea');
     area.className = 'size-full resize-none bg-transparent p-4 text-label placeholder:text-label-2';
     if (config.mono) area.classList.add('font-mono');
     area.value = config.text;
-    area.placeholder = lang === 'de' ? 'Notiz …' : 'Note …';
+    area.placeholder = t.placeholder;
+    area.title = t.count(config.text.length);
     area.addEventListener('input', () => setConfig({ text: area.value }));
     el.append(area);
   },
@@ -51,6 +57,7 @@ export default defineWidget({
 | `icon` | Panel icon from [Lucide](https://lucide.dev/icons): find it on the site and import its PascalCase name from `'lucide'` (`notebook-pen` → `NotebookPen`). |
 | `sizes` | The sizes the widget supports: `'sm'` (1 cell), `'md'` (2 side by side), `'lg'` (the whole row). |
 | `defaults` | Default settings. The widget receives them as `config`, merged with what was saved. |
+| `texts` | Optional. Texts the widget draws itself, in every language (see “Languages”). |
 | `settings` | Optional. Settings reachable via ⚙︎ while customizing (see below). |
 | `mount` | Draws the widget. |
 
@@ -61,7 +68,8 @@ export default defineWidget({
 - `el`: an empty element that fills the widget's whole area. The widget draws only in here.
 - `ctx.size`: the current size (`'sm'`, `'md'` or `'lg'`), e.g. to show less at SM.
 - `ctx.config`: the settings.
-- `ctx.lang`: the UI language (`'en'` or `'de'`) for the widget's own texts.
+- `ctx.t`: the widget's own `texts` in the current language, e.g. `t.placeholder` or `t.count(3)`.
+- `ctx.lang`: the UI language (`'en'` or `'de'`), if the widget needs it for something other than texts.
 - `ctx.locale`: the locale for dates and times, e.g. `now.toLocaleDateString(ctx.locale)`.
 - `ctx.setConfig(patch)`: changes settings and saves them immediately. The widget is **not** redrawn; it updates its display itself.
 
@@ -104,7 +112,9 @@ Changes to the layout format itself (not a widget's settings) go into `src/core/
 
 EZStart comes in English and German. Every widget brings its own texts: everything shown in the panel or in the settings is an object with one text per language, e.g. `{ en: 'Clock', de: 'Uhr' }`. TypeScript reports a missing language, and a test checks that no text is empty.
 
-Texts the widget draws itself are chosen with `ctx.lang`. For dates and times it uses `ctx.locale` instead of a fixed locale like `'en-US'`.
+Texts the widget draws itself go into `texts`, made with `defineTexts`: one table per language with the same keys. A text with values in it is a function, e.g. `count: (n: number) => \`${n} characters\``. `mount` gets the table for the current language as `ctx.t`, so the widget code has no `lang === 'de' ? … : …`. TypeScript reports a missing or extra text in any language, and a test checks that every table has the same keys and no empty text.
+
+For dates and times the widget uses `ctx.locale` instead of a fixed locale like `'en-US'`.
 
 A new language is added in `src/i18n/index.ts` (`LANGS`, `LANG_NAMES`); the core texts are in `src/i18n/messages.ts`.
 
@@ -138,6 +148,8 @@ import { icon } from '../../core/icon';
 el.append(icon(Sun, 'size-6 text-label-2'));
 ```
 
+While customizing, the core moves the content in between the buttons at the top and the sizes at the bottom, so it has less height than usual. Sizes in container units (`cqh`, `cqw`) follow automatically; if the room gets too small, the core shows the widget's name instead.
+
 ## 5. Try it
 
 ```bash
@@ -151,3 +163,7 @@ npm run build
 ```
 
 If the build passes without errors, the widget matches the contract.
+
+The browser tests (`npm run test:e2e`, see the README) also check accessibility with axe. Once a widget is in the default layout or a test adds it, axe checks its contrast, names and structure in light and dark mode. Use the color tokens from `src/style.css` (`text-label`, `text-label-2`, …), which meet the contrast requirements, and give icon-only buttons an `aria-label`.
+
+EZStart is served with a Content-Security-Policy (`public/_headers`): scripts, styles and data only from the site itself; images also from any `https:` address. A widget that fetches data from an API needs that address added to `connect-src` there. The browser tests use the same headers and fail if the policy blocks something.

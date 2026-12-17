@@ -5,6 +5,29 @@ export type Lang = (typeof LANGS)[number];
 /** A text in every language, e.g. `{ en: 'Clock', de: 'Uhr' }`. */
 export type Localized = Record<Lang, string>;
 
+/** A table of texts: plain strings, or functions for texts with values in them. */
+export type Texts = Record<string, string | ((...args: never[]) => string)>;
+
+/** The same table of texts in every language. */
+export type Translations<T extends Texts> = Record<Lang, T>;
+
+/**
+ * A widget's own texts, one table per language. The German table sets the keys;
+ * TypeScript reports a missing or extra text in any other language.
+ *
+ * ```ts
+ * const texts = defineTexts({
+ *   de: { placeholder: 'Suchen', copied: (n: number) => `${n} kopiert` },
+ *   en: { placeholder: 'Search', copied: (n) => `${n} copied` },
+ * });
+ * ```
+ */
+export function defineTexts<T extends Texts>(
+  texts: { de: T } & { [L in Exclude<Lang, 'de'>]: NoInfer<T> },
+): Translations<T> {
+  return texts;
+}
+
 /** Each language's name in itself, for the picker in the panel. */
 export const LANG_NAMES: Record<Lang, string> = { de: 'Deutsch', en: 'English' };
 

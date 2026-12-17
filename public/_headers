@@ -1,0 +1,13 @@
+# Security headers, served by Netlify (and other hosts that read _headers).
+# The browser tests run with the same headers (vite.config.ts reads this file),
+# so a widget that needs more (e.g. an API for weather) fails there first.
+#
+# Content-Security-Policy: scripts, styles, data and workers only from this site.
+#   img-src allows https: for the icons of the sites in Quick Links.
+#   A widget that fetches from an API needs that address added to connect-src.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin

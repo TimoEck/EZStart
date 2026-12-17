@@ -5,7 +5,7 @@ import { currentDrag, type Drag, endDrag, startDrag } from './drag';
 import { icon } from './icon';
 import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, resizeWidget } from './layout';
 import { widgets } from './registry';
-import { SIZE_LABEL, SIZE_WIDTH, type Size } from './types';
+import { SIZE_LABEL, SIZE_WIDTH, type Size, sizesInOrder } from './types';
 
 export interface GridHandlers {
   onDrop(drag: Drag, col: number, row: number): void;
@@ -174,12 +174,31 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       });
 
       // While customizing, the content steps back and ignores clicks,
-      // so moving, resizing and removing come first.
+      // so moving, resizing and removing come first. It also moves in between
+      // the buttons at the top and the sizes at the bottom, so they don't cover it;
+      // as the size container it makes the content scale to the room left.
       const content = document.createElement('div');
-      content.className = 'size-full motion-safe:transition-opacity editing:pointer-events-none editing:opacity-40';
+      content.className =
+        'size-full overflow-hidden [container-type:size] motion-safe:transition-[opacity,padding] ' +
+        'editing:pointer-events-none editing:opacity-40 editing:py-11';
+      // Inert as well, so keyboard and screen readers skip what can't be used while customizing.
+      content.dataset.content = '';
+      content.inert = isEditing();
+      // The widget sets its own classes on `body`, so the core's go on a frame around it.
+      const frame = document.createElement('div');
+      frame.className = 'size-full editing:cramped:hidden';
       const body = document.createElement('div');
       body.className = 'size-full';
-      content.append(body);
+      frame.append(body);
+      // If the room is too small for the content, the widget's name stands in for it;
+      // if there is no room even for that, the middle stays empty rather than overlap.
+      const standIn = document.createElement('p');
+      standIn.className =
+        'hidden size-full place-items-center truncate px-2 text-center text-[15px] font-medium ' +
+        'editing:cramped:grid editing:tiny:hidden';
+      standIn.textContent = name;
+      standIn.setAttribute('aria-hidden', 'true');
+      content.append(frame, standIn);
 
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -207,7 +226,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         sizes.className = SIZES_CLASS;
         sizes.setAttribute('role', 'radiogroup');
         sizes.setAttribute('aria-label', t().sizeOf(name));
-        for (const option of widget.sizes) {
+        for (const option of sizesInOrder(widget.sizes)) {
           const segment = document.createElement('button');
           segment.type = 'button';
           segment.className = SEGMENT_CLASS;
@@ -230,6 +249,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       try {
         const cleanup = widget.mount(body, {
           size: placement.size,
+          t: widget.texts?.[lang()] ?? {},
           lang: lang(),
           locale: locale(),
           config: { ...widget.defaults, ...placement.config },
@@ -277,6 +297,9 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     root.querySelectorAll<HTMLElement>('article').forEach((el) => {
       el.draggable = editing;
       el.tabIndex = editing ? 0 : -1;
+    });
+    root.querySelectorAll<HTMLElement>('[data-content]').forEach((el) => {
+      el.inert = editing;
     });
   }
 
