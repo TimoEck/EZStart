@@ -6,6 +6,16 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+### Added
+
+- Search: more engines to pick from: Ecosia, Brave Search, Startpage, Qwant, Wikipedia (in the page's language) and YouTube, each with its logo (#50)
+
+### Changed
+
+- Search: the engine picker shows only the engine's logo, leaving more room for the query; its menu lists logo and name. The logos are part of EZStart (from Simple Icons, CC0), nothing is loaded from the engines; Bing, which has no free logo, shows a “B” in its color (#49)
+
 ## [0.4.0] - 2026-12-18
 
 ### Added
@@ -83,7 +93,8 @@ First version on [ezstart.netlify.app](https://ezstart.netlify.app) after the re
 - Changelog (#22)
 - Development happens on `dev`; `main` only changes through a release (#24)
 
-[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.4.0...dev
+[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.5.0...dev
+[0.5.0]: https://github.com/TimoEck/EZStart/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/TimoEck/EZStart/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TimoEck/EZStart/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TimoEck/EZStart/compare/v0.1.0...v0.2.0
