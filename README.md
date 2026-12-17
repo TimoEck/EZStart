@@ -30,6 +30,8 @@ Widgets so far:
 
 ## Development
 
+EZStart is in development (version 0.x). What changed is in [CHANGELOG.md](CHANGELOG.md).
+
 Requires Node.js 20.19 or later.
 
 ```bash

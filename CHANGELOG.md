@@ -1,0 +1,33 @@
+# Changelog
+
+What changed in EZStart, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version numbers follow [Semantic Versioning](https://semver.org/).
+
+EZStart is in development: versions stay below 1.0 until it is ready for a first stable release. Until then, changes collect under “Unreleased”; when a version is released, they move under its number and date, and `version` in `package.json` goes up.
+
+## [Unreleased]
+
+### Added
+
+- Start page with widgets on a grid: drag them from the panel onto a free cell or add them with +; sizes SM, MD and LG; widgets in a row move aside to make room (#1, #3)
+- Widgets: Clock, Greeting, Search (Google, DuckDuckGo, Bing) and Quick Links with the sites' icons (#1, #2, #12)
+- Customizing: move, resize and remove widgets, also by keyboard; removing can be undone (#3)
+- Export and import the layout as a file (#3)
+- Settings per widget, reached with ⚙︎ while customizing; lists with add, remove and reorder (#5, #12, #14)
+- Installable app (PWA) that works offline (#6)
+- Keyboard shortcuts: / search, E customize, ? list of shortcuts (#7)
+- English and German, following the browser or picked by hand (#8)
+- Calculate in the search field: start with `=`, Enter copies the result (#15)
+- Grid size: 3×3, 4×3, 3×4 or 4×4; shrinking can be undone (#16)
+- Saved layouts from older versions are brought up to date, and widget settings are checked when loading (#19)
+
+### Changed
+
+- Quick Links: the address comes first and the name is optional; entries without a usable address are explained; tiles without a name show only the icon (#13)
+- The grid uses the full width of the window (#17)
+- README, widget guide and code comments in English (#9, #10, #11)
+
+### Development
+
+- CI runs tests, type checks and the build on every pull request (#4), plus browser tests with Playwright (#18)
+- Dependabot opens weekly pull requests for updates (#20)
+- Code check and formatting with Biome (#21)
