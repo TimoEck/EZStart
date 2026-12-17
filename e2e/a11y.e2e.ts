@@ -40,6 +40,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await settle(page);
         await expectNoViolations(page);
       });
+
+      test('tour', async ({ page }) => {
+        await page.goto('/');
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('dialog', { name: 'Widgets hinzufügen' })).toBeVisible();
+        await settle(page);
+        await expectNoViolations(page);
+      });
     });
 
     test('customizing, with the panel', async ({ page }) => {

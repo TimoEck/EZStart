@@ -13,6 +13,8 @@ test.describe('first visit', () => {
       'Produktiv',
       'Leer beginnen',
     ]);
+    await expect(welcome.getByRole('switch', { name: 'Kurzer Rundgang danach' })).toBeChecked();
+    await welcome.getByRole('switch', { name: 'Kurzer Rundgang danach' }).uncheck();
     // Behind it, the classic layout.
     await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, LG, Zeile 1, Spalte 1');
     await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, LG, Zeile 2, Spalte 1');
@@ -28,10 +30,9 @@ test.describe('first visit', () => {
 
   test('picking a template lays it out and keeps it', async ({ page }) => {
     await page.goto('/');
-    await page
-      .getByRole('dialog', { name: 'Willkommen bei EZStart' })
-      .getByRole('button', { name: 'Produktiv' })
-      .click();
+    const welcome = page.getByRole('dialog', { name: 'Willkommen bei EZStart' });
+    await welcome.getByRole('switch', { name: 'Kurzer Rundgang danach' }).uncheck();
+    await welcome.getByRole('button', { name: 'Produktiv' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, SM, Zeile 1, Spalte 1');
     await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, MD, Zeile 1, Spalte 2');
@@ -41,6 +42,61 @@ test.describe('first visit', () => {
     await page.reload();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(widget(page, 'Aufgaben')).toBeVisible();
+  });
+});
+
+test.describe('tour', () => {
+  test.use({ firstVisit: true });
+
+  test('follows the welcome, walks through customizing, and Escape ends it', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('dialog', { name: 'Willkommen bei EZStart' }).getByRole('button', { name: 'Minimal' }).click();
+
+    const tour = page.getByRole('dialog', { name: 'Anpassen' });
+    await expect(tour).toContainText('1 von 5');
+    await expect(tour.getByRole('button', { name: 'Weiter' })).toBeFocused();
+    await expect(tour.getByRole('button', { name: 'Zurück' })).toBeHidden();
+
+    // The second step switches customizing on, to show the widget list.
+    await tour.getByRole('button', { name: 'Weiter' }).click();
+    const add = page.getByRole('dialog', { name: 'Widgets hinzufügen' });
+    await expect(add).toContainText('2 von 5');
+    await expect(page.locator('body')).toHaveClass(/is-editing/);
+    await add.getByRole('button', { name: 'Zurück' }).click();
+    await expect(page.getByRole('dialog', { name: 'Anpassen' })).toBeVisible();
+    await expect(page.locator('body')).not.toHaveClass(/is-editing/);
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('body')).not.toHaveClass(/is-editing/);
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await expect(widget(page, 'Begrüßung')).toHaveCount(0);
+  });
+
+  test('starts again from the panel, ends with “Fertig” and keeps customizing on', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('dialog', { name: 'Willkommen bei EZStart' }).getByRole('switch').uncheck();
+    await page.keyboard.press('Escape');
+    await customize(page);
+    await panel(page).getByRole('button', { name: 'Rundgang' }).click();
+
+    const titles = [
+      'Anpassen',
+      'Widgets hinzufügen',
+      'Verschieben und einstellen',
+      'Vorlagen und mehr',
+      'Tastaturkürzel',
+    ];
+    for (const [i, name] of titles.entries()) {
+      const step = page.getByRole('dialog', { name });
+      await expect(step).toContainText(`${i + 1} von 5`);
+      const last = i === titles.length - 1;
+      await expect(step.getByRole('button', { name: 'Überspringen' })).toBeVisible({ visible: !last });
+      await step.getByRole('button', { name: last ? 'Fertig' : 'Weiter' }).click();
+    }
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('body')).toHaveClass(/is-editing/);
+    await expect(panel(page).getByRole('button', { name: 'Rundgang' })).toBeFocused();
   });
 });
 

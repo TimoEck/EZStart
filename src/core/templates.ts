@@ -1,7 +1,8 @@
 import { t } from '../i18n/messages';
 import { icon } from './icon';
 import { cellsOf, type Layout, newUid } from './layout';
-import { openSheet } from './sheet';
+import { KNOB_CLASS, SWITCH_CLASS } from './settings';
+import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
 import type { Widgets } from './storage';
 import type { Size } from './types';
 
@@ -86,7 +87,8 @@ interface PickerOptions {
   welcome: boolean;
   widgets: Widgets;
   onPick(template: Template): void;
-  onClose?(): void;
+  /** `tour`: on the welcome, whether “Short tour afterwards” is on. */
+  onClose?(tour: boolean): void;
 }
 
 /** A sheet with the templates side by side, each with a picture of its grid. */
@@ -118,5 +120,26 @@ export function openTemplates({ welcome, widgets, onPick, onClose }: PickerOptio
     list.append(item);
   }
 
-  dialog = openSheet(welcome ? t().welcomeTitle : t().templates, [hint, list], onClose);
+  const content: HTMLElement[] = [hint, list];
+  let tour: HTMLInputElement | undefined;
+  if (welcome) {
+    const row = document.createElement('label');
+    row.className = `${GROUP_CLASS} ${ROW_CLASS} mt-4 text-[17px]`;
+    const label = document.createElement('span');
+    label.textContent = t().tourAfterWelcome;
+    tour = document.createElement('input');
+    tour.type = 'checkbox';
+    tour.setAttribute('role', 'switch');
+    tour.className = SWITCH_CLASS;
+    tour.checked = true;
+    const knob = document.createElement('span');
+    knob.className = KNOB_CLASS;
+    const control = document.createElement('span');
+    control.className = 'relative shrink-0';
+    control.append(tour, knob);
+    row.append(label, control);
+    content.push(row);
+  }
+
+  dialog = openSheet(welcome ? t().welcomeTitle : t().templates, content, () => onClose?.(tour?.checked ?? false));
 }

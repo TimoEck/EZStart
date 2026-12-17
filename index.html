@@ -63,9 +63,14 @@
             <span data-i18n="import"></span>
           </button>
         </div>
-        <button id="layout-templates" type="button" class="flex h-11 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
-          <span data-i18n="templates"></span>
-        </button>
+        <div class="flex gap-2">
+          <button id="layout-templates" type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
+            <span data-i18n="templates"></span>
+          </button>
+          <button id="tour-start" type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-cell text-[15px] font-medium hover:ring-1 hover:ring-separator">
+            <span data-i18n="tour"></span>
+          </button>
+        </div>
         <input id="layout-file" type="file" accept=".json,application/json" class="hidden" />
         <label class="mt-2 flex h-11 items-center justify-between gap-3 rounded-control bg-cell px-3 text-[15px]">
           <span data-i18n="gridLabel"></span>

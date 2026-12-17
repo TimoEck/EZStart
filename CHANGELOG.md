@@ -8,6 +8,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ### Added
 
+- A short tour after the welcome: bubbles at the real controls explain customizing, adding, moving and adjusting widgets, templates and the keyboard shortcuts (on a phone, tapping instead). It can be skipped and switched off on the welcome, and “Tour” in the customize panel starts it again
+
+### Added
+
 - Templates: on the first visit, a welcome offers Classic, Minimal, Productive or starting empty, each shown as a small picture of its grid; closing it keeps Classic. Later, “Templates” in the customize panel loads one in place of the current layout, undoably
 
 ### Changed
