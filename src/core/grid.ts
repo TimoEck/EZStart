@@ -1,7 +1,7 @@
 import { Ellipsis, Settings, X } from 'lucide';
 import { lang, locale, text } from '../i18n';
 import { t } from '../i18n/messages';
-import { currentDrag, type Drag, endDrag, setDropTarget, startDrag, touchDrag } from './drag';
+import { type Drag, pointerDrag, setDropTarget } from './drag';
 import { icon } from './icon';
 import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, moveWidget, resizeWidget } from './layout';
 import { widgets } from './registry';
@@ -19,7 +19,7 @@ export interface GridHandlers {
 
 const CELL_CLASS =
   'rounded-widget border-2 border-dashed border-transparent motion-safe:transition-colors editing:border-separator ' +
-  'data-[drop=ok]:border-solid data-[drop=ok]:border-accent data-[drop=ok]:bg-accent/10';
+  'data-[drop=ok]:border-solid data-[drop=ok]:border-drop data-[drop=ok]:bg-drop/10';
 
 const WIDGET_CLASS =
   'relative z-10 min-w-0 overflow-hidden rounded-widget bg-cell [container-type:size] ' +
@@ -84,25 +84,6 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   }
   setSize(gridSize());
 
-  // Mouse drags (the browser's drag and drop): over a cell or a gap between cells.
-  root.addEventListener('dragover', (e) => {
-    const drag = currentDrag();
-    if (!drag || !over(drag, e.clientX, e.clientY)) return;
-    e.preventDefault(); // allows the drop
-    if (e.dataTransfer) e.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
-  });
-  root.addEventListener('drop', (e) => {
-    e.preventDefault();
-    const drag = currentDrag();
-    if (drag) drop(drag, e.clientX, e.clientY);
-  });
-
-  root.addEventListener('dragleave', (e) => {
-    if (!root.contains(e.relatedTarget as Node | null)) clearHighlight();
-  });
-  // A cancelled drag (from the panel or the grid) leaves no highlight behind either.
-  document.addEventListener('dragend', clearHighlight);
-
   /**
    * Where a widget lands with the pointer at x, y: the cell under the pointer (in a
    * gap, the nearest one), shifted left by where the widget was grabbed and kept
@@ -150,7 +131,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     dropped = undefined;
   }
 
-  // Touch drags (see touchDrag) land here too.
+  // Drags (see pointerDrag) land here.
   setDropTarget({ over, drop, clear: clearHighlight });
 
   function clearHighlight() {
@@ -189,13 +170,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         'aria-label',
         t().widgetLabel(name, SIZE_LABEL[placement.size], placement.row + 1, placement.col + 1),
       );
-      article.draggable = isEditing();
       article.tabIndex = isEditing() ? 0 : -1;
-      article.addEventListener('dragstart', (e) =>
-        startDrag(e, { kind: 'move', uid: placement.uid, size: placement.size }),
-      );
-      article.addEventListener('dragend', endDrag);
-      touchDrag(article, () => (isEditing() ? { kind: 'move', uid: placement.uid, size: placement.size } : null));
+      pointerDrag(article, () => (isEditing() ? { kind: 'move', uid: placement.uid, size: placement.size } : null));
       // On phones, tapping a widget while customizing opens its options.
       article.addEventListener('click', (e) => {
         if (!isEditing() || !matchMedia(PHONE).matches) return;
@@ -363,7 +339,6 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
 
   function setEditing(editing: boolean) {
     root.querySelectorAll<HTMLElement>('article').forEach((el) => {
-      el.draggable = editing;
       el.tabIndex = editing ? 0 : -1;
     });
     root.querySelectorAll<HTMLElement>('[data-content]').forEach((el) => {

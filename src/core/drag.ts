@@ -14,7 +14,7 @@ function grabbed(el: Element, clientX: number, size: Size): number {
   return Math.min(width - 1, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * width)));
 }
 
-/** Where a touch drag can land: the grid. Positions are the pointer's, in the window. */
+/** Where a drag can land: the grid. Positions are the pointer's, in the window. */
 export interface DropTarget {
   /** Highlights the spot; returns whether the drag fits there. */
   over(drag: Drag, x: number, y: number): boolean;
@@ -22,48 +22,29 @@ export interface DropTarget {
   clear(): void;
 }
 
-// While dragging over a cell, the browser doesn't reveal what is being dragged,
-// so we keep track of it here.
-let current: Drag | null = null;
 let target: DropTarget | null = null;
 
 export function setDropTarget(next: DropTarget): void {
   target = next;
 }
 
-export function startDrag(event: DragEvent, drag: Drag): void {
-  current = { ...drag, grab: grabbed(event.currentTarget as Element, event.clientX, drag.size) };
-  event.dataTransfer?.setData('text/plain', drag.kind === 'new' ? drag.type : drag.uid);
-  if (event.dataTransfer) event.dataTransfer.effectAllowed = drag.kind === 'new' ? 'copy' : 'move';
-  // Make widgets transparent to pointer events only after the drag started, or the browser cancels it.
-  setTimeout(() => document.body.classList.add('is-dragging'));
-}
-
-export function currentDrag(): Drag | null {
-  return current;
-}
-
-export function endDrag(): void {
-  current = null;
-  document.body.classList.remove('is-dragging');
-}
-
-/** How far a finger moves before a press counts as a drag, in pixels. */
+/** How far the pointer moves before a press counts as a drag, in pixels. */
 const SLOP = 8;
 
 /**
- * Dragging with a finger or pen. Phones don't run the browser's drag and drop
- * reliably (on iOS it doesn't reach the grid), so touch drags follow the pointer:
- * a copy of the element moves with the finger, and the cell under it is the target.
+ * Dragging with mouse, finger or pen, the same way everywhere: a copy of the
+ * element follows the pointer, and the cells it would take are highlighted.
+ * (The browser's own drag and drop doesn't reach the grid on iOS, and on
+ * desktops its drag image covers the highlight.)
  *
- * With `hold` (ms) the drag starts only after a long press, for elements in a
- * scrolling list, so a swipe still scrolls. Without it, moving starts the drag;
- * the element then needs `touch-action: none`.
+ * With `hold` (ms), a finger drag starts only after a long press, for elements
+ * in a scrolling list, so a swipe still scrolls. Otherwise moving starts the
+ * drag; for fingers the element then needs `touch-action: none`.
  */
-export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 0 } = {}): void {
+export function pointerDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 0 } = {}): void {
   let dragging = false;
-  // Keeps the page from scrolling while dragging. Registered up front: browsers decide
-  // at the touch's start whether a script may stop the scroll.
+  // Keeps the page from scrolling while dragging with a finger. Registered up front:
+  // browsers decide at the touch's start whether a script may stop the scroll.
   el.addEventListener(
     'touchmove',
     (e) => {
@@ -73,19 +54,23 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
   );
 
   el.addEventListener('pointerdown', (down) => {
-    if (down.pointerType === 'mouse' || !down.isPrimary) return;
+    if (!down.isPrimary || down.button !== 0) return;
     if ((down.target as Element).closest('button, a, input, select, textarea')) return;
     const found = getDrag();
     if (!found) return;
     const drag: Drag = { ...found, grab: grabbed(el, down.clientX, found.size) };
+    const mouse = down.pointerType === 'mouse';
+    // No text selection or dragging of images inside; focus as a click would.
+    if (mouse) {
+      down.preventDefault();
+      if (el.tabIndex >= 0) el.focus({ preventScroll: true });
+    }
 
-    // The browser's own drag would take over a long press on iOS.
-    const draggable = el.draggable;
-    el.draggable = false;
     let ghost: HTMLElement | null = null;
     let offset = { x: 0, y: 0 };
     let spot: [number, number] | null = null;
-    const timer = hold ? setTimeout(begin, hold) : 0;
+    const wait = hold && !mouse;
+    const timer = wait ? setTimeout(begin, hold) : 0;
 
     function begin() {
       const rect = el.getBoundingClientRect();
@@ -95,22 +80,11 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
       ghost.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
       ghost.inert = true;
       ghost.setAttribute('aria-hidden', 'true');
-      Object.assign(ghost.style, {
-        position: 'fixed',
-        left: '0',
-        top: '0',
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-        margin: '0',
-        zIndex: '50',
-        opacity: '0.9',
-        pointerEvents: 'none',
-        boxShadow: '0 12px 32px rgb(0 0 0 / 0.25)',
-      });
+      ghost.classList.add('drag-ghost');
+      Object.assign(ghost.style, { width: `${rect.width}px`, height: `${rect.height}px` });
       place(down.clientX, down.clientY);
       document.body.append(ghost);
       dragging = true;
-      current = drag;
       document.body.classList.add('is-dragging');
     }
 
@@ -123,7 +97,7 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
       if (!ghost) {
         if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < SLOP) return;
         // Moved before the long press: that's a scroll, not a drag.
-        if (hold) return finish();
+        if (wait) return finish();
         begin();
       }
       place(e.clientX, e.clientY);
@@ -142,7 +116,7 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
       const dragged = !!ghost;
       finish();
       if (dropAt) target?.drop(drag, dropAt[0], dropAt[1]);
-      // A drag isn't also a tap.
+      // A drag isn't also a click.
       if (dragged) {
         const swallow = (click: Event) => click.stopPropagation();
         window.addEventListener('click', swallow, { capture: true, once: true });
@@ -150,23 +124,32 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
       }
     }
 
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || !ghost) return;
+      e.preventDefault();
+      e.stopPropagation();
+      finish();
+    }
+
     function finish() {
       clearTimeout(timer);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
-      el.draggable = draggable;
+      window.removeEventListener('keydown', onKey, true);
       dragging = false;
       if (ghost) {
         ghost.remove();
         ghost = null;
         target?.clear();
-        endDrag();
+        document.body.classList.remove('is-dragging');
       }
     }
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
+    // Escape cancels a drag (and doesn't also end customizing).
+    window.addEventListener('keydown', onKey, true);
   });
 }
