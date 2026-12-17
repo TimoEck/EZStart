@@ -6,17 +6,17 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
-### Added
-
-- A short tour after the welcome: bubbles at the real controls explain customizing, adding, moving and adjusting widgets, templates and the keyboard shortcuts (on a phone, tapping instead). It can be skipped and switched off on the welcome, and “Tour” in the customize panel starts it again
+## [0.4.0] - 2026-12-18
 
 ### Added
 
-- Templates: on the first visit, a welcome offers Classic, Minimal, Productive or starting empty, each shown as a small picture of its grid; closing it keeps Classic. Later, “Templates” in the customize panel loads one in place of the current layout, undoably
+- Templates: on the first visit, a welcome offers Classic, Minimal, Productive or starting empty, each shown as a small picture of its grid; closing it keeps Classic. Later, “Templates” in the customize panel loads one in place of the current layout, undoably (#44)
+- A short tour after the welcome: bubbles at the real controls explain customizing, adding, moving and adjusting widgets, templates and the keyboard shortcuts (on a phone, tapping instead). It can be skipped and switched off on the welcome, and “Tour” in the customize panel starts it again (#45)
 
 ### Changed
 
-- Quick Links without links, in a narrow widget (SM on a phone), show only a round + button instead of text and a button that were cut off
+- Quick Links without links, in a narrow widget (SM on a phone), show only a round + button instead of text and a button that were cut off (#44)
+- The dimming behind sheets has its own color token, `--color-scrim`, instead of a fixed black (#45)
 
 ## [0.3.0] - 2026-12-17
 
@@ -83,7 +83,8 @@ First version on [ezstart.netlify.app](https://ezstart.netlify.app) after the re
 - Changelog (#22)
 - Development happens on `dev`; `main` only changes through a release (#24)
 
-[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.3.0...dev
+[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.4.0...dev
+[0.4.0]: https://github.com/TimoEck/EZStart/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TimoEck/EZStart/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TimoEck/EZStart/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TimoEck/EZStart/releases/tag/v0.1.0
