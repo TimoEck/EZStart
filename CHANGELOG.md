@@ -6,6 +6,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+### Added
+
+- Search: more engines to pick from: Ecosia, Brave Search, Startpage, Qwant, Wikipedia (in the page's language) and YouTube, each with its logo
+
 ### Changed
 
 - Search: the engine picker shows only the engine's logo, leaving more room for the query; its menu lists logo and name. The logos are part of EZStart (from Simple Icons, CC0), nothing is loaded from the engines; Bing, which has no free logo, shows a “B” in its color
