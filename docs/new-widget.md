@@ -148,6 +148,8 @@ import { icon } from '../../core/icon';
 el.append(icon(Sun, 'size-6 text-label-2'));
 ```
 
+While customizing, the core moves the content in between the buttons at the top and the sizes at the bottom, so it has less height than usual. Sizes in container units (`cqh`, `cqw`) follow automatically; if the room gets too small, the core shows the widget's name instead.
+
 ## 5. Try it
 
 ```bash
