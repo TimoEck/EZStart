@@ -1,4 +1,4 @@
-import { ChevronsUpDown, Minus, Plus } from 'lucide';
+import { ChevronsUpDown, Menu, Minus, Plus } from 'lucide';
 import { icon } from './icon';
 import { text as tr } from '../i18n';
 import { t } from '../i18n/messages';
@@ -105,7 +105,8 @@ function listInput(field: ListField, value: string, primary: boolean): HTMLInput
 
 /**
  * A list setting as in iOS: a titled group with one row per entry, a red minus
- * to remove it and a last row to add one. Changes are saved as you type.
+ * to remove it, a grip to reorder it and a last row to add one. Changes are saved
+ * as you type. Reorder by dragging the grip, or focus it and use the arrow keys.
  */
 function listSection(setting: ListSetting, initial: unknown, save: (value: unknown) => void): HTMLElement[] {
   const items: ListItem[] = (normalizeList(setting, initial) ?? []).map((item) => ({ ...item }));
@@ -114,6 +115,11 @@ function listSection(setting: ListSetting, initial: unknown, save: (value: unkno
   const title = document.createElement('h3');
   title.className = SECTION_TITLE_CLASS;
   title.textContent = tr(setting.label);
+  // Announces where an entry moved to; inside the sheet, since the page behind it is inert.
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  status.className = 'sr-only';
+  title.append(status);
 
   const group = document.createElement('ul');
   group.className = GROUP_CLASS;
@@ -128,6 +134,59 @@ function listSection(setting: ListSetting, initial: unknown, save: (value: unkno
     render();
     group.children[items.length - 1]?.querySelector('input')?.focus();
   });
+
+  /** Moves an entry by keyboard and keeps focus on its grip. */
+  function move(from: number, to: number) {
+    if (to < 0 || to >= items.length) return;
+    const [item] = items.splice(from, 1);
+    items.splice(to, 0, item);
+    render();
+    save(items);
+    group.children[to]?.querySelector<HTMLElement>('[data-grip]')?.focus();
+    status.textContent = t().movedTo(to + 1, items.length);
+  }
+
+  /** Drag by the grip: the row swaps with its neighbor once the pointer passes the neighbor's middle. */
+  function startDrag(e: PointerEvent, row: HTMLElement, item: ListItem) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const grip = e.currentTarget as HTMLElement;
+    grip.setPointerCapture(e.pointerId);
+    const lifted = ['relative', 'z-10', 'rounded-control', 'shadow-lg', 'bg-cell'];
+    row.classList.add(...lifted);
+    let moved = false;
+
+    const onMove = (ev: PointerEvent) => {
+      const index = items.indexOf(item);
+      const prev = group.children[index - 1] as HTMLElement | undefined;
+      const next = index + 1 < items.length ? (group.children[index + 1] as HTMLElement) : undefined;
+      const middle = (el: HTMLElement) => el.getBoundingClientRect().top + el.offsetHeight / 2;
+      if (prev && ev.clientY < middle(prev)) {
+        group.insertBefore(row, prev);
+        items.splice(index - 1, 0, ...items.splice(index, 1));
+        moved = true;
+      } else if (next && ev.clientY > middle(next)) {
+        group.insertBefore(next, row);
+        items.splice(index + 1, 0, ...items.splice(index, 1));
+        moved = true;
+      }
+    };
+    const onEnd = () => {
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', onEnd);
+      grip.removeEventListener('pointercancel', onEnd);
+      row.classList.remove(...lifted);
+      if (!moved) return;
+      const to = items.indexOf(item);
+      render();
+      save(items);
+      group.children[to]?.querySelector<HTMLElement>('[data-grip]')?.focus();
+      status.textContent = t().movedTo(to + 1, items.length);
+    };
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', onEnd);
+    grip.addEventListener('pointercancel', onEnd);
+  }
 
   function render() {
     group.replaceChildren();
@@ -188,7 +247,24 @@ function listSection(setting: ListSetting, initial: unknown, save: (value: unkno
       });
       if (Object.values(item).some((value) => value.trim())) checks.forEach((c) => c(true));
 
-      row.append(remove, fields);
+      const grip = document.createElement('button');
+      grip.type = 'button';
+      grip.dataset.grip = '';
+      grip.className =
+        'relative -mr-1.5 grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-control text-label-2 ' +
+        "active:cursor-grabbing before:absolute before:-inset-1.5 before:content-['']";
+      grip.append(icon(Menu, 'size-5'));
+      grip.setAttribute('aria-label', t().moveItem(index + 1));
+      grip.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown');
+      grip.hidden = items.length < 2;
+      grip.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        move(index, index + (e.key === 'ArrowUp' ? -1 : 1));
+      });
+      grip.addEventListener('pointerdown', (e) => startDrag(e, row, item));
+
+      row.append(remove, fields, grip);
       group.append(row);
     });
 
