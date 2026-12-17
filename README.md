@@ -20,6 +20,7 @@ A simple browser start page with widgets on a grid: 3×3 by default, or 4×3, 3�
 - Light and dark mode from the system setting, designed after Apple's Human Interface Guidelines with Tailwind CSS
 - The layout is stored in the browser (`localStorage`)
 - No tracking. Nothing is loaded from other servers, except the icons of the sites in your Quick Links
+- Security headers ([`public/_headers`](public/_headers)): a Content-Security-Policy lets only EZStart's own scripts run, no referrer is sent, and the page can't be embedded elsewhere
 
 Widgets so far:
 
