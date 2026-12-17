@@ -24,7 +24,7 @@ import { openSettings } from './core/settings';
 import { sheetOpen } from './core/sheet';
 import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
 import { loadLayout, parseLayout, type SavedLayout, saveLayout, serializeLayout } from './core/storage';
-import type { Size } from './core/types';
+import { type Size, sizesInOrder } from './core/types';
 import { initLang, LANG_NAMES, LANGS, type LangChoice, loadLangChoice, saveLangChoice, text } from './i18n';
 import { type Messages, t } from './i18n/messages';
 
@@ -123,6 +123,29 @@ const grid = createGrid(gridEl, {
       // Redraw so the widget shows the change right away.
       onChange: (patch) => commit(updateConfig(layout, uid, patch)),
       onClose: () => grid.focusSettings(uid),
+    });
+  },
+  onDetails(uid) {
+    const placement = layout.find((p) => p.uid === uid);
+    const widget = widgets.get(placement?.type ?? '');
+    if (!placement || !widget) return;
+    let removed = false;
+    openSettings({
+      title: text(widget.name),
+      settings: widget.settings ?? [],
+      config: { ...widget.defaults, ...placement.config },
+      onChange: (patch) => commit(updateConfig(layout, uid, patch)),
+      size: {
+        options: sizesInOrder(widget.sizes),
+        current: placement.size,
+        fits: (size) => resizeWidget(layout, uid, size) !== layout,
+        onChange: (size) => commit(resizeWidget(layout, uid, size)),
+      },
+      onRemove() {
+        removed = true;
+        remove(uid);
+      },
+      onClose: () => (removed ? toggleBtn.focus() : grid.focusSettings(uid)),
     });
   },
   onConfig(uid, patch) {
