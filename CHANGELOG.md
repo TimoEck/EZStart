@@ -2,7 +2,7 @@
 
 What changed in EZStart, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version numbers follow [Semantic Versioning](https://semver.org/).
 
-EZStart is in development: versions stay below 1.0 until it is ready for a first stable release. Until then, changes collect under “Unreleased”; when a version is released, they move under its number and date, and `version` in `package.json` goes up.
+EZStart is in development: versions stay below 1.0 until it is ready for a first stable release. Until then, changes collect under “Unreleased”; when a version is released, they move under its number and date, and `version` in `package.json` goes up (see “Branches, checks and releases” in the README).
 
 ## [Unreleased]
 
@@ -31,3 +31,4 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 - CI runs tests, type checks and the build on every pull request (#4), plus browser tests with Playwright (#18)
 - Dependabot opens weekly pull requests for updates (#20)
 - Code check and formatting with Biome (#21)
+- Development happens on `dev`; `main` only changes through a release
