@@ -57,7 +57,7 @@ npm run build
 
 The build goes to `dist/` and contains only static files.
 
-Browser tests (Playwright, files in `e2e/`) check the main flows in a real browser against the build: adding, dragging, resizing and removing widgets, the grid size, settings, keyboard shortcuts, the calculator, English, and a phone. Install the browser once, then run them:
+Browser tests (Playwright, files in `e2e/`) check the main flows in a real browser against the build: adding, dragging, resizing and removing widgets, the grid size, settings, keyboard shortcuts, the calculator, English, and a phone. [axe](https://github.com/dequelabs/axe-core) checks accessibility (WCAG 2.2 A and AA) in the main states, in light and dark mode and on a phone. Install the browser once, then run them:
 
 ```bash
 npx playwright install chromium
