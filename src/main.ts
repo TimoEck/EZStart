@@ -1,4 +1,4 @@
-import { ChevronsUpDown, Download, LayoutTemplate, Upload } from 'lucide';
+import { ChevronsUpDown, Download, LayoutTemplate, Signpost, Upload } from 'lucide';
 import './style.css';
 import type { Drag } from './core/drag';
 import { createGrid } from './core/grid';
@@ -26,6 +26,7 @@ import { sheetOpen } from './core/sheet';
 import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
 import { isFirstVisit, loadLayout, parseLayout, type SavedLayout, saveLayout, serializeLayout } from './core/storage';
 import { openTemplates, templateLayout, templateName } from './core/templates';
+import { startTour, type TourStep } from './core/tour';
 import { type Size, sizesInOrder } from './core/types';
 import { initLang, LANG_NAMES, LANGS, type LangChoice, loadLangChoice, saveLangChoice, text } from './i18n';
 import { type Messages, t } from './i18n/messages';
@@ -283,16 +284,62 @@ grid.render(layout);
 emptyEl.hidden = layout.length > 0;
 setEditing(false);
 
-// First visit: pick a template. Closing keeps the classic one; either way it is saved,
-// so the welcome doesn't come back.
+// The tour: a few bubbles at the real controls. It switches customizing on for
+// the panel and restores it afterwards.
+function tour(onEnd: () => void) {
+  const m = t();
+  const phone = matchMedia('(max-width: 899px)').matches;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const wasEditing = document.body.classList.contains('is-editing');
+  const visible = (el: HTMLElement | null) => (el?.getClientRects().length ? el : null);
+  const steps: TourStep[] = [
+    { target: () => toggleBtn, title: m.tourCustomizeTitle, text: m.tourCustomizeText },
+    {
+      target: () => $('#widget-list > li'),
+      title: m.tourAddTitle,
+      text: touch ? m.tourAddTextTouch : m.tourAddText,
+      enter: () => setEditing(true),
+    },
+  ];
+  if (layout.length) {
+    steps.push({
+      target: () => gridEl.querySelector('article'),
+      title: m.tourWidgetTitle,
+      text: phone ? m.tourWidgetTextPhone : m.tourWidgetText,
+    });
+  }
+  steps.push({
+    target: () => $('section[aria-labelledby="layout-title"]'),
+    title: m.tourMoreTitle,
+    text: m.tourMoreText,
+  });
+  if (visible($('#shortcuts-open'))) {
+    steps.push({ target: () => visible($('#shortcuts-open')), title: m.tourKeysTitle, text: m.tourKeysText });
+  }
+  // Before the first step, customizing is as it was; the second switches it on.
+  steps[0].enter = () => setEditing(wasEditing);
+  startTour(steps, () => {
+    setEditing(wasEditing);
+    onEnd();
+  });
+}
+
+const tourBtn = $<HTMLButtonElement>('#tour-start');
+tourBtn.prepend(icon(Signpost, 'size-4'));
+tourBtn.addEventListener('click', () => tour(() => tourBtn.focus()));
+
+// First visit: pick a template, then (unless switched off) the tour. Closing keeps
+// the classic layout; either way it is saved, so the welcome doesn't come back.
 if (isFirstVisit()) {
+  const focusSearch = () => gridEl.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
   openTemplates({
     welcome: true,
     widgets,
     onPick: (template) => applyGrid(DEFAULT_GRID, templateLayout(template, widgets)),
-    onClose() {
+    onClose(withTour) {
       saveLayout({ grid: gridSize(), items: layout });
-      gridEl.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+      if (withTour) tour(focusSearch);
+      else focusSearch();
     },
   });
 }

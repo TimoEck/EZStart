@@ -57,6 +57,27 @@ const de = {
   templateMinimal: 'Minimal',
   templateProductive: 'Produktiv',
   templateEmpty: 'Leer beginnen',
+  tourAfterWelcome: 'Kurzer Rundgang danach',
+  tour: 'Rundgang',
+  tourNext: 'Weiter',
+  tourBack: 'Zurück',
+  tourSkip: 'Überspringen',
+  tourProgress: (n: number, total: number) => `${n} von ${total}`,
+  tourCustomizeTitle: 'Anpassen',
+  tourCustomizeText: 'Mit diesem Knopf stellst du deine Startseite zusammen und beendest das mit „Fertig“.',
+  tourAddTitle: 'Widgets hinzufügen',
+  tourAddText:
+    'Wähle eine Größe und zieh das Widget auf ein freies Feld. Oder klick auf +, dann kommt es auf den ersten freien Platz.',
+  tourAddTextTouch: 'Wähle eine Größe, halte das Widget gedrückt und zieh es auf ein freies Feld. Oder tippe auf +.',
+  tourWidgetTitle: 'Verschieben und einstellen',
+  tourWidgetText:
+    'Zieh ein Widget an einen neuen Platz. Unten wählst du die Größe, mit dem Zahnrad die Einstellungen, mit dem Kreuz entfernst du es.',
+  tourWidgetTextPhone: 'Zieh ein Widget an einen neuen Platz. Tippe es an für Größe, Einstellungen und Entfernen.',
+  tourMoreTitle: 'Vorlagen und mehr',
+  tourMoreText:
+    'Hier lädst du Vorlagen, sicherst dein Layout als Datei und änderst Raster und Sprache. Auch diesen Rundgang findest du hier wieder.',
+  tourKeysTitle: 'Tastaturkürzel',
+  tourKeysText: 'E schaltet Anpassen ein und aus, / springt in die Suche, ? zeigt alle Kürzel.',
 };
 
 export type Messages = typeof de;
@@ -115,6 +136,26 @@ const en: Messages = {
   templateMinimal: 'Minimal',
   templateProductive: 'Productive',
   templateEmpty: 'Start Empty',
+  tourAfterWelcome: 'Short tour afterwards',
+  tour: 'Tour',
+  tourNext: 'Next',
+  tourBack: 'Back',
+  tourSkip: 'Skip',
+  tourProgress: (n, total) => `${n} of ${total}`,
+  tourCustomizeTitle: 'Customize',
+  tourCustomizeText: 'This button lets you put your start page together; “Done” finishes.',
+  tourAddTitle: 'Add Widgets',
+  tourAddText: 'Pick a size and drag the widget onto a free cell. Or click +, and it goes to the first free spot.',
+  tourAddTextTouch: 'Pick a size, press and hold the widget, then drag it onto a free cell. Or tap +.',
+  tourWidgetTitle: 'Move and Adjust',
+  tourWidgetText:
+    'Drag a widget to a new place. Below, pick its size; the gear opens its settings, the cross removes it.',
+  tourWidgetTextPhone: 'Drag a widget to a new place. Tap it for its size, settings and removing.',
+  tourMoreTitle: 'Templates and More',
+  tourMoreText:
+    'Load templates, save your layout as a file, and change the grid and language here. You can find this tour here again, too.',
+  tourKeysTitle: 'Keyboard Shortcuts',
+  tourKeysText: 'E turns customizing on and off, / jumps to the search, ? lists all shortcuts.',
 };
 
 export const MESSAGES: Record<Lang, Messages> = { de, en };

@@ -116,10 +116,10 @@ function sizeRow(size: NonNullable<SheetOptions['size']>): HTMLElement {
 }
 
 // Switch as in iOS: the checkbox is the track, a sibling element is the knob.
-const SWITCH_CLASS =
+export const SWITCH_CLASS =
   'peer block h-[31px] w-[51px] cursor-pointer appearance-none rounded-full bg-fill ' +
   'motion-safe:transition-colors checked:bg-positive';
-const KNOB_CLASS =
+export const KNOB_CLASS =
   'pointer-events-none absolute left-0.5 top-0.5 size-[27px] rounded-full bg-knob shadow-[0_2px_6px_rgb(0_0_0/0.2)] ' +
   'motion-safe:transition-transform peer-checked:translate-x-5';
 const FIELD_CLASS =

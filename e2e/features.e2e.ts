@@ -164,10 +164,9 @@ test.describe('first visit on a phone', () => {
 
   test('the Productive template fits, including the narrow Quick Links @mobile', async ({ page }) => {
     await page.goto('/');
-    await page
-      .getByRole('dialog', { name: 'Willkommen bei EZStart' })
-      .getByRole('button', { name: 'Produktiv' })
-      .click();
+    const welcome = page.getByRole('dialog', { name: 'Willkommen bei EZStart' });
+    await welcome.getByRole('switch', { name: 'Kurzer Rundgang danach' }).uncheck();
+    await welcome.getByRole('button', { name: 'Produktiv' }).click();
     const links = widget(page, 'Schnellzugriffe');
     const add = links.getByRole('button', { name: 'Links hinzufügen' });
     await expect(add).toBeVisible();
@@ -178,6 +177,25 @@ test.describe('first visit on a phone', () => {
     await add.click();
     await expect(page.getByRole('dialog', { name: 'Schnellzugriffe' })).toBeVisible();
   });
+});
+
+test('the tour on a phone explains tapping and skips the keyboard @mobile', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  await panel(page).getByRole('button', { name: 'Rundgang' }).click();
+  await expect(page.getByRole('dialog', { name: 'Anpassen' })).toContainText('1 von 4');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Widgets hinzufügen' })).toContainText('Oder tippe auf +');
+  await page.keyboard.press('Enter');
+  const widgetStep = page.getByRole('dialog', { name: 'Verschieben und einstellen' });
+  await expect(widgetStep).toContainText('Tippe es an');
+  // The bubble stays inside the screen.
+  await page.waitForTimeout(400);
+  const box = (await widgetStep.locator('section').boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Vorlagen und mehr' })).toContainText('4 von 4');
 });
 
 test('To-Dos: add, check off, delete, and it is kept', async ({ page }) => {
