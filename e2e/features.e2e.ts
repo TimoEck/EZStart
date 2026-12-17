@@ -36,6 +36,46 @@ test('keyboard shortcuts: E customizes, / searches, ? lists the shortcuts', asyn
   await expect(page.getByRole('dialog', { name: 'Tastaturkürzel' })).toBeVisible();
 });
 
+test('search engine: logo in the field, logo and name in the menu, kept', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox');
+  const picker = widget(page, 'Suche').getByRole('button', { name: 'Suchmaschine: Google' });
+  await picker.click();
+  const menu = page.getByRole('menu', { name: 'Suchmaschine' });
+  await expect(menu.getByRole('menuitemradio')).toHaveText(['Google', 'DuckDuckGo', 'Bing']);
+  await expect(menu.getByRole('menuitemradio', { name: 'Google' })).toHaveAttribute('aria-checked', 'true');
+  await expect(menu.getByRole('menuitemradio', { name: 'Google' })).toBeFocused();
+  // The button shows only the logo, so the query keeps its room.
+  await expect(picker).not.toContainText('Google');
+
+  await menu.getByRole('menuitemradio', { name: 'DuckDuckGo' }).click();
+  await expect(menu).toBeHidden();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAccessibleName('Mit DuckDuckGo suchen');
+  const duck = widget(page, 'Suche').getByRole('button', { name: 'Suchmaschine: DuckDuckGo' });
+  await expect(duck).toBeVisible();
+
+  // By keyboard: ArrowDown opens on the current engine, Escape closes back to the button.
+  await duck.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitemradio', { name: 'DuckDuckGo' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitemradio', { name: 'Bing' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitemradio', { name: 'Google' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(duck).toBeFocused();
+  await expect(duck).toHaveAttribute('aria-expanded', 'false');
+
+  await page.reload();
+  await expect(widget(page, 'Suche').getByRole('button', { name: 'Suchmaschine: DuckDuckGo' })).toBeVisible();
+  const request = page.waitForRequest(/^https:\/\/duckduckgo\.com\/\?q=Hallo%20Welt$/);
+  await page.getByRole('searchbox').fill('Hallo Welt');
+  await page.getByRole('searchbox').press('Enter');
+  await request;
+});
+
 test.describe('calculator', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 

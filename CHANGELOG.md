@@ -6,6 +6,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+### Changed
+
+- Search: the engine picker shows only the engine's logo, leaving more room for the query; its menu lists logo and name. The logos are part of EZStart (from Simple Icons, CC0), nothing is loaded from the engines; Bing, which has no free logo, shows a “B” in its color
+
 ## [0.4.0] - 2026-12-18
 
 ### Added
