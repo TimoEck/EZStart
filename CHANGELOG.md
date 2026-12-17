@@ -22,6 +22,7 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ### Changed
 
+- While customizing, the content of widgets is skipped by the keyboard and screen readers, since it can't be used then; the page has a main heading for screen readers
 - Quick Links: the address comes first and the name is optional; entries without a usable address are explained; tiles without a name show only the icon (#13)
 - The grid uses the full width of the window (#17)
 - README, widget guide and code comments in English (#9, #10, #11)
@@ -32,3 +33,4 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 - Dependabot opens weekly pull requests for updates (#20)
 - Code check and formatting with Biome (#21)
 - Development happens on `dev`; `main` only changes through a release
+- Accessibility checks with axe in the browser tests (WCAG 2.2 A and AA, light and dark, phone)

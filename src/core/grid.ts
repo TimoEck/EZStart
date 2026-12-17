@@ -177,6 +177,9 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       // so moving, resizing and removing come first.
       const content = document.createElement('div');
       content.className = 'size-full motion-safe:transition-opacity editing:pointer-events-none editing:opacity-40';
+      // Inert as well, so keyboard and screen readers skip what can't be used while customizing.
+      content.dataset.content = '';
+      content.inert = isEditing();
       const body = document.createElement('div');
       body.className = 'size-full';
       content.append(body);
@@ -277,6 +280,9 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     root.querySelectorAll<HTMLElement>('article').forEach((el) => {
       el.draggable = editing;
       el.tabIndex = editing ? 0 : -1;
+    });
+    root.querySelectorAll<HTMLElement>('[data-content]').forEach((el) => {
+      el.inert = editing;
     });
   }
 

@@ -102,3 +102,18 @@ test('an old saved layout is brought up to date and saved again', async ({ page 
   expect(saved.items[0].config.links).toEqual([{ url: 'github.com', name: '' }]);
   expect(saved.items[1].config).toEqual({ hour12: false });
 });
+
+test('while customizing, the keyboard skips what is inside the widgets', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  const search = page.getByRole('searchbox');
+  // Start at the first widget and tab through all of them.
+  await widget(page, 'Uhr').focus();
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press('Tab');
+    await expect(search).not.toBeFocused();
+  }
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await search.focus();
+  await expect(search).toBeFocused();
+});
