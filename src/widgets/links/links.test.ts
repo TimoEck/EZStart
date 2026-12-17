@@ -71,3 +71,14 @@ describe('links', () => {
     expect(iconCandidates(new URL('http://192.168.1.1'))).toHaveLength(2);
   });
 });
+
+describe('Quick Links upgrade', () => {
+  it('moves addresses from the name field when a layout is loaded', async () => {
+    const { cleanConfig } = await import('../../core/config');
+    const { default: widget } = await import('./index');
+    const config = { links: [{ name: 'github.com', url: '' }, null, { name: 'Wiki', url: 'wikipedia.org' }] };
+    expect(cleanConfig(widget as never, config)).toEqual({
+      links: [{ url: 'github.com', name: '' }, { url: 'wikipedia.org', name: 'Wiki' }],
+    });
+  });
+});

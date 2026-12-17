@@ -76,6 +76,13 @@ export interface WidgetDefinition<C extends object = object> {
   /** Settings reachable via ⚙︎ while customizing. Without any, there is no ⚙︎. */
   settings?: Setting<C>[];
   /**
+   * Optional: brings settings saved by an older version of the widget up to
+   * date. Runs whenever a layout is loaded or imported, so it must leave
+   * settings that are already current unchanged. Afterwards the core checks
+   * every value against `settings` and drops what doesn't fit.
+   */
+  upgrade?(config: Record<string, unknown>): Record<string, unknown>;
+  /**
    * Draws the widget into `el`. Optionally returns a cleanup function (stop
    * timers, remove listeners); it runs before the widget is removed or
    * redrawn.

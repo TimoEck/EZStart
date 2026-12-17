@@ -1,5 +1,10 @@
+import { cleanConfig } from './config';
 import { canPlace, DEFAULT_GRID, isGridSize, type GridSize, type Layout } from './layout';
-import { SIZE_WIDTH } from './types';
+import { LAYOUT_VERSION, migrate } from './migrations';
+import { SIZE_WIDTH, type WidgetDefinition } from './types';
+
+/** The widgets that can appear in a layout, by ID. */
+export type Widgets = ReadonlyMap<string, WidgetDefinition>;
 
 const KEY = 'ezstart.layout.v1';
 
@@ -18,44 +23,54 @@ export interface SavedLayout {
 
 /** The layout as text, as it is saved and exported. */
 export function serializeLayout({ grid, items }: SavedLayout): string {
-  return JSON.stringify({ app: 'ezstart', version: 1, grid, items }, null, 2);
+  return JSON.stringify({ app: 'ezstart', version: LAYOUT_VERSION, grid, items }, null, 2);
 }
 
 /**
- * Reads a layout from text. Unknown widgets (e.g. deleted ones), duplicate and
- * broken entries are skipped. Files without a grid (from before it was
- * selectable) are 3×3. Returns null if the text is not a layout at all.
+ * Reads a layout from text and brings it up to date (see migrations.ts).
+ * Unknown widgets (e.g. deleted ones), sizes a widget doesn't offer, duplicate
+ * and broken entries are skipped; widget settings are cleaned (see config.ts).
+ * Returns null if the text is not a layout at all.
  */
-export function parseLayout(text: string, knownTypes: Set<string>): SavedLayout | null {
-  let data: { grid?: unknown; items?: unknown } | null;
+export function parseLayout(text: string, widgets: Widgets): SavedLayout | null {
+  let data: Record<string, unknown>;
   try {
-    data = JSON.parse(text);
+    const parsed: unknown = JSON.parse(text);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+    data = migrate(parsed as Record<string, unknown>);
   } catch {
     return null;
   }
-  const items = data?.items;
+  const items = data.items;
   if (!Array.isArray(items)) return null;
-  const grid = isGridSize(data?.grid) ? { cols: data.grid.cols, rows: data.grid.rows } : DEFAULT_GRID;
+  const grid = isGridSize(data.grid) ? { cols: data.grid.cols, rows: data.grid.rows } : DEFAULT_GRID;
 
   let layout: Layout = [];
   for (const p of items) {
+    const widget = p && widgets.get(p.type);
     const valid =
-      p && typeof p.uid === 'string' && knownTypes.has(p.type) && p.size in SIZE_WIDTH &&
+      widget && typeof p.uid === 'string' && p.size in SIZE_WIDTH && widget.sizes.includes(p.size) &&
       Number.isInteger(p.col) && Number.isInteger(p.row) &&
-      (p.config === undefined || (typeof p.config === 'object' && p.config !== null)) &&
+      (p.config === undefined || (typeof p.config === 'object' && p.config !== null && !Array.isArray(p.config))) &&
       !layout.some((q) => q.uid === p.uid);
     if (valid && canPlace(layout, p, undefined, grid)) {
-      layout = [...layout, { uid: p.uid, type: p.type, col: p.col, row: p.row, size: p.size, config: p.config ?? {} }];
+      const config = cleanConfig(widget, p.config ?? {});
+      layout = [...layout, { uid: p.uid, type: p.type, col: p.col, row: p.row, size: p.size, config }];
     }
   }
   return { grid, items: layout };
 }
 
-/** Loads the saved layout, or the starting layout on the first visit. */
-export function loadLayout(knownTypes: Set<string>): SavedLayout {
+/**
+ * Loads the saved layout, or the starting layout on the first visit. If loading
+ * brought it up to date, the updated layout is saved right away.
+ */
+export function loadLayout(widgets: Widgets): SavedLayout {
   const raw = localStorage.getItem(KEY);
-  if (raw === null) return { grid: DEFAULT_GRID, items: DEFAULT_LAYOUT.filter((p) => knownTypes.has(p.type)) };
-  return parseLayout(raw, knownTypes) ?? { grid: DEFAULT_GRID, items: [] };
+  if (raw === null) return { grid: DEFAULT_GRID, items: DEFAULT_LAYOUT.filter((p) => widgets.has(p.type)) };
+  const saved = parseLayout(raw, widgets) ?? { grid: DEFAULT_GRID, items: [] };
+  if (serializeLayout(saved) !== raw) saveLayout(saved);
+  return saved;
 }
 
 export function saveLayout(saved: SavedLayout): void {

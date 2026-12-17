@@ -76,3 +76,29 @@ test('the grid size can grow, and shrinking removes what has no room, undoably',
   await expect(widget(page, 'Uhr')).toHaveCount(2);
   await expect(picker).toHaveValue('3');
 });
+
+test('an old saved layout is brought up to date and saved again', async ({ page }) => {
+  // Version 1, before the grid size; an address typed into the name field; a broken setting.
+  const old = {
+    app: 'ezstart',
+    version: 1,
+    items: [
+      { uid: 'l', type: 'links', col: 0, row: 0, size: 'lg', config: { links: [{ name: 'github.com', url: '' }] } },
+      { uid: 'c', type: 'clock', col: 0, row: 1, size: 'lg', config: { hour12: 'yes' } },
+    ],
+  };
+  await page.addInitScript((layout) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('ezstart.layout.v1', layout);
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, JSON.stringify(old));
+  await page.goto('/');
+
+  await expect(widget(page, 'Schnellzugriffe').getByRole('link')).toHaveAttribute('href', 'https://github.com/');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ezstart.layout.v1')!));
+  expect(saved.version).toBe(2);
+  expect(saved.grid).toEqual({ cols: 3, rows: 3 });
+  expect(saved.items[0].config.links).toEqual([{ url: 'github.com', name: '' }]);
+  expect(saved.items[1].config).toEqual({ hour12: false });
+});

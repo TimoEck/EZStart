@@ -38,7 +38,7 @@ document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
 });
 toggleBtn.title = t().keyHintE;
 
-const saved = loadLayout(new Set(widgets.keys()));
+const saved = loadLayout(widgets);
 let layout: Layout = saved.items;
 setGridSize(saved.grid);
 
@@ -148,7 +148,7 @@ fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   fileInput.value = '';
   if (!file) return;
-  const imported = parseLayout(await file.text(), new Set(widgets.keys()));
+  const imported = parseLayout(await file.text(), widgets);
   if (!imported) {
     statusEl.textContent = t().invalidFile;
     return;
