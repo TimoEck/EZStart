@@ -44,6 +44,12 @@ npm test
 ```
 
 ```bash
+npm run lint
+```
+
+`npm run lint` checks the code and its formatting with [Biome](https://biomejs.dev); `npm run format` formats everything and fixes what can be fixed automatically. The rules are in `biome.json`.
+
+```bash
 npm run build
 ```
 
@@ -61,7 +67,7 @@ npm run test:e2e
 
 ## Checks and deployment
 
-- Every pull request and every push to `main` runs tests, type checks, the build and the browser tests on GitHub ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+- Every pull request and every push to `main` runs the code check, tests, type checks, the build and the browser tests on GitHub ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 - Netlify builds and publishes every commit on `main`; pull requests get a deploy preview.
 
 ## Adding a widget

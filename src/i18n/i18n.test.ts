@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { widgets } from '../core/registry';
-import { detectLang, LANGS, resolveLang, type Localized } from './index';
+import { detectLang, LANGS, type Localized, resolveLang } from './index';
 import { MESSAGES } from './messages';
 
 describe('language', () => {
@@ -39,7 +39,8 @@ describe('translations', () => {
         filled(setting.label, `${widget.id}.${setting.key}.label`);
         filled(setting.hint, `${widget.id}.${setting.key}.hint`);
         if (setting.type === 'text') filled(setting.placeholder, `${widget.id}.${setting.key}.placeholder`);
-        if (setting.type === 'select') setting.options.forEach((o) => filled(o.label, `${widget.id}.${setting.key}.${o.value}`));
+        if (setting.type === 'select')
+          setting.options.forEach((o) => filled(o.label, `${widget.id}.${setting.key}.${o.value}`));
         if (setting.type === 'list') {
           filled(setting.addLabel, `${widget.id}.${setting.key}.addLabel`);
           for (const field of setting.fields) {

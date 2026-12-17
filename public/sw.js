@@ -7,9 +7,7 @@ const CACHE = 'ezstart-v1';
 const PAGE = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll([PAGE, './favicon.svg', './manifest.webmanifest'])),
-  );
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([PAGE, './favicon.svg', './manifest.webmanifest'])));
   self.skipWaiting();
 });
 

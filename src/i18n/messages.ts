@@ -1,4 +1,4 @@
-import { lang, type Lang } from './index';
+import { type Lang, lang } from './index';
 
 // Core texts. Widgets bring their own texts.
 const de = {
@@ -14,7 +14,8 @@ const de = {
   gridLabel: 'Raster',
   gridOption: (cols: number, rows: number) => `${cols} Spalten × ${rows} Zeilen`,
   gridMoved: (n: number) => (n === 1 ? '1 Widget verschoben' : `${n} Widgets verschoben`),
-  gridDropped: (n: number) => (n === 1 ? '1 Widget entfernt, kein Platz mehr' : `${n} Widgets entfernt, kein Platz mehr`),
+  gridDropped: (n: number) =>
+    n === 1 ? '1 Widget entfernt, kein Platz mehr' : `${n} Widgets entfernt, kein Platz mehr`,
   language: 'Sprache',
   languageAuto: 'Automatisch',
   shortcuts: 'Tastaturkürzel',
@@ -32,7 +33,8 @@ const de = {
   movedTo: (n: number, total: number) => `An Position ${n} von ${total}`,
   sizeOf: (name: string) => `Größe von ${name}`,
   settingsFor: (name: string) => `Einstellungen für ${name}`,
-  widgetLabel: (name: string, size: string, row: number, col: number) => `${name}, ${size}, Zeile ${row}, Spalte ${col}`,
+  widgetLabel: (name: string, size: string, row: number, col: number) =>
+    `${name}, ${size}, Zeile ${row}, Spalte ${col}`,
   shortcutsEverywhere: 'Überall',
   shortcutSearch: 'Suchfeld auswählen',
   shortcutEdit: 'Anpassen ein- und ausschalten',

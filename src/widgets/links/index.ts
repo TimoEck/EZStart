@@ -1,6 +1,6 @@
 import { Link as LinkIcon } from 'lucide';
 import { defineWidget } from '../../core/types';
-import { checkAddress, fixEntries, iconCandidates, toLinks, type Link } from './links';
+import { checkAddress, fixEntries, iconCandidates, type Link, toLinks } from './links';
 
 /** Narrowest a tile may get (px), including the gap. Links that don't fit in the row are hidden. */
 const TILE_WIDTH = 72;

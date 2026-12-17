@@ -46,14 +46,24 @@ describe('links', () => {
   });
 
   it('skips entries without a valid address', () => {
-    const links = toLinks([{ name: 'A', url: 'a.example' }, { name: 'B', url: '' }, { name: 'C', url: 'ftp://c' }]);
+    const links = toLinks([
+      { name: 'A', url: 'a.example' },
+      { name: 'B', url: '' },
+      { name: 'C', url: 'ftp://c' },
+    ]);
     expect(links.map((l) => l.name)).toEqual(['A']);
   });
 
   it('moves an address from the name field into the address field', () => {
-    const entries = [{ name: 'github.com', url: '' }, { name: 'Mail', url: 'mail.google.com' }];
+    const entries = [
+      { name: 'github.com', url: '' },
+      { name: 'Mail', url: 'mail.google.com' },
+    ];
     expect(fixEntries(entries)).toEqual([{ name: '', url: 'github.com' }, entries[1]]);
-    const fine = [{ name: 'Mail', url: 'mail.google.com' }, { name: 'Kaputt', url: '' }];
+    const fine = [
+      { name: 'Mail', url: 'mail.google.com' },
+      { name: 'Kaputt', url: '' },
+    ];
     expect(fixEntries(fine)).toBe(fine);
   });
 
@@ -78,7 +88,10 @@ describe('Quick Links upgrade', () => {
     const { default: widget } = await import('./index');
     const config = { links: [{ name: 'github.com', url: '' }, null, { name: 'Wiki', url: 'wikipedia.org' }] };
     expect(cleanConfig(widget as never, config)).toEqual({
-      links: [{ url: 'github.com', name: '' }, { url: 'wikipedia.org', name: 'Wiki' }],
+      links: [
+        { url: 'github.com', name: '' },
+        { url: 'wikipedia.org', name: 'Wiki' },
+      ],
     });
   });
 });

@@ -31,9 +31,10 @@ export function evaluate(source: string): number | null {
   }
   // unary := ('-' | '+') unary | power   (so -2^2 is -4, as in math)
   function unary(): number {
-    if (peek() === '-' || peek() === '−') return take(), -unary();
-    if (peek() === '+') return take(), unary();
-    return power();
+    const sign = peek();
+    if (sign !== '-' && sign !== '−' && sign !== '+') return power();
+    take();
+    return sign === '+' ? unary() : -unary();
   }
   // power := postfix ('^' unary)?   (right-associative)
   function power(): number {
@@ -45,7 +46,10 @@ export function evaluate(source: string): number | null {
   // postfix := primary '%'*
   function postfix(): number {
     let value = primary();
-    while (peek() === '%') take(), (value /= 100);
+    while (peek() === '%') {
+      take();
+      value /= 100;
+    }
     return value;
   }
   // primary := number | '(' expr ')'

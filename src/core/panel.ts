@@ -1,8 +1,8 @@
 import { Plus } from 'lucide';
-import { endDrag, startDrag } from './drag';
-import { icon } from './icon';
 import { text as tr } from '../i18n';
 import { t } from '../i18n/messages';
+import { endDrag, startDrag } from './drag';
+import { icon } from './icon';
 import { widgets } from './registry';
 import { SIZE_LABEL, type Size } from './types';
 

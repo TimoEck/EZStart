@@ -84,7 +84,10 @@ export default defineWidget({
     }
     input.addEventListener('input', updateResult);
     function updateLabel() {
-      input.setAttribute('aria-label', de ? `Mit ${ENGINES[engine].name} suchen` : `Search with ${ENGINES[engine].name}`);
+      input.setAttribute(
+        'aria-label',
+        de ? `Mit ${ENGINES[engine].name} suchen` : `Search with ${ENGINES[engine].name}`,
+      );
     }
 
     select.addEventListener('change', () => {

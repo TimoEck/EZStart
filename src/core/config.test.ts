@@ -11,9 +11,20 @@ const widget = defineWidget({
   defaults: { seconds: false, engine: 'a', name: '', items: [] as Array<{ url: string }> },
   settings: [
     { key: 'seconds', type: 'toggle', label: { de: 'S', en: 'S' } },
-    { key: 'engine', type: 'select', label: { de: 'E', en: 'E' }, options: [{ value: 'a', label: { de: 'A', en: 'A' } }] },
+    {
+      key: 'engine',
+      type: 'select',
+      label: { de: 'E', en: 'E' },
+      options: [{ value: 'a', label: { de: 'A', en: 'A' } }],
+    },
     { key: 'name', type: 'text', label: { de: 'N', en: 'N' }, maxLength: 5 },
-    { key: 'items', type: 'list', label: { de: 'L', en: 'L' }, addLabel: { de: '+', en: '+' }, fields: [{ key: 'url', label: { de: 'U', en: 'U' } }] },
+    {
+      key: 'items',
+      type: 'list',
+      label: { de: 'L', en: 'L' },
+      addLabel: { de: '+', en: '+' },
+      fields: [{ key: 'url', label: { de: 'U', en: 'U' } }],
+    },
   ],
   mount() {},
 }) as WidgetDefinition;
@@ -43,7 +54,12 @@ describe('cleanConfig', () => {
   it("runs the widget's upgrade first, and survives a broken one", () => {
     const upgraded = { ...widget, upgrade: (c: Record<string, unknown>) => ({ ...c, name: c.title }) };
     expect(cleanConfig(upgraded, { title: 'Timo' })).toEqual({ title: 'Timo', name: 'Timo' });
-    const broken = { ...widget, upgrade: () => { throw new Error('x'); } };
+    const broken = {
+      ...widget,
+      upgrade: () => {
+        throw new Error('x');
+      },
+    };
     expect(cleanConfig(broken, { name: 'Timo' })).toEqual({ name: 'Timo' });
   });
 });

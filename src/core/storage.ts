@@ -1,5 +1,5 @@
 import { cleanConfig } from './config';
-import { canPlace, DEFAULT_GRID, isGridSize, type GridSize, type Layout } from './layout';
+import { canPlace, DEFAULT_GRID, type GridSize, isGridSize, type Layout } from './layout';
 import { LAYOUT_VERSION, migrate } from './migrations';
 import { SIZE_WIDTH, type WidgetDefinition } from './types';
 
@@ -49,8 +49,12 @@ export function parseLayout(text: string, widgets: Widgets): SavedLayout | null 
   for (const p of items) {
     const widget = p && widgets.get(p.type);
     const valid =
-      widget && typeof p.uid === 'string' && p.size in SIZE_WIDTH && widget.sizes.includes(p.size) &&
-      Number.isInteger(p.col) && Number.isInteger(p.row) &&
+      widget &&
+      typeof p.uid === 'string' &&
+      p.size in SIZE_WIDTH &&
+      widget.sizes.includes(p.size) &&
+      Number.isInteger(p.col) &&
+      Number.isInteger(p.row) &&
       (p.config === undefined || (typeof p.config === 'object' && p.config !== null && !Array.isArray(p.config))) &&
       !layout.some((q) => q.uid === p.uid);
     if (valid && canPlace(layout, p, undefined, grid)) {
