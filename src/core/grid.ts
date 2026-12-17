@@ -1,9 +1,9 @@
-import { Settings, X } from 'lucide';
+import { Ellipsis, Settings, X } from 'lucide';
 import { lang, locale, text } from '../i18n';
 import { t } from '../i18n/messages';
-import { currentDrag, type Drag, endDrag, startDrag } from './drag';
+import { type Drag, pointerDrag, setDropTarget } from './drag';
 import { icon } from './icon';
-import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, resizeWidget } from './layout';
+import { cellsOf, type GridSize, gridSize, type Layout, makeRoom, moveWidget, resizeWidget } from './layout';
 import { widgets } from './registry';
 import { SIZE_LABEL, SIZE_WIDTH, type Size, sizesInOrder } from './types';
 
@@ -12,29 +12,35 @@ export interface GridHandlers {
   onRemove(uid: string): void;
   onResize(uid: string, size: Size): void;
   onSettings(uid: string): void;
+  /** On phones: one sheet with size, settings and remove. */
+  onDetails(uid: string): void;
   onConfig(uid: string, patch: Record<string, unknown>): void;
 }
 
 const CELL_CLASS =
   'rounded-widget border-2 border-dashed border-transparent motion-safe:transition-colors editing:border-separator ' +
-  'data-[drop=ok]:border-solid data-[drop=ok]:border-accent data-[drop=ok]:bg-accent/10';
+  'data-[drop=ok]:border-solid data-[drop=ok]:border-drop data-[drop=ok]:bg-drop/10';
 
 const WIDGET_CLASS =
   'relative z-10 min-w-0 overflow-hidden rounded-widget bg-cell [container-type:size] ' +
   'shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.05)] dark:shadow-none ' +
-  'editing:cursor-grab editing:ring-1 editing:ring-separator dragging:pointer-events-none dragging:opacity-50';
+  'editing:cursor-grab editing:touch-none editing:select-none editing:[-webkit-touch-callout:none] ' +
+  'editing:ring-1 editing:ring-separator dragging:pointer-events-none dragging:opacity-50';
 
 const REMOVE_CLASS =
   'absolute left-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-label text-cell editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
 
+// On phones the widget's options are one sheet (`…`), instead of ⚙︎ and the sizes on the widget.
+const PHONE = '(max-width: 899px)';
+
 const SETTINGS_CLASS =
-  'absolute right-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-bg text-label ring-1 ring-separator editing:grid ' +
+  'absolute right-3 top-3 z-10 hidden size-7 place-items-center rounded-full bg-bg text-label ring-1 ring-separator min-[900px]:editing:grid ' +
   "before:absolute before:-inset-2 before:content-['']";
 
 // Segmented control for the size, bottom center, only while customizing.
 const SIZES_CLASS =
-  'absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-[9px] bg-bg p-0.5 ring-1 ring-separator editing:flex';
+  'absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-[9px] bg-bg p-0.5 ring-1 ring-separator min-[900px]:editing:flex';
 const SEGMENT_CLASS =
   'h-7 min-w-9 rounded-[7px] px-2 text-[13px] font-medium text-label aria-checked:bg-cell aria-checked:shadow-sm ' +
   'disabled:text-label-2 disabled:opacity-50';
@@ -56,6 +62,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   let cleanups: Array<() => void> = [];
   let dropped: string | undefined;
   const cells = new Map<string, HTMLElement>();
+  root.dataset.dropArea = '';
 
   /** Sets the columns and rows and lays out the empty cells for them. */
   function setSize({ cols, rows }: GridSize) {
@@ -69,17 +76,6 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         const cell = document.createElement('div');
         cell.className = CELL_CLASS;
         cell.style.gridArea = `${row + 1} / ${col + 1}`;
-        cell.addEventListener('dragover', (e) => highlight(e, col, row));
-        cell.addEventListener('drop', (e) => {
-          e.preventDefault();
-          const drag = currentDrag();
-          clearHighlight();
-          if (!drag) return;
-          // The dropped widget appears right at its target; only the others slide.
-          if (drag.kind === 'move') dropped = drag.uid;
-          handlers.onDrop(drag, col, row);
-          dropped = undefined;
-        });
         cells.set(`${col},${row}`, cell);
         fresh.append(cell);
       }
@@ -88,24 +84,55 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   }
   setSize(gridSize());
 
-  root.addEventListener('dragleave', (e) => {
-    if (!root.contains(e.relatedTarget as Node | null)) clearHighlight();
-  });
-  // A cancelled drag (from the panel or the grid) leaves no highlight behind either.
-  document.addEventListener('dragend', clearHighlight);
-
-  /** Only a fitting spot is highlighted; otherwise the browser shows “not allowed”. */
-  function highlight(event: DragEvent, col: number, row: number) {
-    const drag = currentDrag();
-    if (!drag) return;
-    const spot = { col, row, size: drag.size };
-    clearHighlight();
-    // Does it fit if the other widgets in the row move aside?
-    if (!makeRoom(layout, spot, drag.kind === 'move' ? drag.uid : undefined)) return;
-    for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
-    event.preventDefault(); // allows the drop
-    if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
+  /**
+   * Where a widget lands with the pointer at x, y: the cell under the pointer (in a
+   * gap, the nearest one), shifted left by where the widget was grabbed and kept
+   * inside the grid. Null if the pointer isn't over the grid.
+   */
+  function landing(drag: Drag, x: number, y: number): { col: number; row: number } | null {
+    let nearest: string | undefined;
+    let distance = Number.POSITIVE_INFINITY;
+    for (const [key, cell] of cells) {
+      const r = cell.getBoundingClientRect();
+      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (d < distance) [nearest, distance] = [key, d];
+    }
+    // Gaps are at most 20 px wide; farther away is outside the grid.
+    if (!nearest || distance > 12) return null;
+    const [pointerCol, row] = nearest.split(',').map(Number);
+    const col = Math.max(0, Math.min(pointerCol - (drag.grab ?? 0), gridSize().cols - SIZE_WIDTH[drag.size]));
+    return { col, row };
   }
+
+  /** Highlights the cells the drag would take with the pointer at x, y; returns whether it fits there. */
+  function over(drag: Drag, x: number, y: number): boolean {
+    clearHighlight();
+    const spot = landing(drag, x, y);
+    if (!spot || !fits(drag, spot.col, spot.row)) return false;
+    for (const [c, r] of cellsOf({ ...spot, size: drag.size })) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
+    return true;
+  }
+
+  /** Does it fit if the other widgets in the row move aside (or, when moving, swap)? */
+  function fits(drag: Drag, col: number, row: number): boolean {
+    if (drag.kind === 'new') return !!makeRoom(layout, { col, row, size: drag.size });
+    const item = layout.find((p) => p.uid === drag.uid);
+    if (item?.col === col && item.row === row) return true;
+    return moveWidget(layout, drag.uid, col, row) !== layout;
+  }
+
+  function drop(drag: Drag, x: number, y: number) {
+    const spot = landing(drag, x, y);
+    clearHighlight();
+    if (!spot || !fits(drag, spot.col, spot.row)) return;
+    // The dropped widget appears right at its target; only the others slide.
+    if (drag.kind === 'move') dropped = drag.uid;
+    handlers.onDrop(drag, spot.col, spot.row);
+    dropped = undefined;
+  }
+
+  // Drags (see pointerDrag) land here.
+  setDropTarget({ over, drop, clear: clearHighlight });
 
   function clearHighlight() {
     cells.forEach((cell) => delete cell.dataset.drop);
@@ -143,12 +170,14 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         'aria-label',
         t().widgetLabel(name, SIZE_LABEL[placement.size], placement.row + 1, placement.col + 1),
       );
-      article.draggable = isEditing();
       article.tabIndex = isEditing() ? 0 : -1;
-      article.addEventListener('dragstart', (e) =>
-        startDrag(e, { kind: 'move', uid: placement.uid, size: placement.size }),
-      );
-      article.addEventListener('dragend', endDrag);
+      pointerDrag(article, () => (isEditing() ? { kind: 'move', uid: placement.uid, size: placement.size } : null));
+      // On phones, tapping a widget while customizing opens its options.
+      article.addEventListener('click', (e) => {
+        if (!isEditing() || !matchMedia(PHONE).matches) return;
+        if ((e.target as Element).closest('button')) return;
+        handlers.onDetails(placement.uid);
+      });
 
       // Keyboard instead of dragging: arrow keys move, Delete/Backspace removes.
       article.addEventListener('keydown', (e) => {
@@ -161,7 +190,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
           for (let step = 1; step < (move[0] ? gridSize().cols : 2); step++) {
             const col = placement.col + move[0] * step;
             const row = placement.row + move[1] * step;
-            if (makeRoom(layout, { col, row, size: placement.size }, placement.uid)) {
+            if (fits(drag, col, row)) {
               handlers.onDrop(drag, col, row);
               break;
             }
@@ -180,23 +209,27 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
       const content = document.createElement('div');
       content.className =
         'size-full overflow-hidden [container-type:size] motion-safe:transition-[opacity,padding] ' +
-        'editing:pointer-events-none editing:opacity-40 editing:py-11';
+        'editing:pointer-events-none min-[900px]:editing:opacity-40 min-[900px]:editing:py-11 max-[899px]:editing:px-2 max-[899px]:editing:pt-9 max-[899px]:editing:pb-2';
       // Inert as well, so keyboard and screen readers skip what can't be used while customizing.
       content.dataset.content = '';
       content.inert = isEditing();
       // The widget sets its own classes on `body`, so the core's go on a frame around it.
       const frame = document.createElement('div');
-      frame.className = 'size-full editing:cramped:hidden';
+      frame.className = 'size-full editing:cramped:hidden max-[899px]:editing:hidden';
       const body = document.createElement('div');
       body.className = 'size-full';
       frame.append(body);
       // If the room is too small for the content, the widget's name stands in for it;
       // if there is no room even for that, the middle stays empty rather than overlap.
+      // On phones the name and symbol always stand in, so each widget is easy to tell apart.
       const standIn = document.createElement('p');
       standIn.className =
-        'hidden size-full place-items-center truncate px-2 text-center text-[15px] font-medium ' +
-        'editing:cramped:grid editing:tiny:hidden';
-      standIn.textContent = name;
+        'hidden size-full content-center justify-items-center gap-1 px-2 text-center text-[15px] font-medium ' +
+        'editing:cramped:grid editing:tiny:hidden max-[899px]:editing:grid';
+      const standInName = document.createElement('span');
+      standInName.className = 'max-w-full truncate';
+      standInName.textContent = name;
+      standIn.append(icon(widget.icon, 'hidden size-6 text-label-2 max-[899px]:block', 1.75), standInName);
       standIn.setAttribute('aria-hidden', 'true');
       content.append(frame, standIn);
 
@@ -219,6 +252,16 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         settings.addEventListener('click', () => handlers.onSettings(placement.uid));
         article.append(settings);
       }
+
+      // On phones: one button for all options.
+      const options = document.createElement('button');
+      options.type = 'button';
+      options.className = SETTINGS_CLASS.replace('min-[900px]:editing:grid', 'max-[899px]:editing:grid');
+      options.append(icon(Ellipsis, 'size-4', 2.5));
+      options.dataset.options = '';
+      options.setAttribute('aria-label', t().optionsFor(name));
+      options.addEventListener('click', () => handlers.onDetails(placement.uid));
+      article.append(options);
 
       // Resize: only sizes the widget supports; what doesn't fit in the row is disabled.
       if (widget.sizes.length > 1) {
@@ -254,6 +297,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
           locale: locale(),
           config: { ...widget.defaults, ...placement.config },
           setConfig: (patch) => handlers.onConfig(placement.uid, patch as Record<string, unknown>),
+          openSettings: () => handlers.onSettings(placement.uid),
         });
         if (typeof cleanup === 'function') cleanups.push(cleanup);
       } catch (error) {
@@ -295,7 +339,6 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
 
   function setEditing(editing: boolean) {
     root.querySelectorAll<HTMLElement>('article').forEach((el) => {
-      el.draggable = editing;
       el.tabIndex = editing ? 0 : -1;
     });
     root.querySelectorAll<HTMLElement>('[data-content]').forEach((el) => {
@@ -303,9 +346,16 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     });
   }
 
-  /** Moves focus back to a widget's ⚙︎, e.g. after closing its settings. */
+  /**
+   * After the settings sheet closes: back to ⚙︎ (or `…` on phones) while customizing;
+   * otherwise (opened from inside the widget) to the widget's first control.
+   */
   function focusSettings(uid: string) {
-    root.querySelector<HTMLElement>(`article[data-uid="${uid}"] [data-settings]`)?.focus();
+    const article = root.querySelector<HTMLElement>(`article[data-uid="${uid}"]`);
+    const target = isEditing()
+      ? article?.querySelector<HTMLElement>(matchMedia(PHONE).matches ? '[data-options]' : '[data-settings]')
+      : article?.querySelector<HTMLElement>('[data-content] :is(a[href], button, input, select, textarea)');
+    target?.focus();
   }
 
   return { render, setEditing, focusSettings, setSize };

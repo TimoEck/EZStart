@@ -6,6 +6,25 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- To-Dos widget: add tasks with Enter, check them off (done ones move to the bottom), delete one or all done ones (#34)
+
+### Changed
+
+- Dragging works the same with mouse, finger and pen: a copy of the widget follows the pointer, and the cells it would take are highlighted, now visible on desktops too (the browser's own drag image covered them). Escape cancels a drag. The highlight has its own color token, `--color-drop`, which follows the accent color unless a theme sets it (#40)
+- Customizing on a phone: each widget shows its symbol and name with × and **…**; tapping it opens one sheet with its size, settings and “Remove Widget”, instead of crowding every small widget with buttons (#37)
+- Moving a widget onto a row without room to move aside swaps it with the widgets in the way, e.g. an MD widget dragged onto another MD widget trades places with it (#38)
+- Quick Links without links show an “Add Links” button that opens their settings directly (“Check Links” if no link has a usable address), instead of explaining where to find them (#35, #36)
+- Switches in the settings show their white knob again; it had no color and blended into the track (#36)
+
+### Fixed
+
+- A dragged widget lands where it is dropped, wherever it was grabbed: before, its left edge went to the cell under the pointer, so a wide widget grabbed in the middle often didn't fit and nothing happened (e.g. LG onto LG). Releasing over a gap between cells counts for the nearest cell (#39)
+- Dragging with a finger works on phones (it didn't on iPhone): move a widget by dragging it; take one from the panel with a long press, then drag (#37)
+
 ## [0.2.0] - 2026-12-17
 
 ### Changed
@@ -52,6 +71,7 @@ First version on [ezstart.netlify.app](https://ezstart.netlify.app) after the re
 - Changelog (#22)
 - Development happens on `dev`; `main` only changes through a release (#24)
 
-[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.2.0...dev
+[Unreleased]: https://github.com/TimoEck/EZStart/compare/v0.3.0...dev
+[0.3.0]: https://github.com/TimoEck/EZStart/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TimoEck/EZStart/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TimoEck/EZStart/releases/tag/v0.1.0

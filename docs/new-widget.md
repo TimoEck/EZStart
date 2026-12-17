@@ -72,6 +72,7 @@ export default defineWidget({
 - `ctx.lang`: the UI language (`'en'` or `'de'`), if the widget needs it for something other than texts.
 - `ctx.locale`: the locale for dates and times, e.g. `now.toLocaleDateString(ctx.locale)`.
 - `ctx.setConfig(patch)`: changes settings and saves them immediately. The widget is **not** redrawn; it updates its display itself.
+- `ctx.openSettings()`: opens the widget's settings sheet, also outside customizing. Useful for an empty state such as “No links yet” with an “Add Links” button.
 
 If the widget needs timers or listeners outside `el`, `mount` returns a cleanup function. It runs before the widget is removed or redrawn:
 
@@ -148,7 +149,7 @@ import { icon } from '../../core/icon';
 el.append(icon(Sun, 'size-6 text-label-2'));
 ```
 
-While customizing, the core moves the content in between the buttons at the top and the sizes at the bottom, so it has less height than usual. Sizes in container units (`cqh`, `cqw`) follow automatically; if the room gets too small, the core shows the widget's name instead.
+While customizing, the core moves the content in between the buttons at the top and the sizes at the bottom, so it has less height than usual. Sizes in container units (`cqh`, `cqw`) follow automatically; if the room gets too small, the core shows the widget's name instead. On phones it always shows the widget's `icon` and name while customizing; size and settings are in one sheet there.
 
 ## 5. Try it
 

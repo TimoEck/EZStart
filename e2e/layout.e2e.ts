@@ -38,6 +38,41 @@ test('a widget can be dragged from the panel onto a cell', async ({ page }) => {
   await expect(widget(page, 'Uhr').last()).toHaveAccessibleName('Uhr, SM, Zeile 3, Spalte 2');
 });
 
+test('a widget lands where it is dropped, wherever it was grabbed: LG onto LG swaps', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  // Grabbed in the middle and dropped over the middle of the other LG widget.
+  await widget(page, 'Suche').dragTo(widget(page, 'Uhr'));
+  await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 1, Spalte 1');
+  await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, LG, Zeile 3, Spalte 1');
+});
+
+test('while dragging, the cells the widget would take are highlighted in the theme color', async ({ page }) => {
+  await page.goto('/');
+  // A theme only sets its accent; the highlight follows.
+  await page.evaluate(() => document.documentElement.style.setProperty('--color-accent', 'rgb(0, 128, 0)'));
+  await customize(page);
+  const from = (await widget(page, 'Suche').boundingBox())!;
+  const to = (await widget(page, 'Uhr').boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+
+  const highlighted = page.locator('#grid > [data-drop="ok"]');
+  await expect(highlighted).toHaveCount(3);
+  await expect(highlighted.first()).toHaveCSS('border-top-color', 'rgb(0, 128, 0)');
+  // The copy under the pointer lets the highlight show through.
+  await expect(page.locator('.drag-ghost')).toHaveCSS('opacity', '0.9');
+
+  await page.keyboard.press('Escape');
+  await expect(highlighted).toHaveCount(0);
+  await expect(page.locator('.drag-ghost')).toHaveCount(0);
+  await page.mouse.up();
+  // Cancelled: nothing moved, and customizing is still on.
+  await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 3, Spalte 1');
+  await expect(page.locator('#panel-toggle')).toHaveAttribute('aria-expanded', 'true');
+});
+
 test('widgets resize, move by keyboard and are removed with Delete', async ({ page }) => {
   await page.goto('/');
   await customize(page);

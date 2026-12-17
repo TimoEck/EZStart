@@ -3,7 +3,7 @@ import { text as tr } from '../i18n';
 import { t } from '../i18n/messages';
 import { icon } from './icon';
 import { GROUP_CLASS, openSheet, ROW_CLASS } from './sheet';
-import type { ListField, ListItem, Setting } from './types';
+import { type ListField, type ListItem, type Setting, SIZE_LABEL, type Size } from './types';
 
 /** A setting not tied to a specific widget. */
 export type AnySetting = Setting<Record<string, unknown>>;
@@ -58,6 +58,61 @@ interface SheetOptions {
   /** Every change is applied immediately. */
   onChange(patch: Record<string, unknown>): void;
   onClose(): void;
+  /** On phones the sheet also holds the widget's size … */
+  size?: {
+    options: Size[];
+    current: Size;
+    /** Whether the widget has room for a size right now. */
+    fits(size: Size): boolean;
+    onChange(size: Size): void;
+  };
+  /** … and removing it. */
+  onRemove?(): void;
+}
+
+/** The size as a segmented control in its own row. */
+function sizeRow(size: NonNullable<SheetOptions['size']>): HTMLElement {
+  const group = document.createElement('div');
+  group.className = GROUP_CLASS;
+  const row = document.createElement('div');
+  row.className = ROW_CLASS;
+  const label = document.createElement('span');
+  label.id = `size-label-${++hintCounter}`;
+  label.className = 'text-[17px]';
+  label.textContent = t().size;
+  const control = document.createElement('div');
+  control.className = 'inline-flex rounded-[9px] bg-fill p-0.5';
+  control.setAttribute('role', 'radiogroup');
+  control.setAttribute('aria-labelledby', label.id);
+  let current = size.current;
+  const segments = size.options.map((option) => {
+    const segment = document.createElement('button');
+    segment.type = 'button';
+    segment.className =
+      'h-8 min-w-12 rounded-[7px] px-2.5 text-[13px] font-medium text-label aria-checked:bg-cell aria-checked:shadow-sm ' +
+      'disabled:text-label-2 disabled:opacity-50 motion-safe:transition-colors';
+    segment.textContent = SIZE_LABEL[option];
+    segment.setAttribute('role', 'radio');
+    segment.addEventListener('click', () => {
+      size.onChange(option);
+      current = option;
+      update();
+    });
+    control.append(segment);
+    return segment;
+  });
+  function update() {
+    segments.forEach((segment, i) => {
+      const option = size.options[i];
+      segment.setAttribute('aria-checked', String(option === current));
+      segment.disabled = option !== current && !size.fits(option);
+      segment.title = segment.disabled ? t().noRoomInRow : '';
+    });
+  }
+  update();
+  row.append(label, control);
+  group.append(row);
+  return group;
 }
 
 // Switch as in iOS: the checkbox is the track, a sibling element is the knob.
@@ -65,7 +120,7 @@ const SWITCH_CLASS =
   'peer block h-[31px] w-[51px] cursor-pointer appearance-none rounded-full bg-fill ' +
   'motion-safe:transition-colors checked:bg-positive';
 const KNOB_CLASS =
-  'pointer-events-none absolute left-0.5 top-0.5 size-[27px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.2)] ' +
+  'pointer-events-none absolute left-0.5 top-0.5 size-[27px] rounded-full bg-knob shadow-[0_2px_6px_rgb(0_0_0/0.2)] ' +
   'motion-safe:transition-transform peer-checked:translate-x-5';
 const FIELD_CLASS =
   'min-w-0 max-w-[60vw] bg-transparent text-right text-[17px] text-label-2 placeholder:text-label-2/60 focus-visible:outline-none focus-visible:text-label';
@@ -280,10 +335,11 @@ function listSection(setting: ListSetting, initial: unknown, save: (value: unkno
 }
 
 /** Opens a widget's settings sheet as a modal dialog. */
-export function openSettings({ title, settings, config, onChange, onClose }: SheetOptions) {
+export function openSettings({ title, settings, config, onChange, onClose, size, onRemove }: SheetOptions) {
   const content: HTMLElement[] = [];
   let group: HTMLElement | undefined;
   let dialog: HTMLDialogElement | undefined;
+  if (size && size.options.length > 1) content.push(sizeRow(size));
 
   for (const setting of settings) {
     const save = (value: unknown) => {
@@ -349,6 +405,19 @@ export function openSettings({ title, settings, config, onChange, onClose }: She
 
     row.append(labelText(setting), control);
     group.append(row);
+  }
+
+  if (onRemove) {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = `${GROUP_CLASS} ${ROW_CLASS} w-full justify-center text-[17px] text-accent-fill dark:text-accent`;
+    if (content.length) remove.classList.add('mt-6');
+    remove.textContent = t().removeWidget;
+    remove.addEventListener('click', () => {
+      dialog?.close();
+      onRemove();
+    });
+    content.push(remove);
   }
 
   dialog = openSheet(title, content, onClose);

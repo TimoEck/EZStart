@@ -17,10 +17,13 @@
   --color-label-2: rgb(60 60 67 / 0.73); /* secondary text: 4.9:1 / 6.0:1 on cell */
   --color-separator: rgb(60 60 67 / 0.29);
   --color-fill: rgb(120 120 128 / 0.12); /* surfaces of controls */
-  --color-accent: #f74545; /* EZStart red: focus ring, drop highlight (no text) */
+  --color-accent: #f74545; /* EZStart red: focus ring (no text) */
+  /* Cells a dragged widget would take. Follows the accent unless a theme sets its own. */
+  --color-drop: var(--color-accent);
   --color-accent-fill: #d12f2f; /* primary button, white text: 5.1:1 / 4.8:1 */
   --color-on-accent: #ffffff;
   --color-positive: #248a3d; /* switch on: 4.4:1 / 8.4:1 on cell (controls need 3:1) */
+  --color-knob: #ffffff; /* switch knob, white in both modes */
   --color-transparent: transparent;
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -79,6 +82,18 @@
   }
 }
 
+/* The copy of a widget that follows the pointer while dragging. */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  margin: 0;
+  opacity: 0.9;
+  pointer-events: none;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+}
+
 @layer base {
   :root {
     color-scheme: light dark;
@@ -86,6 +101,12 @@
 
   body {
     @apply bg-bg font-sans text-[17px] text-label antialiased;
+  }
+
+  /* While dragging, everywhere: the pointer shows that something is held. */
+  .is-dragging,
+  .is-dragging * {
+    cursor: grabbing !important;
   }
 
   :focus-visible {

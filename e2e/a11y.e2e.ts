@@ -70,6 +70,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await panel(page).getByRole('button', { name: 'Schnellzugriffe hinzufügen' }).click();
       await page.getByRole('button', { name: 'Fertig' }).click();
       await page.getByRole('searchbox').fill('= 2 * 21');
+      await expectNoViolations(page);
+    });
+
+    test('To-Dos with open and done tasks', async ({ page }) => {
+      await page.goto('/');
+      await customize(page);
+      await page.getByRole('button', { name: 'Begrüßung entfernen' }).click();
+      await panel(page).getByRole('button', { name: 'Aufgaben hinzufügen' }).click();
+      await page.getByRole('button', { name: 'Fertig' }).click();
+      const input = page.getByRole('textbox', { name: 'Neue Aufgabe' });
+      for (const task of ['Zahnarzt anrufen', 'Milch kaufen']) {
+        await input.fill(task);
+        await input.press('Enter');
+      }
+      await page.getByRole('checkbox', { name: 'Milch kaufen' }).check();
+      await page.getByRole('checkbox', { name: 'Zahnarzt anrufen' }).hover(); // shows ×
+      await settle(page);
       await settle(page);
       await expectNoViolations(page);
     });
