@@ -110,3 +110,16 @@ test('To-Dos: add, check off, delete, and it is kept', async ({ page }) => {
   await todo.getByRole('button', { name: 'Erledigte entfernen' }).click();
   await expect(todo.locator('label')).toHaveText(['Reifen wechseln']);
 });
+
+test('Quick Links without links point to the settings with the settings icon', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  await page.getByRole('button', { name: 'Begrüßung entfernen' }).click();
+  await panel(page).getByRole('button', { name: 'Schnellzugriffe hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+
+  const hint = widget(page, 'Schnellzugriffe').getByText('Noch keine Links.');
+  await expect(hint).toHaveText('Noch keine Links. Beim Anpassen über Einstellungen hinzufügen.');
+  await expect(hint.locator('svg')).toBeVisible();
+  await expect(hint).not.toContainText('⚙');
+});
