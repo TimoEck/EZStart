@@ -46,8 +46,8 @@ const KEY_MOVES: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-// Literal class names, so Tailwind finds them. Wider grids may use more of the screen.
-const COLS_CLASS: Record<number, string> = { 3: 'grid-cols-3 max-w-[1100px]', 4: 'grid-cols-4 max-w-[1440px]' };
+// Literal class names, so Tailwind finds them. The grid uses the full width of the window.
+const COLS_CLASS: Record<number, string> = { 3: 'grid-cols-3', 4: 'grid-cols-4' };
 const ROWS_CLASS: Record<number, string> = { 3: 'grid-rows-3', 4: 'grid-rows-4' };
 
 /** The grid: draws the widgets and accepts dropped ones. */
@@ -59,8 +59,8 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
 
   /** Sets the columns and rows and lays out the empty cells for them. */
   function setSize({ cols, rows }: GridSize) {
-    root.classList.remove(...Object.values(COLS_CLASS).join(' ').split(' '), ...Object.values(ROWS_CLASS));
-    root.classList.add(...COLS_CLASS[cols].split(' '), ROWS_CLASS[rows]);
+    root.classList.remove(...Object.values(COLS_CLASS), ...Object.values(ROWS_CLASS));
+    root.classList.add(COLS_CLASS[cols], ROWS_CLASS[rows]);
     cells.forEach((cell) => cell.remove());
     cells.clear();
     const fresh = document.createDocumentFragment();
