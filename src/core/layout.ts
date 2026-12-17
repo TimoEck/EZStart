@@ -120,13 +120,44 @@ export function addWidget(layout: Layout, placement: Placement): Layout {
   return [...applyRoom(layout, room), placement];
 }
 
-/** Moves a widget; other widgets in the target row move aside for it. */
+/**
+ * Moves a widget; other widgets in the target row move aside for it. If the row
+ * has no room for that, the widgets in the way swap into the moved widget's old place.
+ */
 export function moveWidget(layout: Layout, uid: string, col: number, row: number): Layout {
   const item = layout.find((p) => p.uid === uid);
   if (!item || (item.col === col && item.row === row)) return layout;
   const room = makeRoom(layout, { col, row, size: item.size }, uid);
-  if (!room) return layout;
+  if (!room) return swapInto(layout, item, col, row) ?? layout;
   return applyRoom(layout, room).map((p) => (p.uid === uid ? { ...p, col, row } : p));
+}
+
+/**
+ * The widgets that `item` would cover at its target go, side by side, to where
+ * `item` was (moved left if they'd overhang the edge). Null if they don't fit there.
+ */
+function swapInto(layout: Layout, item: Placement, col: number, row: number): Layout | null {
+  const spot = { col, row, size: item.size };
+  const target = new Set(cellsOf(spot).map(([c]) => c));
+  const inWay = layout
+    .filter((p) => p.uid !== item.uid && p.row === row && cellsOf(p).some(([c]) => target.has(c)))
+    .sort((a, b) => a.col - b.col);
+  if (!inWay.length) return null;
+  const placed = layout.filter((p) => p !== item && !inWay.includes(p));
+  if (!canPlace(placed, spot)) return null;
+  placed.push({ ...item, col, row });
+
+  const width = inWay.reduce((sum, p) => sum + SIZE_WIDTH[p.size], 0);
+  let next = Math.min(item.col, grid.cols - width);
+  for (const p of inWay) {
+    const to = { col: next, row: item.row, size: p.size };
+    if (!canPlace(placed, to)) return null;
+    placed.push({ ...p, col: next, row: item.row });
+    next += SIZE_WIDTH[p.size];
+  }
+  // In the original order.
+  const byUid = new Map(placed.map((p) => [p.uid, p]));
+  return layout.map((p) => byUid.get(p.uid)!);
 }
 
 /**

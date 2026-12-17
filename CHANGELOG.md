@@ -13,6 +13,7 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 ### Changed
 
 - Customizing on a phone: each widget shows its symbol and name with × and **…**; tapping it opens one sheet with its size, settings and “Remove Widget”, instead of crowding every small widget with buttons
+- Moving a widget onto a row without room to move aside swaps it with the widgets in the way, e.g. an MD widget dragged onto another MD widget trades places with it
 - Quick Links without links show an “Add Links” button that opens their settings directly (“Check Links” if no link has a usable address), instead of explaining where to find them
 - Switches in the settings show their white knob again; it had no color and blended into the track
 
