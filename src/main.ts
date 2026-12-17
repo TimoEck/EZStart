@@ -4,14 +4,15 @@ import type { Drag } from './core/drag';
 import { createGrid } from './core/grid';
 import { icon } from './core/icon';
 import {
-  addWidget, findFreeSpot, moveWidget, newUid, removeWidget, resizeWidget, updateConfig, type Layout,
+  addWidget, findFreeSpot, fitLayout, GRID_SIZES, gridSize, moveWidget, newUid, removeWidget, resizeWidget,
+  setGridSize, updateConfig, type GridSize, type Layout,
 } from './core/layout';
 import { createPanel } from './core/panel';
 import { widgets } from './core/registry';
 import { openSettings } from './core/settings';
 import { sheetOpen } from './core/sheet';
 import { isTyping, openShortcuts, shortcutFor } from './core/shortcuts';
-import { loadLayout, parseLayout, saveLayout, serializeLayout } from './core/storage';
+import { loadLayout, parseLayout, saveLayout, serializeLayout, type SavedLayout } from './core/storage';
 import type { Size } from './core/types';
 import { initLang, LANG_NAMES, LANGS, loadLangChoice, saveLangChoice, text, type LangChoice } from './i18n';
 import { t, type Messages } from './i18n/messages';
@@ -37,15 +38,26 @@ document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
 });
 toggleBtn.title = t().keyHintE;
 
-let layout: Layout = loadLayout(new Set(widgets.keys()));
+const saved = loadLayout(new Set(widgets.keys()));
+let layout: Layout = saved.items;
+setGridSize(saved.grid);
 
 /** Takes a new layout: saves and redraws. */
 function commit(next: Layout, fresh?: string) {
   if (next === layout) return;
   layout = next;
-  saveLayout(layout);
+  saveLayout({ grid: gridSize(), items: layout });
   grid.render(layout, fresh);
   emptyEl.hidden = layout.length > 0;
+}
+
+/** Switches to another grid size and takes the layout that fits it. */
+function applyGrid(size: GridSize, next: Layout) {
+  setGridSize(size);
+  grid.setSize(size);
+  gridSelect.value = String(GRID_SIZES.findIndex((g) => g.cols === size.cols && g.rows === size.rows));
+  layout = [];
+  commit(next);
 }
 
 function add(type: string, size: Size, col: number, row: number) {
@@ -53,13 +65,14 @@ function add(type: string, size: Size, col: number, row: number) {
   commit(addWidget(layout, { uid, type, size, col, row, config: {} }), uid);
 }
 
-// Removing and importing can be undone for a few seconds.
-let undoLayout: Layout | null = null;
+// Removing, importing and changing the grid can be undone for a few seconds.
+let undoState: SavedLayout | null = null;
 let toastTimer = 0;
 
-function commitWithUndo(next: Layout, message: string) {
-  undoLayout = layout;
-  commit(next);
+function commitWithUndo(next: Layout, message: string, size = gridSize()) {
+  undoState = { grid: gridSize(), items: layout };
+  if (size === gridSize()) commit(next);
+  else applyGrid(size, next);
   toastText.textContent = message;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
@@ -73,11 +86,11 @@ function remove(uid: string) {
 
 function hideToast() {
   toastEl.hidden = true;
-  undoLayout = null;
+  undoState = null;
 }
 
 undoBtn.addEventListener('click', () => {
-  if (undoLayout) commit(undoLayout);
+  if (undoState) applyGrid(undoState.grid, undoState.items);
   hideToast();
 });
 
@@ -104,7 +117,7 @@ const grid = createGrid(gridEl, {
   onConfig(uid, patch) {
     // Only save; the widget updates its display itself.
     layout = updateConfig(layout, uid, patch);
-    saveLayout(layout);
+    saveLayout({ grid: gridSize(), items: layout });
   },
 });
 
@@ -122,7 +135,7 @@ exportBtn.prepend(icon(Download, 'size-4'));
 importBtn.prepend(icon(Upload, 'size-4'));
 
 exportBtn.addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([serializeLayout(layout)], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([serializeLayout({ grid: gridSize(), items: layout })], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = `ezstart-layout-${new Date().toISOString().slice(0, 10)}.json`;
@@ -141,7 +154,20 @@ fileInput.addEventListener('change', async () => {
     return;
   }
   statusEl.textContent = '';
-  commitWithUndo(imported, t().imported);
+  commitWithUndo(imported.items, t().imported, imported.grid);
+});
+
+// The grid size: a few fixed choices. Widgets that no longer fit move or, if there is no room, are removed (undoable).
+const gridSelect = $<HTMLSelectElement>('#grid-size');
+GRID_SIZES.forEach(({ cols, rows }, index) => gridSelect.add(new Option(t().gridOption(cols, rows), String(index))));
+gridSelect.value = String(GRID_SIZES.findIndex((g) => g.cols === gridSize().cols && g.rows === gridSize().rows));
+$('#grid-picker').append(icon(ChevronsUpDown, 'pointer-events-none absolute right-0 size-4 text-label-2'));
+gridSelect.addEventListener('change', () => {
+  const size = GRID_SIZES[Number(gridSelect.value)];
+  const fitted = fitLayout(layout, size);
+  if (fitted.dropped) commitWithUndo(fitted.layout, t().gridDropped(fitted.dropped), size);
+  else if (fitted.moved) commitWithUndo(fitted.layout, t().gridMoved(fitted.moved), size);
+  else applyGrid(size, fitted.layout);
 });
 
 // Pick the language by hand. The page then reloads so everything appears in the new language.
