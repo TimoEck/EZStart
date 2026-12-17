@@ -153,7 +153,8 @@ test('on a phone, an MD widget dragged onto another MD widget swaps places with 
     await page.getByRole('dialog', { name }).getByRole('radio', { name: 'MD' }).click();
     await page.getByRole('dialog', { name }).getByRole('button', { name: 'Fertig' }).click();
   }
-  await fingerDrag(page, widget(page, 'Suche'), await cell(page, 2, 1));
+  // Grabbed in the middle and dropped over the middle of the other one.
+  await fingerDrag(page, widget(page, 'Suche'), widget(page, 'Begrüßung'));
   await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, MD, Zeile 2, Spalte 1');
   await expect(widget(page, 'Begrüßung')).toHaveAccessibleName('Begrüßung, MD, Zeile 3, Spalte 1');
 });

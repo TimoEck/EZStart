@@ -38,6 +38,15 @@ test('a widget can be dragged from the panel onto a cell', async ({ page }) => {
   await expect(widget(page, 'Uhr').last()).toHaveAccessibleName('Uhr, SM, Zeile 3, Spalte 2');
 });
 
+test('a widget lands where it is dropped, wherever it was grabbed: LG onto LG swaps', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  // Grabbed in the middle and dropped over the middle of the other LG widget.
+  await widget(page, 'Suche').dragTo(widget(page, 'Uhr'));
+  await expect(widget(page, 'Suche')).toHaveAccessibleName('Suche, LG, Zeile 1, Spalte 1');
+  await expect(widget(page, 'Uhr')).toHaveAccessibleName('Uhr, LG, Zeile 3, Spalte 1');
+});
+
 test('widgets resize, move by keyboard and are removed with Delete', async ({ page }) => {
   await page.goto('/');
   await customize(page);

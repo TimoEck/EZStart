@@ -62,6 +62,7 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   let cleanups: Array<() => void> = [];
   let dropped: string | undefined;
   const cells = new Map<string, HTMLElement>();
+  root.dataset.dropArea = '';
 
   /** Sets the columns and rows and lays out the empty cells for them. */
   function setSize({ cols, rows }: GridSize) {
@@ -75,15 +76,6 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
         const cell = document.createElement('div');
         cell.className = CELL_CLASS;
         cell.style.gridArea = `${row + 1} / ${col + 1}`;
-        cell.dataset.cell = '';
-        cell.dataset.col = String(col);
-        cell.dataset.row = String(row);
-        cell.addEventListener('dragover', (e) => highlight(e, col, row));
-        cell.addEventListener('drop', (e) => {
-          e.preventDefault();
-          const drag = currentDrag();
-          if (drag) drop(drag, col, row);
-        });
         cells.set(`${col},${row}`, cell);
         fresh.append(cell);
       }
@@ -92,26 +84,51 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
   }
   setSize(gridSize());
 
+  // Mouse drags (the browser's drag and drop): over a cell or a gap between cells.
+  root.addEventListener('dragover', (e) => {
+    const drag = currentDrag();
+    if (!drag || !over(drag, e.clientX, e.clientY)) return;
+    e.preventDefault(); // allows the drop
+    if (e.dataTransfer) e.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
+  });
+  root.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const drag = currentDrag();
+    if (drag) drop(drag, e.clientX, e.clientY);
+  });
+
   root.addEventListener('dragleave', (e) => {
     if (!root.contains(e.relatedTarget as Node | null)) clearHighlight();
   });
   // A cancelled drag (from the panel or the grid) leaves no highlight behind either.
   document.addEventListener('dragend', clearHighlight);
 
-  /** Only a fitting spot is highlighted; otherwise the browser shows “not allowed”. */
-  function highlight(event: DragEvent, col: number, row: number) {
-    const drag = currentDrag();
-    if (!drag || !mark(drag, col, row)) return;
-    event.preventDefault(); // allows the drop
-    if (event.dataTransfer) event.dataTransfer.dropEffect = drag.kind === 'new' ? 'copy' : 'move';
+  /**
+   * Where a widget lands with the pointer at x, y: the cell under the pointer (in a
+   * gap, the nearest one), shifted left by where the widget was grabbed and kept
+   * inside the grid. Null if the pointer isn't over the grid.
+   */
+  function landing(drag: Drag, x: number, y: number): { col: number; row: number } | null {
+    let nearest: string | undefined;
+    let distance = Number.POSITIVE_INFINITY;
+    for (const [key, cell] of cells) {
+      const r = cell.getBoundingClientRect();
+      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (d < distance) [nearest, distance] = [key, d];
+    }
+    // Gaps are at most 20 px wide; farther away is outside the grid.
+    if (!nearest || distance > 12) return null;
+    const [pointerCol, row] = nearest.split(',').map(Number);
+    const col = Math.max(0, Math.min(pointerCol - (drag.grab ?? 0), gridSize().cols - SIZE_WIDTH[drag.size]));
+    return { col, row };
   }
 
-  /** Highlights the cells the drag would take; returns whether it fits there. */
-  function mark(drag: Drag, col: number, row: number): boolean {
-    const spot = { col, row, size: drag.size };
+  /** Highlights the cells the drag would take with the pointer at x, y; returns whether it fits there. */
+  function over(drag: Drag, x: number, y: number): boolean {
     clearHighlight();
-    if (!fits(drag, col, row)) return false;
-    for (const [c, r] of cellsOf(spot)) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
+    const spot = landing(drag, x, y);
+    if (!spot || !fits(drag, spot.col, spot.row)) return false;
+    for (const [c, r] of cellsOf({ ...spot, size: drag.size })) cells.get(`${c},${r}`)!.dataset.drop = 'ok';
     return true;
   }
 
@@ -123,16 +140,18 @@ export function createGrid(root: HTMLElement, handlers: GridHandlers) {
     return moveWidget(layout, drag.uid, col, row) !== layout;
   }
 
-  function drop(drag: Drag, col: number, row: number) {
+  function drop(drag: Drag, x: number, y: number) {
+    const spot = landing(drag, x, y);
     clearHighlight();
+    if (!spot || !fits(drag, spot.col, spot.row)) return;
     // The dropped widget appears right at its target; only the others slide.
     if (drag.kind === 'move') dropped = drag.uid;
-    handlers.onDrop(drag, col, row);
+    handlers.onDrop(drag, spot.col, spot.row);
     dropped = undefined;
   }
 
   // Touch drags (see touchDrag) land here too.
-  setDropTarget({ over: mark, drop, clear: clearHighlight });
+  setDropTarget({ over, drop, clear: clearHighlight });
 
   function clearHighlight() {
     cells.forEach((cell) => delete cell.dataset.drop);

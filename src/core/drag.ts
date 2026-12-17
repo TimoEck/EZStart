@@ -1,13 +1,24 @@
-import type { Size } from './types';
+import { SIZE_WIDTH, type Size } from './types';
 
-/** What is being dragged: a new widget from the panel or a widget on the grid. */
-export type Drag = { kind: 'new'; type: string; size: Size } | { kind: 'move'; uid: string; size: Size };
+/**
+ * What is being dragged: a new widget from the panel or a widget on the grid.
+ * `grab` is which of the widget's cells the pointer holds (0 = leftmost), so it
+ * lands where it is dropped rather than starting at the cell under the pointer.
+ */
+export type Drag = ({ kind: 'new'; type: string } | { kind: 'move'; uid: string }) & { size: Size; grab?: number };
 
-/** Where a touch drag can land: the grid. */
+/** Which of the widget's cells is under the pointer, from its position in the element. */
+function grabbed(el: Element, clientX: number, size: Size): number {
+  const rect = el.getBoundingClientRect();
+  const width = SIZE_WIDTH[size];
+  return Math.min(width - 1, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * width)));
+}
+
+/** Where a touch drag can land: the grid. Positions are the pointer's, in the window. */
 export interface DropTarget {
   /** Highlights the spot; returns whether the drag fits there. */
-  over(drag: Drag, col: number, row: number): boolean;
-  drop(drag: Drag, col: number, row: number): void;
+  over(drag: Drag, x: number, y: number): boolean;
+  drop(drag: Drag, x: number, y: number): void;
   clear(): void;
 }
 
@@ -21,7 +32,7 @@ export function setDropTarget(next: DropTarget): void {
 }
 
 export function startDrag(event: DragEvent, drag: Drag): void {
-  current = drag;
+  current = { ...drag, grab: grabbed(event.currentTarget as Element, event.clientX, drag.size) };
   event.dataTransfer?.setData('text/plain', drag.kind === 'new' ? drag.type : drag.uid);
   if (event.dataTransfer) event.dataTransfer.effectAllowed = drag.kind === 'new' ? 'copy' : 'move';
   // Make widgets transparent to pointer events only after the drag started, or the browser cancels it.
@@ -64,8 +75,9 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
   el.addEventListener('pointerdown', (down) => {
     if (down.pointerType === 'mouse' || !down.isPrimary) return;
     if ((down.target as Element).closest('button, a, input, select, textarea')) return;
-    const drag = getDrag();
-    if (!drag) return;
+    const found = getDrag();
+    if (!found) return;
+    const drag: Drag = { ...found, grab: grabbed(el, down.clientX, found.size) };
 
     // The browser's own drag would take over a long press on iOS.
     const draggable = el.draggable;
@@ -115,15 +127,13 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
         begin();
       }
       place(e.clientX, e.clientY);
-      const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell]');
-      if (!cell) {
+      // Only over the grid, not over the panel or a button above it.
+      if (document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop-area]')) {
+        spot = target?.over(drag, e.clientX, e.clientY) ? [e.clientX, e.clientY] : null;
+      } else {
         spot = null;
         target?.clear();
-        return;
       }
-      const col = Number(cell.dataset.col);
-      const row = Number(cell.dataset.row);
-      spot = target?.over(drag!, col, row) ? [col, row] : null;
     }
 
     function onUp(e: PointerEvent) {
@@ -131,7 +141,7 @@ export function touchDrag(el: HTMLElement, getDrag: () => Drag | null, { hold = 
       const dropAt = e.type === 'pointerup' ? spot : null;
       const dragged = !!ghost;
       finish();
-      if (dropAt) target?.drop(drag!, dropAt[0], dropAt[1]);
+      if (dropAt) target?.drop(drag, dropAt[0], dropAt[1]);
       // A drag isn't also a tap.
       if (dragged) {
         const swallow = (click: Event) => click.stopPropagation();
