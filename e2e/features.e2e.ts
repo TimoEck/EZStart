@@ -197,6 +197,32 @@ test('on a phone, widgets are dragged with a finger: from the panel by long pres
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('the greeting name can be typed into the empty field on an iPhone @iphone', async ({ page }) => {
+  await page.goto('/');
+  for (const size of ['LG', 'MD']) {
+    if (size === 'MD') {
+      await customize(page);
+      await widget(page, 'Begrüßung').click();
+      await page.getByRole('dialog', { name: 'Begrüßung' }).getByRole('radio', { name: 'MD' }).click();
+      await page.getByRole('dialog', { name: 'Begrüßung' }).getByRole('button', { name: 'Fertig' }).click();
+      await page.getByRole('button', { name: 'Fertig' }).click();
+    }
+    const name = widget(page, 'Begrüßung').getByRole('textbox', { name: 'Dein Name' });
+    await expect(name).toHaveText('');
+    await name.tap();
+    await page.keyboard.type('Timo');
+    await expect(name).toHaveText('Timo');
+    // Emptied while typing, it still takes text.
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace');
+    await expect(name).toHaveText('');
+    await page.keyboard.type('Ada');
+    await expect(name).toHaveText('Ada');
+    // Emptied again for the next size.
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Backspace');
+    await page.keyboard.press('Enter');
+  }
+});
+
 test('the greeting name stops at 24 characters and stays inside a narrow widget @mobile', async ({ page }) => {
   await page.goto('/');
   await customize(page);

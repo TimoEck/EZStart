@@ -43,7 +43,7 @@ jobs:
           cache: npm
       - run: npm ci
       # The browser that fits the Playwright version in package.json, so updates can't get out of step.
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
       - name: Upload report
         if: failure()

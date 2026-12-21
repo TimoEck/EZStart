@@ -56,9 +56,11 @@ export default defineWidget({
     name.setAttribute('aria-label', t.nameLabel);
     name.title = t.nameHint;
     name.className =
-      // A long word breaks instead of running out of the widget.
+      // A long word breaks instead of running out of the widget. While empty, the field is an inline block:
+      // Safari has no place for the caret in an empty inline span (the placeholder is only `::before`),
+      // so it put the caret in the greeting next to it and typing did nothing.
       'rounded-control px-[0.1em] outline-none [overflow-wrap:anywhere] focus-visible:bg-fill ' +
-      'empty:before:text-label-2 empty:before:content-[attr(data-placeholder)]';
+      'empty:inline-block empty:before:text-label-2 empty:before:content-[attr(data-placeholder)]';
 
     name.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
