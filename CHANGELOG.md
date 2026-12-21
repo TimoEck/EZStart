@@ -6,6 +6,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+### Changed
+
+- The start page is more compact: less space around the grid and between the widgets (on a computer 16 instead of 24 px around and 12 instead of 20 px between, on a phone 12 and 8 instead of 16 and 12), so the widgets get more room
+
 ### Fixed
 
 - Greeting: the name is limited to 24 characters, also when typed or pasted straight into the widget; before, any length was taken there and filled the widget. A long word wraps instead of running out of a narrow widget. Longer names saved before are shortened to 24 characters
