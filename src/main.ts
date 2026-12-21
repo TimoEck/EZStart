@@ -292,13 +292,19 @@ function tour(onEnd: () => void) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const wasEditing = document.body.classList.contains('is-editing');
   const visible = (el: HTMLElement | null) => (el?.getClientRects().length ? el : null);
+  // Switches customizing for a step; true if that changed it, so the tour waits for the panel.
+  const editing = (on: boolean) => {
+    const changed = document.body.classList.contains('is-editing') !== on;
+    setEditing(on);
+    return changed;
+  };
   const steps: TourStep[] = [
     { target: () => toggleBtn, title: m.tourCustomizeTitle, text: m.tourCustomizeText },
     {
       target: () => $('#widget-list > li'),
       title: m.tourAddTitle,
       text: touch ? m.tourAddTextTouch : m.tourAddText,
-      enter: () => setEditing(true),
+      enter: () => editing(true),
     },
   ];
   if (layout.length) {
@@ -317,7 +323,7 @@ function tour(onEnd: () => void) {
     steps.push({ target: () => visible($('#shortcuts-open')), title: m.tourKeysTitle, text: m.tourKeysText });
   }
   // Before the first step, customizing is as it was; the second switches it on.
-  steps[0].enter = () => setEditing(wasEditing);
+  steps[0].enter = () => editing(wasEditing);
   startTour(steps, () => {
     setEditing(wasEditing);
     onEnd();

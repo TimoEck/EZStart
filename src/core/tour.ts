@@ -5,8 +5,11 @@ export interface TourStep {
   target(): HTMLElement | null;
   title: string;
   text: string;
-  /** Runs before the step shows, e.g. to switch on customizing. */
-  enter?(): void;
+  /**
+   * Runs before the step shows, e.g. to switch on customizing. Returns true if it
+   * changed the page, so the tour waits for it to settle (a panel sliding in).
+   */
+  enter?(): boolean;
 }
 
 const GAP = 12;
@@ -66,23 +69,24 @@ export function startTour(steps: TourStep[], onEnd: () => void): void {
   function show(i: number) {
     index = i;
     const step = steps[i];
-    step.enter?.();
+    const changed = step.enter?.() ?? false;
     title.textContent = step.title;
     text.textContent = step.text;
     progress.textContent = t().tourProgress(i + 1, steps.length);
     back.hidden = i === 0;
     skip.hidden = i === steps.length - 1;
     next.textContent = i === steps.length - 1 ? t().done : t().tourNext;
-    next.focus();
-    // Let a panel that just opened finish sliding in before measuring.
-    setTimeout(
-      () => {
-        target = step.target();
-        target?.scrollIntoView({ block: 'nearest' });
-        place();
-      },
-      step.enter ? 380 : 0,
-    );
+    const measure = () => {
+      target = step.target();
+      target?.scrollIntoView({ block: 'nearest' });
+      place();
+      // After placing: a bubble still hidden (the first one) can't take focus.
+      next.focus();
+    };
+    // Measure right away, so the bubble never shows unplaced; only when the page
+    // changed, let it settle (a panel sliding in) before measuring.
+    if (changed) setTimeout(measure, 380);
+    else measure();
   }
 
   /** Puts the hole around the target and the bubble beside it, inside the window. */
@@ -117,6 +121,7 @@ export function startTour(steps: TourStep[], onEnd: () => void): void {
     const clamp = (v: number, max: number) => Math.max(GAP, Math.min(v, max - GAP));
     bubble.style.left = `${clamp(x, window.innerWidth - box.width)}px`;
     bubble.style.top = `${clamp(y, window.innerHeight - box.height)}px`;
+    bubble.style.visibility = '';
   }
 
   next.addEventListener('click', () => (index < steps.length - 1 ? show(index + 1) : dialog.close()));
@@ -129,6 +134,8 @@ export function startTour(steps: TourStep[], onEnd: () => void): void {
     onEnd();
   });
 
+  // Hidden until first placed: unplaced, the bubble would sit at the top left.
+  bubble.style.visibility = 'hidden';
   document.body.append(dialog);
   dialog.showModal();
   show(0);
