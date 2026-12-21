@@ -197,6 +197,35 @@ test('on a phone, widgets are dragged with a finger: from the panel by long pres
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('the greeting name stops at 24 characters and stays inside a narrow widget @mobile', async ({ page }) => {
+  await page.goto('/');
+  await customize(page);
+  await widget(page, 'Begrüßung').click();
+  await page.getByRole('dialog', { name: 'Begrüßung' }).getByRole('radio', { name: 'MD' }).click();
+  await page.getByRole('dialog', { name: 'Begrüßung' }).getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+
+  const name = widget(page, 'Begrüßung').getByRole('textbox', { name: 'Dein Name' });
+  await name.click();
+  // One long word, typed past the limit: it stops at 24 characters.
+  await page.keyboard.type('Wolfgangwolfgangwolfgangwolfgang');
+  await expect(name).toHaveText('Wolfgangwolfgangwolfgang');
+  // Pasting stops there too.
+  await page.keyboard.insertText(' Schmidt');
+  await expect(name).toHaveText('Wolfgangwolfgangwolfgang');
+  await page.keyboard.press('Enter');
+
+  // It wraps inside the widget instead of running out of it.
+  const [box, text] = [(await widget(page, 'Begrüßung').boundingBox())!, (await name.boundingBox())!];
+  expect(text.x).toBeGreaterThanOrEqual(box.x);
+  expect(text.x + text.width).toBeLessThanOrEqual(box.x + box.width);
+
+  await page.reload();
+  await expect(widget(page, 'Begrüßung').getByRole('textbox', { name: 'Dein Name' })).toHaveText(
+    'Wolfgangwolfgangwolfgang',
+  );
+});
+
 test('on a phone, an MD widget dragged onto another MD widget swaps places with it @mobile', async ({ page }) => {
   await page.goto('/');
   await customize(page);

@@ -1,7 +1,7 @@
 import { HandHeart } from 'lucide';
 import { defineWidget } from '../../core/types';
 import { defineTexts } from '../../i18n';
-import { partOfDay } from './greeting';
+import { limitName, MAX_NAME, partOfDay } from './greeting';
 
 /** Greeting by time of day with your name. Click the name to change it in place. */
 export default defineWidget({
@@ -35,7 +35,7 @@ export default defineWidget({
       type: 'text',
       label: { de: 'Name', en: 'Name' },
       placeholder: { de: 'Dein Name', en: 'Your name' },
-      maxLength: 40,
+      maxLength: MAX_NAME,
     },
   ],
 
@@ -56,7 +56,8 @@ export default defineWidget({
     name.setAttribute('aria-label', t.nameLabel);
     name.title = t.nameHint;
     name.className =
-      'rounded-control px-[0.1em] outline-none focus-visible:bg-fill ' +
+      // A long word breaks instead of running out of the widget.
+      'rounded-control px-[0.1em] outline-none [overflow-wrap:anywhere] focus-visible:bg-fill ' +
       'empty:before:text-label-2 empty:before:content-[attr(data-placeholder)]';
 
     name.addEventListener('keydown', (e) => {
@@ -65,8 +66,18 @@ export default defineWidget({
         name.blur();
       }
     });
+    // Typing and pasting stop at the limit, as in the settings field.
+    name.addEventListener('input', (e) => {
+      if ((e as InputEvent).isComposing) return;
+      const text = name.textContent ?? '';
+      const limited = limitName(text);
+      if (limited === text) return;
+      name.textContent = limited;
+      getSelection()?.collapse(name, name.childNodes.length);
+    });
+    name.addEventListener('compositionend', () => name.dispatchEvent(new Event('input')));
     name.addEventListener('blur', () => {
-      const value = (name.textContent ?? '').trim();
+      const value = limitName(name.textContent ?? '').trim();
       name.textContent = value; // also clears leftovers like <br> so the placeholder shows
       setConfig({ name: value });
     });

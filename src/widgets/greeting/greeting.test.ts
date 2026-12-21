@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { LANGS } from '../../i18n';
-import { partOfDay } from './greeting';
+import { limitName, MAX_NAME, partOfDay } from './greeting';
 import widget from './index';
+
+describe('limitName', () => {
+  it('cuts the name at the limit', () => {
+    expect(limitName('Maximilian Alexander von Hohenzollern')).toBe('Maximilian Alexander von');
+    expect(limitName('Timo')).toBe('Timo');
+  });
+
+  it('keeps it on one line', () => {
+    expect(limitName('Anna\nLena\t Schmidt')).toBe('Anna Lena Schmidt');
+  });
+
+  it("doesn't split an emoji at the limit", () => {
+    const name = `${'a'.repeat(MAX_NAME - 1)}👋🏽`;
+    expect(limitName(name)).toBe(`${'a'.repeat(MAX_NAME - 1)}👋`);
+  });
+
+  it('matches the settings field', () => {
+    const setting = widget.settings?.find((s) => s.key === 'name');
+    expect(setting && 'maxLength' in setting && setting.maxLength).toBe(MAX_NAME);
+  });
+});
 
 describe('greeting', () => {
   it('picks the part of the day by the hour', () => {
