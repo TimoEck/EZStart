@@ -1,3 +1,11 @@
+/** Longest name: fits the greeting in two lines, even in an MD widget on a phone. */
+export const MAX_NAME = 24;
+
+/** The name as typed or pasted: one line, at most MAX_NAME characters (not splitting emoji). */
+export function limitName(value: string): string {
+  return [...value.replace(/\s+/g, ' ')].slice(0, MAX_NAME).join('');
+}
+
 export type PartOfDay = 'morning' | 'day' | 'evening' | 'night';
 
 /** Part of the day for an hour (0–23), to pick the greeting. */

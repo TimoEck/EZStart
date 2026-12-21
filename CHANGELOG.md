@@ -6,6 +6,10 @@ EZStart is in development: versions stay below 1.0 until it is ready for a first
 
 ## [Unreleased]
 
+### Fixed
+
+- Greeting: the name is limited to 24 characters, also when typed or pasted straight into the widget; before, any length was taken there and filled the widget. A long word wraps instead of running out of a narrow widget. Longer names saved before are shortened to 24 characters
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
