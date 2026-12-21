@@ -22,9 +22,11 @@ export default defineConfig({
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
-      grepInvert: /@mobile/,
+      grepInvert: /@mobile|@iphone/,
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /@mobile/ },
+    // Safari's engine, for the few things that behave differently there.
+    { name: 'iphone', use: { ...devices['iPhone 15'] }, grep: /@iphone/ },
   ],
   webServer: {
     command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
